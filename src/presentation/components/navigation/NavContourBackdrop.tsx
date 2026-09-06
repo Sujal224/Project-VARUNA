@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, {
@@ -12,15 +12,19 @@ import Svg, {
 interface NavContourBackdropProps {
   width: number;
   height: number;
+  mode?: 'daylight' | 'dark';
 }
 
 export const NavContourBackdrop: React.FC<NavContourBackdropProps> = ({
   width,
   height,
+  mode = 'daylight',
 }) => {
   const borderRadius = height / 2; // 33
   const cx = width / 2;
   const cy = height / 2; // 33
+
+  const isDaylight = mode === 'daylight';
 
   return (
     <View
@@ -30,79 +34,102 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = ({
           width,
           height,
           borderRadius,
+          borderColor: isDaylight ? 'rgba(255, 255, 255, 0.90)' : 'rgba(255, 255, 255, 0.09)',
+          borderTopColor: isDaylight ? '#ffffff' : 'rgba(255, 255, 255, 0.22)',
+          shadowColor: isDaylight ? '#0b2344' : '#000000',
+          shadowOpacity: isDaylight ? 0.12 : 0.45,
+          shadowRadius: isDaylight ? 24 : 18,
         },
       ]}
       pointerEvents="none"
     >
       {/* 1. Frosted Liquid Glass Blur Base */}
       <BlurView
-        intensity={55}
-        tint="dark"
+        intensity={Platform.OS === 'ios' ? 70 : 40}
+        tint={isDaylight ? 'light' : 'dark'}
         style={[StyleSheet.absoluteFill, { borderRadius }]}
       />
 
-      {/* 2. Deep Midnight Obsidian Sapphire Glass Fill Layer */}
+      {/* 2. Glass Fill Layer */}
       <LinearGradient
-        colors={[
-          'rgba(10, 26, 52, 0.88)',
-          'rgba(5, 14, 30, 0.92)',
-          'rgba(2, 6, 16, 0.96)',
-        ]}
+        colors={
+          isDaylight
+            ? [
+                'rgba(255, 255, 255, 0.82)',
+                'rgba(242, 248, 255, 0.74)',
+                'rgba(224, 240, 254, 0.78)',
+              ]
+            : [
+                'rgba(10, 26, 52, 0.88)',
+                'rgba(5, 14, 30, 0.92)',
+                'rgba(2, 6, 16, 0.96)',
+              ]
+        }
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
         style={[StyleSheet.absoluteFill, { borderRadius }]}
       />
 
-      {/* 3. Upper Specular Liquid Sheen (Matches VARUNA Insight Card Texture) */}
+      {/* 3. Upper Specular Liquid Sheen */}
       <LinearGradient
-        colors={[
-          'rgba(56, 189, 248, 0.18)',
-          'rgba(0, 102, 255, 0.05)',
-          'transparent',
-        ]}
+        colors={
+          isDaylight
+            ? [
+                'rgba(255, 255, 255, 0.90)',
+                'rgba(255, 255, 255, 0.40)',
+                'transparent',
+              ]
+            : [
+                'rgba(56, 189, 248, 0.18)',
+                'rgba(0, 102, 255, 0.05)',
+                'transparent',
+              ]
+        }
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 0.65 }}
         style={[StyleSheet.absoluteFill, { borderRadius }]}
       />
 
-      {/* 4. Center Ambient Radial Blue Glow Pool (Under Orb) */}
-      <View style={StyleSheet.absoluteFill}>
-        <Svg width={width} height={height}>
-          <Defs>
-            <RadialGradient
-              id="centerAmbientBlueGlow"
-              cx="50%"
-              cy="50%"
-              r="45%"
-              fx="50%"
-              fy="50%"
-            >
-              <Stop offset="0%" stopColor="#00e5ff" stopOpacity="0.25" />
-              <Stop offset="40%" stopColor="#0066ff" stopOpacity="0.10" />
-              <Stop offset="100%" stopColor="#000000" stopOpacity="0" />
-            </RadialGradient>
-          </Defs>
+      {/* 4. Center Ambient Radial Blue Glow Pool (Under Orb - only in dark mode) */}
+      {!isDaylight && (
+        <View style={StyleSheet.absoluteFill}>
+          <Svg width={width} height={height}>
+            <Defs>
+              <RadialGradient
+                id="centerAmbientBlueGlow"
+                cx="50%"
+                cy="50%"
+                r="45%"
+                fx="50%"
+                fy="50%"
+              >
+                <Stop offset="0%" stopColor="#00e5ff" stopOpacity="0.25" />
+                <Stop offset="40%" stopColor="#0066ff" stopOpacity="0.10" />
+                <Stop offset="100%" stopColor="#000000" stopOpacity="0" />
+              </RadialGradient>
+            </Defs>
 
-          {/* Radial Glow */}
-          <Circle cx={cx} cy={cy} r={46} fill="url(#centerAmbientBlueGlow)" />
+            {/* Radial Glow */}
+            <Circle cx={cx} cy={cy} r={46} fill="url(#centerAmbientBlueGlow)" />
 
-          {/* Subtle Dark Glass Socket Recess under the Orb */}
-          <Circle
-            cx={cx}
-            cy={cy}
-            r={26}
-            fill="rgba(1, 4, 12, 0.75)"
-          />
-          <Circle
-            cx={cx}
-            cy={cy}
-            r={26}
-            fill="none"
-            stroke="rgba(0, 229, 255, 0.28)"
-            strokeWidth={1}
-          />
-        </Svg>
-      </View>
+            {/* Subtle Dark Glass Socket Recess under the Orb */}
+            <Circle
+              cx={cx}
+              cy={cy}
+              r={26}
+              fill="rgba(1, 4, 12, 0.75)"
+            />
+            <Circle
+              cx={cx}
+              cy={cy}
+              r={26}
+              fill="none"
+              stroke="rgba(0, 229, 255, 0.28)"
+              strokeWidth={1}
+            />
+          </Svg>
+        </View>
+      )}
 
       {/* 5. Razor-Sharp Top Specular Hairline Grazing Rim */}
       <LinearGradient

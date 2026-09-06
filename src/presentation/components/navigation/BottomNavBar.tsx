@@ -1,12 +1,15 @@
 import React, { useRef } from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   Dimensions,
   Platform,
+  TouchableOpacity,
   TouchableWithoutFeedback,
   Animated,
 } from 'react-native';
+import { Home, Map as MapIcon, Compass, User } from 'lucide-react-native';
 import * as Haptics from '../../../utils/haptics';
 import { VarunaOrb } from '../brand/VarunaOrb';
 import { NavContourBackdrop } from './NavContourBackdrop';
@@ -19,11 +22,13 @@ export type TabType = 'home' | 'map' | 'ai' | 'alerts' | 'profile';
 interface BottomNavBarProps {
   currentTab: TabType;
   onSelectTab: (tab: TabType) => void;
+  mode?: 'daylight' | 'dark';
 }
 
 export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   currentTab,
   onSelectTab,
+  mode = 'daylight',
 }) => {
   // Fluid responsive width: full pill with comfortable horizontal margins
   const navWidth = Math.min(screenWidth - 24, 430);
@@ -75,6 +80,123 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
 
     onSelectTab('ai');
   };
+
+  if (mode === 'daylight') {
+    return (
+      <View style={[styles.floatingWrapper, { width: navWidth, height: navHeight }]}>
+        {/* 1. Frosted Liquid Glass Capsule Backdrop */}
+        <NavContourBackdrop width={navWidth} height={navHeight} mode="daylight" />
+
+        {/* 2. 4-Tab Symmetrical Layout (Home, Map, Insights, Profile) */}
+        <View style={[styles.tabContentBar, { width: navWidth, height: navHeight, paddingHorizontal: 10 }]}>
+          {/* Tab 1: Home */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              handleTabPress('home');
+            }}
+            style={styles.daylightTabCol}
+          >
+            <View style={[styles.daylightPill, currentTab === 'home' && styles.daylightPillActive]}>
+              <Home
+                size={19}
+                color={currentTab === 'home' ? '#2563EB' : '#55708E'}
+                strokeWidth={currentTab === 'home' ? 2.4 : 1.9}
+                fill={currentTab === 'home' ? '#2563EB' : 'transparent'}
+              />
+            </View>
+            <Text
+              style={[
+                styles.daylightLabel,
+                currentTab === 'home' && styles.daylightLabelActive,
+              ]}
+            >
+              Home
+            </Text>
+          </TouchableOpacity>
+
+          {/* Tab 2: Map */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              handleTabPress('map');
+            }}
+            style={styles.daylightTabCol}
+          >
+            <View style={[styles.daylightPill, currentTab === 'map' && styles.daylightPillActive]}>
+              <MapIcon
+                size={19}
+                color={currentTab === 'map' ? '#2563EB' : '#55708E'}
+                strokeWidth={currentTab === 'map' ? 2.4 : 1.9}
+              />
+            </View>
+            <Text
+              style={[
+                styles.daylightLabel,
+                currentTab === 'map' && styles.daylightLabelActive,
+              ]}
+            >
+              Map
+            </Text>
+          </TouchableOpacity>
+
+          {/* Tab 3: Insights */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              handleTabPress('ai');
+            }}
+            style={styles.daylightTabCol}
+          >
+            <View style={[styles.daylightPill, currentTab === 'ai' && styles.daylightPillActive]}>
+              <Compass
+                size={19}
+                color={currentTab === 'ai' ? '#2563EB' : '#55708E'}
+                strokeWidth={currentTab === 'ai' ? 2.4 : 1.9}
+              />
+            </View>
+            <Text
+              style={[
+                styles.daylightLabel,
+                currentTab === 'ai' && styles.daylightLabelActive,
+              ]}
+            >
+              Insights
+            </Text>
+          </TouchableOpacity>
+
+          {/* Tab 4: Profile */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              handleTabPress('profile');
+            }}
+            style={styles.daylightTabCol}
+          >
+            <View style={[styles.daylightPill, currentTab === 'profile' && styles.daylightPillActive]}>
+              <User
+                size={19}
+                color={currentTab === 'profile' ? '#2563EB' : '#55708E'}
+                strokeWidth={currentTab === 'profile' ? 2.4 : 1.9}
+              />
+            </View>
+            <Text
+              style={[
+                styles.daylightLabel,
+                currentTab === 'profile' && styles.daylightLabelActive,
+              ]}
+            >
+              Profile
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.floatingWrapper, { width: navWidth, height: navHeight }]}>
@@ -191,5 +313,33 @@ const styles = StyleSheet.create({
     height: 48,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  daylightTabCol: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 4,
+  },
+  daylightPill: {
+    width: 58,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 2,
+    backgroundColor: 'transparent',
+  },
+  daylightPillActive: {
+    backgroundColor: '#D6E8FB',
+  },
+  daylightLabel: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 10,
+    color: '#55708E',
+    letterSpacing: 0.1,
+  },
+  daylightLabelActive: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#0E1E38',
   },
 });

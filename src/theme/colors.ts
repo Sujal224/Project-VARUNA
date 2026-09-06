@@ -70,5 +70,41 @@ export const Colors = {
   glassBackgroundDark: 'rgba(5, 15, 28, 0.8)',
   glassBackgroundCard: 'rgba(9, 22, 38, 0.6)',
   glassBackgroundSubtle: 'rgba(255, 255, 255, 0.04)',
+
+  // Daylight Liquid Glass Marine Design System
+  daylight: {
+    skyTop: '#EBF5FE',
+    skyMid: '#D4EAFC',
+    skyHorizon: '#BDDEF8',
+    waterHorizon: '#7EB5DE',
+    waterSurface: '#5496C7',
+    waterDeep: '#3678AB',
+    sunDisc: 'rgba(255, 255, 255, 0.9)',
+    sunGlow: 'rgba(255, 255, 255, 0.35)',
+    
+    // Frosted Glass Surfaces
+    glassCard: 'rgba(255, 255, 255, 0.72)',
+    glassCardSubtle: 'rgba(255, 255, 255, 0.55)',
+    glassCardHeavy: 'rgba(255, 255, 255, 0.86)',
+    glassBorder: 'rgba(255, 255, 255, 0.85)',
+    glassBorderSubtle: 'rgba(255, 255, 255, 0.55)',
+    glassHighlight: '#ffffff',
+    glassShadow: 'rgba(15, 40, 80, 0.07)',
+    glassShadowHeavy: 'rgba(15, 40, 80, 0.12)',
+    
+    // Typography
+    textNavyPrimary: '#0E1E38',
+    textNavySecondary: '#55708E',
+    textMuted: '#7E98B4',
+    textAzure: '#3B82F6',
+    textSky: '#38BDF8',
+    
+    // Status & Accents
+    accentBlue: '#3B82F6',
+    accentSky: '#38BDF8',
+    accentCyan: '#0284C7',
+    statusReady: '#10B981',
+    statusWarning: '#F59E0B',
+  },
 };
 

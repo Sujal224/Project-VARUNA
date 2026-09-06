@@ -10,6 +10,8 @@ interface VarunaWordmarkProps {
   tagline?: string;
   glow?: boolean;
   taglineOffsetLeft?: number;
+  showWaveGlyph?: boolean;
+  alignCenter?: boolean;
 }
 
 /**
@@ -24,6 +26,8 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
   tagline = 'MARINE INTELLIGENCE',
   glow = true,
   taglineOffsetLeft = 24,
+  showWaveGlyph = false,
+  alignCenter = false,
 }) => {
   // Base SVG dimensions
   const baseWidth = 210;
@@ -32,7 +36,38 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
   const targetHeight = baseHeight * scale;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, alignCenter && { alignItems: 'center' }]}>
+      {/* Optional Top Marine Wave Glyph */}
+      {showWaveGlyph && (
+        <View style={styles.waveGlyphWrapper}>
+          <Svg width={38 * scale} height={14 * scale} viewBox="0 0 38 14">
+            <Defs>
+              <LinearGradient id="waveBlueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <Stop offset="0%" stopColor="#38BDF8" />
+                <Stop offset="100%" stopColor="#2563EB" />
+              </LinearGradient>
+            </Defs>
+            {/* Primary wave ribbon */}
+            <Path
+              d="M 2 7 Q 10 0, 19 6 T 36 5"
+              stroke="url(#waveBlueGrad)"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              fill="none"
+            />
+            {/* Secondary companion wave ribbon */}
+            <Path
+              d="M 4 11 Q 12 4, 21 10 T 36 9"
+              stroke="#38BDF8"
+              strokeOpacity={0.75}
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              fill="none"
+            />
+          </Svg>
+        </View>
+      )}
+
       {/* 1. Vector SVG Wordmark for "VARUNA" */}
       <Svg
         width={targetWidth}
@@ -123,6 +158,9 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'flex-start',
     justifyContent: 'center',
+  },
+  waveGlyphWrapper: {
+    marginBottom: 4,
   },
   svgWordmark: {
     overflow: 'visible',
