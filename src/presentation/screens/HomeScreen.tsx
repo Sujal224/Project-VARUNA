@@ -25,7 +25,6 @@ import {
   Eye,
   Gauge,
   Shield,
-  CloudSun,
 } from 'lucide-react-native';
 import Svg, {
   Path,
@@ -42,6 +41,45 @@ import { useLiveTelemetry } from '../../data/hooks/useLiveTelemetry';
 import { LocationSearchModal } from '../components/common/LocationSearchModal';
 import { TabType } from '../components/navigation/BottomNavBar';
 
+/**
+ * Ultra-luxury procedural vector Sun & Cloud weather illustration
+ * Matches Apple Weather design aesthetics without using raster images.
+ */
+const WeatherSunCloud: React.FC<{ size?: number }> = ({ size = 40 }) => {
+  return (
+    <Svg width={size} height={size * 0.82} viewBox="0 0 46 38">
+      <Defs>
+        <SvgRadialGradient id="weatherSunGrad" cx="50%" cy="50%" r="50%">
+          <SvgStop offset="0%" stopColor="#FFFBEB" />
+          <SvgStop offset="45%" stopColor="#FBBF24" />
+          <SvgStop offset="100%" stopColor="#F59E0B" />
+        </SvgRadialGradient>
+        <SvgLinearGradient id="weatherCloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <SvgStop offset="0%" stopColor="#FFFFFF" />
+          <SvgStop offset="65%" stopColor="#F1F6FD" />
+          <SvgStop offset="100%" stopColor="#C7DCF5" />
+        </SvgLinearGradient>
+      </Defs>
+      {/* Sun glow & core peeking from behind the cloud */}
+      <Circle cx={17} cy={16} r={10.5} fill="url(#weatherSunGrad)" />
+      {/* Sun rays */}
+      <Path
+        d="M 17 2 L 17 0.5 M 7 6 L 5.8 4.8 M 27 6 L 28.2 4.8 M 3 16 L 1.5 16 M 4 24 L 2.8 25.2"
+        stroke="#F59E0B"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+      />
+      {/* Puffy 3D-styled volumetric cloud in foreground */}
+      <Path
+        d="M 15 32 L 35 32 C 39.4 32, 43 28.4, 43 24 C 43 19.9, 39.9 16.5, 35.8 16.1 C 35 10.6, 30.3 6.5, 24.5 6.5 C 19.7 6.5, 15.6 9.6, 14.1 14 C 10.1 14.5, 7 17.9, 7 22 C 7 27.5, 11.5 32, 15 32 Z"
+        fill="url(#weatherCloudGrad)"
+        stroke="rgba(255, 255, 255, 0.95)"
+        strokeWidth={1}
+      />
+    </Svg>
+  );
+};
+
 interface HomeScreenProps {
   onNavigateTab: (tab: TabType) => void;
   onAskAi: (query?: string) => void;
@@ -53,7 +91,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0) + 8;
+  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0) + 4;
 
   const telemetry = useLiveTelemetry();
   const [locationModalVisible, setLocationModalVisible] = useState(false);
@@ -61,9 +99,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   // Live telemetry fallbacks matching the daylight design reference
   const currentTemp = telemetry.weather?.current?.temperature_c != null
     ? Math.round(telemetry.weather.current.temperature_c)
-    : 28;
+    : 29;
   const feelsLikeTemp = currentTemp + 1;
-  const conditionLabel = telemetry.weather?.current?.condition_text ?? 'Partly Cloudy';
+  const conditionLabel = telemetry.weather?.current?.condition_text ?? 'Favorable Coastal Conditions';
   const waveHeight = telemetry.conditions?.wave_height != null
     ? telemetry.conditions.wave_height.toFixed(1)
     : '1.2';
@@ -72,7 +110,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     : '14 km/h ESE';
   const visibility = telemetry.weather?.current?.visibility_km != null
     ? `${telemetry.weather.current.visibility_km} km`
-    : '10 km';
+    : '18 km';
   const pressure = telemetry.weather?.current?.barometric_pressure_hpa != null
     ? `${Math.round(telemetry.weather.current.barometric_pressure_hpa)} hPa`
     : '1013 hPa';
@@ -91,14 +129,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <View style={styles.rootContainer}>
-      {/* Main Fluid Scrollable Content */}
+      {/* Main Single-Screen Fluid Content */}
       <ScrollView
         style={styles.scrollContainer}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: topPadding, paddingBottom: 100 },
+          { paddingTop: topPadding, paddingBottom: Platform.OS === 'ios' ? 116 : 106 },
         ]}
         showsVerticalScrollIndicator={false}
+        bounces={false}
       >
         {/* 1. Header Bar: Brand Wordmark (Left) + Bell & Avatar & Ready Status (Right) */}
         <View style={styles.headerBar}>
@@ -109,6 +148,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               subtextColor="#55708E"
               glow={false}
               showWaveGlyph={true}
+              taglineOffsetLeft={8}
             />
           </View>
 
@@ -135,7 +175,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 }}
                 style={styles.avatarButton}
               >
-                <Svg width={36} height={36} viewBox="0 0 36 36">
+                <Svg width={38} height={38} viewBox="0 0 34 34">
                   <Defs>
                     <SvgLinearGradient id="avatarOceanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                       <SvgStop offset="0%" stopColor="#93C5FD" />
@@ -144,18 +184,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       <SvgStop offset="100%" stopColor="#0B3056" />
                     </SvgLinearGradient>
                   </Defs>
-                  <Circle cx={18} cy={18} r={17} fill="url(#avatarOceanGrad)" />
-                  <Circle cx={18} cy={14} r={6} fill="#ffffff" opacity={0.65} />
+                  <Circle cx={17} cy={17} r={16} fill="url(#avatarOceanGrad)" />
+                  <Circle cx={17} cy={13} r={5.5} fill="#ffffff" opacity={0.65} />
                   <Path
-                    d="M 2 20 Q 18 16, 34 20 L 34 36 L 2 36 Z"
+                    d="M 2 19 Q 17 15, 32 19 L 32 34 L 2 34 Z"
                     fill="#034B80"
                     opacity={0.8}
                   />
                   <Path
-                    d="M 2 25 Q 18 22, 34 25 L 34 36 L 2 36 Z"
+                    d="M 2 24 Q 17 21, 32 24 L 32 34 L 2 34 Z"
                     fill="#022744"
                   />
-                  <Circle cx={18} cy={18} r={17} stroke="rgba(255, 255, 255, 0.9)" strokeWidth={1.5} fill="none" />
+                  <Circle cx={17} cy={17} r={16} stroke="rgba(255, 255, 255, 0.9)" strokeWidth={1.4} fill="none" />
                 </Svg>
               </TouchableOpacity>
             </View>
@@ -164,7 +204,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <View style={styles.readyPill}>
               <View style={styles.readyDot} />
               <Text style={styles.readyText}>Ready</Text>
-              <ChevronRight size={13} color="#55708E" strokeWidth={2.2} />
+              <ChevronRight size={12} color="#55708E" strokeWidth={2.2} />
             </View>
           </View>
         </View>
@@ -191,46 +231,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </View>
           </View>
 
-          {/* Right Celestial Orbit & Sun Graphic */}
+          {/* Right Celestial Orbit Graphic */}
           <View style={styles.heroRightCol}>
-            <Svg width={140} height={140} viewBox="0 0 140 140" style={styles.orbitSvg}>
-              <Defs>
-                <SvgRadialGradient
-                  id="heroSunGlow"
-                  cx="50%"
-                  cy="50%"
-                  r="50%"
-                  fx="50%"
-                  fy="50%"
-                >
-                  <SvgStop offset="0%" stopColor="#ffffff" stopOpacity={0.95} />
-                  <SvgStop offset="50%" stopColor="#ffffff" stopOpacity={0.45} />
-                  <SvgStop offset="100%" stopColor="#BAE6FD" stopOpacity={0} />
-                </SvgRadialGradient>
-              </Defs>
-
-              {/* Glowing Sun Disc on the right horizon */}
-              <Circle cx={95} cy={80} r={36} fill="url(#heroSunGlow)" />
-              <Circle cx={95} cy={80} r={18} fill="#ffffff" opacity={0.92} />
-
-              {/* Celestial Compass Orbit Arc */}
+            <Svg width={130} height={110} viewBox="0 0 130 110" style={styles.orbitSvg}>
+              {/* Celestial Compass Orbit Arc framing horizon sun */}
               <Path
-                d="M 15 10 A 90 90 0 0 1 120 120"
+                d="M 10 75 A 72 72 0 0 1 122 28"
                 stroke="rgba(56, 189, 248, 0.55)"
-                strokeWidth={1.2}
+                strokeWidth={1.4}
                 fill="none"
               />
               {/* Orbit Celestial Node Dot */}
-              <Circle cx={20} cy={48} r={3.2} fill="#3B82F6" />
+              <Circle cx={10} cy={75} r={3.2} fill="#2563EB" />
             </Svg>
-
-            {/* Stacked Vertical Pillar Words */}
-            <View style={styles.pillarTextWrapper}>
-              <Text style={styles.pillarText}>OBSERVE</Text>
-              <Text style={styles.pillarText}>ANALYZE</Text>
-              <Text style={styles.pillarText}>PREDICT</Text>
-              <Text style={styles.pillarText}>NAVIGATE</Text>
-            </View>
           </View>
         </View>
 
@@ -245,7 +258,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         >
           {/* Authentic Live Varuna Orb */}
           <View style={styles.askOrbWrapper}>
-            <VarunaOrb size={44} active={true} showGlow={true} speed="normal" />
+            <VarunaOrb size={46} active={true} showGlow={true} speed="normal" />
           </View>
 
           {/* Center Text Prompt */}
@@ -289,7 +302,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               }}
               style={styles.promptPlusChip}
             >
-              <Plus size={16} color="#0E1E38" strokeWidth={2.2} />
+              <Plus size={15} color="#0E1E38" strokeWidth={2.2} />
             </TouchableOpacity>
           </ScrollView>
         </View>
@@ -375,9 +388,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               }}
               style={styles.locationDropdown}
             >
-              <MapPin size={13} color="#1E3A8A" strokeWidth={2.4} />
+              <MapPin size={12} color="#1E3A8A" strokeWidth={2.4} />
               <Text style={styles.locationDropdownText}>{locationName}</Text>
-              <ChevronDown size={14} color="#55708E" strokeWidth={2.2} />
+              <ChevronDown size={12} color="#55708E" strokeWidth={2.2} />
             </TouchableOpacity>
           </View>
 
@@ -387,7 +400,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <View style={styles.glanceLeftCol}>
               <View style={styles.tempRow}>
                 <Text style={styles.tempValue}>{currentTemp}°</Text>
-                <CloudSun size={34} color="#F59E0B" strokeWidth={1.8} style={styles.weatherIcon} />
+                <WeatherSunCloud size={38} />
               </View>
               <Text style={styles.weatherCondition}>{conditionLabel}</Text>
               <Text style={styles.feelsLikeText}>Feels like {feelsLikeTemp}°</Text>
@@ -401,7 +414,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* Waves */}
               <View style={styles.telemetryItem}>
                 <View style={styles.telemetryLabelRow}>
-                  <Waves size={15} color="#2563EB" strokeWidth={2.2} />
+                  <Waves size={14} color="#2563EB" strokeWidth={2.0} />
                   <Text style={styles.telemetryLabel}>Waves</Text>
                 </View>
                 <Text style={styles.telemetryValue}>{waveHeight} m</Text>
@@ -410,7 +423,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* Wind */}
               <View style={styles.telemetryItem}>
                 <View style={styles.telemetryLabelRow}>
-                  <Wind size={15} color="#2563EB" strokeWidth={2.2} />
+                  <Wind size={14} color="#2563EB" strokeWidth={2.0} />
                   <Text style={styles.telemetryLabel}>Wind</Text>
                 </View>
                 <Text style={styles.telemetryValue}>{windSpeed}</Text>
@@ -419,7 +432,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* Visibility */}
               <View style={styles.telemetryItem}>
                 <View style={styles.telemetryLabelRow}>
-                  <Eye size={15} color="#2563EB" strokeWidth={2.2} />
+                  <Eye size={14} color="#2563EB" strokeWidth={2.0} />
                   <Text style={styles.telemetryLabel}>Visibility</Text>
                 </View>
                 <Text style={styles.telemetryValue}>{visibility}</Text>
@@ -428,7 +441,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* Pressure */}
               <View style={styles.telemetryItem}>
                 <View style={styles.telemetryLabelRow}>
-                  <Gauge size={15} color="#2563EB" strokeWidth={2.2} />
+                  <Gauge size={14} color="#2563EB" strokeWidth={2.0} />
                   <Text style={styles.telemetryLabel}>Pressure</Text>
                 </View>
                 <Text style={styles.telemetryValue}>{pressure}</Text>
@@ -438,9 +451,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
           {/* Bottom Wave Contour Graphic Accent */}
           <View style={styles.glanceBottomWave} pointerEvents="none">
-            <Svg width="100%" height={32} viewBox="0 0 350 32" preserveAspectRatio="none">
+            <Svg width="100%" height={24} viewBox="0 0 350 24" preserveAspectRatio="none">
               <Path
-                d="M 0 24 C 60 14, 120 28, 180 18 C 240 8, 300 22, 350 16 L 350 32 L 0 32 Z"
+                d="M 0 16 C 60 10, 120 20, 180 12 C 240 6, 300 16, 350 11 L 350 24 L 0 24 Z"
                 fill="rgba(56, 189, 248, 0.12)"
               />
             </Svg>
@@ -457,7 +470,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           style={styles.advisoryBanner}
         >
           <View style={styles.advisoryIconBadge}>
-            <Shield size={18} color="#1E3A8A" strokeWidth={2.0} />
+            <Shield size={16} color="#1E3A8A" strokeWidth={2.0} />
           </View>
 
           <View style={styles.advisoryTextWrapper}>
@@ -465,21 +478,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <Text style={styles.advisorySubtitle}>No marine advisories in your area.</Text>
           </View>
 
-          <ChevronRight size={17} color="#55708E" strokeWidth={2.2} />
+          <ChevronRight size={15} color="#55708E" strokeWidth={2.2} />
         </TouchableOpacity>
-
-        {/* 8. Footer Motto & Signature */}
-        <View style={styles.footerRow}>
-          <View style={styles.footerMottoCol}>
-            <Text style={styles.footerMotto}>SAFER SEAS</Text>
-            <Text style={styles.footerMotto}>BRIGHTER TOMORROWS</Text>
-          </View>
-
-          <View style={styles.footerBrandRow}>
-            <View style={styles.footerBrandDash} />
-            <Text style={styles.footerBrandName}>VARUNA</Text>
-          </View>
-        </View>
       </ScrollView>
 
       {/* Location Search Modal */}
@@ -517,10 +517,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 16,
+    marginBottom: 12,
   },
   brandLockup: {
-    paddingTop: 2,
+    paddingTop: 1,
   },
   headerRightCol: {
     alignItems: 'flex-end',
@@ -528,22 +528,22 @@ const styles = StyleSheet.create({
   headerActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 8,
+    gap: 8,
+    marginBottom: 5,
   },
   frostedIconButton: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.88)',
+    backgroundColor: 'rgba(255, 255, 255, 0.78)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#0E1E38',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
     elevation: 2,
   },
   avatarButton: {
@@ -554,30 +554,31 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     shadowColor: '#0E1E38',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
+    shadowOpacity: 0.07,
+    shadowRadius: 4,
     elevation: 2,
   },
   readyPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.88)',
-    borderRadius: 16,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    gap: 5,
+    backgroundColor: 'rgba(255, 255, 255, 0.76)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.92)',
+    borderRadius: 12,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    marginTop: 3,
     shadowColor: '#0E1E38',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 1,
   },
   readyDot: {
-    width: 6.5,
-    height: 6.5,
-    borderRadius: 3.25,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: '#10B981',
   },
   readyText: {
@@ -592,40 +593,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 4,
-    marginBottom: 18,
-    minHeight: 135,
+    marginTop: 2,
+    marginBottom: 14,
+    minHeight: 110,
     position: 'relative',
   },
   heroLeftCol: {
     flex: 1,
-    paddingRight: 8,
+    paddingRight: 6,
     zIndex: 2,
   },
   heroEyebrow: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 10,
-    letterSpacing: 1.8,
+    fontSize: 10.5,
+    letterSpacing: 2.2,
     color: '#55708E',
-    marginBottom: 6,
+    marginBottom: 4,
   },
   heroHeadline: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 34,
-    lineHeight: 38,
-    letterSpacing: -0.8,
+    fontSize: 35,
+    lineHeight: 39,
+    letterSpacing: -0.9,
     color: '#0E1E38',
-    marginBottom: 8,
+    marginBottom: 5,
   },
   heroHeadlineAccent: {
     color: '#4A90E2',
   },
   heroSubtitle: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 13,
-    lineHeight: 18,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13.5,
+    lineHeight: 19,
     color: '#55708E',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   paginationRow: {
     flexDirection: 'row',
@@ -642,55 +643,41 @@ const styles = StyleSheet.create({
     width: 3.5,
     height: 3.5,
     borderRadius: 1.75,
-    backgroundColor: '#94A3B8',
+    backgroundColor: '#A0B4C8',
   },
   heroRightCol: {
-    width: 135,
-    height: 135,
+    width: 130,
+    height: 110,
     position: 'relative',
     alignItems: 'flex-end',
     justifyContent: 'center',
   },
   orbitSvg: {
     position: 'absolute',
-    top: -5,
-    right: -10,
-  },
-  pillarTextWrapper: {
-    position: 'absolute',
-    top: 10,
-    right: 0,
-    alignItems: 'flex-end',
-    gap: 3,
-  },
-  pillarText: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 8.5,
-    letterSpacing: 2.2,
-    color: '#476585',
-    lineHeight: 12,
+    top: 0,
+    right: -4,
   },
 
   /* 3. "Ask VARUNA" Pill */
   askVarunaPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.78)',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.94)',
-    borderRadius: 36,
-    paddingVertical: 7,
-    paddingHorizontal: 10,
-    shadowColor: '#0E1E38',
-    shadowOffset: { width: 0, height: 6 },
+    borderColor: 'rgba(255, 255, 255, 0.98)',
+    borderRadius: 35,
+    height: 70,
+    paddingHorizontal: 12,
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.08,
-    shadowRadius: 18,
+    shadowRadius: 20,
     elevation: 4,
     marginBottom: 14,
   },
   askOrbWrapper: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -701,20 +688,20 @@ const styles = StyleSheet.create({
   },
   askTitle: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 15,
+    fontSize: 16,
     color: '#0E1E38',
     marginBottom: 2,
   },
   askSubtitle: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 12,
+    color: '#55708E',
   },
   askArrowButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#86B5DF',
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#4A90E2',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,
@@ -722,7 +709,7 @@ const styles = StyleSheet.create({
 
   /* 4. Quick Prompt Filter Chips */
   promptChipsRow: {
-    marginBottom: 16,
+    marginBottom: 14,
     marginHorizontal: -16,
   },
   promptChipsContent: {
@@ -732,36 +719,38 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   promptChip: {
-    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    height: 34,
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.88)',
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 17,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    justifyContent: 'center',
     shadowColor: '#0E1E38',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
-    shadowRadius: 6,
+    shadowRadius: 5,
     elevation: 1,
   },
   promptChipText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
-    color: '#0E1E38',
+    color: '#132847',
   },
   promptPlusChip: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.88)',
+    borderColor: 'rgba(255, 255, 255, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#0E1E38',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
-    shadowRadius: 6,
+    shadowRadius: 5,
     elevation: 1,
   },
 
@@ -770,15 +759,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 8,
-    marginBottom: 16,
+    marginBottom: 14,
   },
   actionCard: {
     flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.90)',
-    borderRadius: 18,
-    paddingVertical: 14,
+    height: 98,
+    minHeight: 98,
+    backgroundColor: 'rgba(255, 255, 255, 0.76)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.95)',
+    borderRadius: 22,
+    paddingVertical: 12,
     paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
@@ -789,15 +780,15 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   actionIconCircle: {
-    width: 38,
-    height: 38,
+    width: 32,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 4,
+    marginBottom: 6,
   },
   actionCardTitle: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 12.5,
+    fontSize: 12,
     color: '#0E1E38',
     marginBottom: 2,
     textAlign: 'center',
@@ -805,21 +796,21 @@ const styles = StyleSheet.create({
   actionCardSubtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 9.5,
-    color: '#64748B',
+    color: '#55708E',
     textAlign: 'center',
   },
 
   /* 6. "Current at a Glance" Card */
   glanceCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.74)',
+    backgroundColor: 'rgba(255, 255, 255, 0.80)',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.94)',
+    borderColor: 'rgba(255, 255, 255, 0.96)',
     borderRadius: 24,
     padding: 18,
     shadowColor: '#0E1E38',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.07,
-    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 18,
     elevation: 3,
     marginBottom: 14,
     position: 'relative',
@@ -829,23 +820,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 14,
+    marginBottom: 10,
   },
   glanceTitle: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 10.5,
-    letterSpacing: 1.6,
+    fontSize: 10,
+    letterSpacing: 2.0,
     color: '#55708E',
   },
   locationDropdown: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.55)',
+    backgroundColor: 'rgba(255, 255, 255, 0.70)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 12,
-    paddingHorizontal: 8,
+    borderColor: 'rgba(255, 255, 255, 0.92)',
+    borderRadius: 13,
+    paddingHorizontal: 10,
     paddingVertical: 3.5,
   },
   locationDropdownText: {
@@ -859,7 +850,7 @@ const styles = StyleSheet.create({
   },
   glanceLeftCol: {
     flex: 1.1,
-    paddingRight: 10,
+    paddingRight: 6,
   },
   tempRow: {
     flexDirection: 'row',
@@ -869,40 +860,41 @@ const styles = StyleSheet.create({
   },
   tempValue: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 42,
-    lineHeight: 46,
+    fontSize: 44,
+    lineHeight: 48,
     color: '#0E1E38',
     letterSpacing: -1.2,
   },
-  weatherIcon: {
-    marginBottom: 4,
-  },
   weatherCondition: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 14,
+    fontSize: 13.5,
+    lineHeight: 17,
     color: '#0E1E38',
+    marginTop: 4,
     marginBottom: 2,
+    maxWidth: 135,
   },
   feelsLikeText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 11.5,
-    color: '#64748B',
+    color: '#55708E',
   },
   glanceDivider: {
     width: 1,
-    height: 90,
-    backgroundColor: 'rgba(15, 35, 65, 0.08)',
-    marginHorizontal: 8,
+    height: 82,
+    backgroundColor: 'rgba(15, 35, 65, 0.09)',
+    marginHorizontal: 14,
   },
   glanceRightCol: {
     flex: 1.4,
-    paddingLeft: 4,
-    gap: 8,
+    paddingLeft: 2,
+    gap: 4,
   },
   telemetryItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingVertical: 2,
   },
   telemetryLabelRow: {
     flexDirection: 'row',
@@ -916,7 +908,7 @@ const styles = StyleSheet.create({
   },
   telemetryValue: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 11.5,
+    fontSize: 12,
     color: '#0E1E38',
   },
   glanceBottomWave: {
@@ -931,24 +923,24 @@ const styles = StyleSheet.create({
   advisoryBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
+    backgroundColor: 'rgba(255, 255, 255, 0.78)',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(255, 255, 255, 0.95)',
     borderRadius: 20,
-    paddingVertical: 12,
+    paddingVertical: 8,
     paddingHorizontal: 14,
     shadowColor: '#0E1E38',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.04,
     shadowRadius: 10,
     elevation: 2,
-    marginBottom: 20,
+    marginBottom: 16,
   },
   advisoryIconBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(37, 99, 235, 0.10)',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(37, 99, 235, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -965,41 +957,6 @@ const styles = StyleSheet.create({
   advisorySubtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 11,
-    color: '#64748B',
-  },
-
-  /* 8. Footer Motto & Signature */
-  footerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-    marginTop: 4,
-  },
-  footerMottoCol: {
-    gap: 1.5,
-  },
-  footerMotto: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 8.5,
-    letterSpacing: 1.6,
-    color: '#64748B',
-    lineHeight: 11,
-  },
-  footerBrandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  footerBrandDash: {
-    width: 14,
-    height: 1.2,
-    backgroundColor: '#64748B',
-  },
-  footerBrandName: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 9,
-    letterSpacing: 2.2,
-    color: '#64748B',
+    color: '#55708E',
   },
 });

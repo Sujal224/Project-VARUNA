@@ -36,9 +36,10 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = ({
           borderRadius,
           borderColor: isDaylight ? 'rgba(255, 255, 255, 0.90)' : 'rgba(255, 255, 255, 0.09)',
           borderTopColor: isDaylight ? '#ffffff' : 'rgba(255, 255, 255, 0.22)',
-          shadowColor: isDaylight ? '#0b2344' : '#000000',
-          shadowOpacity: isDaylight ? 0.12 : 0.45,
-          shadowRadius: isDaylight ? 24 : 18,
+          shadowColor: isDaylight ? '#0E2442' : '#000000',
+          shadowOpacity: isDaylight ? 0.08 : 0.45,
+          shadowRadius: isDaylight ? 16 : 18,
+          elevation: isDaylight ? 4 : 12,
         },
       ]}
       pointerEvents="none"
@@ -55,9 +56,9 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = ({
         colors={
           isDaylight
             ? [
-                'rgba(255, 255, 255, 0.82)',
-                'rgba(242, 248, 255, 0.74)',
-                'rgba(224, 240, 254, 0.78)',
+                'rgba(255, 255, 255, 0.88)',
+                'rgba(242, 248, 255, 0.80)',
+                'rgba(224, 240, 254, 0.84)',
               ]
             : [
                 'rgba(10, 26, 52, 0.88)',
@@ -75,8 +76,8 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = ({
         colors={
           isDaylight
             ? [
-                'rgba(255, 255, 255, 0.90)',
-                'rgba(255, 255, 255, 0.40)',
+                'rgba(255, 255, 255, 0.95)',
+                'rgba(255, 255, 255, 0.45)',
                 'transparent',
               ]
             : [
@@ -103,9 +104,9 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = ({
                 fx="50%"
                 fy="50%"
               >
-                <Stop offset="0%" stopColor="#00e5ff" stopOpacity="0.25" />
-                <Stop offset="40%" stopColor="#0066ff" stopOpacity="0.10" />
-                <Stop offset="100%" stopColor="#000000" stopOpacity="0" />
+                <Stop offset="0%" stopColor="#00e5ff" stopOpacity={0.25} />
+                <Stop offset="40%" stopColor="#0066ff" stopOpacity={0.10} />
+                <Stop offset="100%" stopColor="#000000" stopOpacity={0} />
               </RadialGradient>
             </Defs>
 
@@ -133,13 +134,21 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = ({
 
       {/* 5. Razor-Sharp Top Specular Hairline Grazing Rim */}
       <LinearGradient
-        colors={[
-          'rgba(0, 68, 255, 0.2)',
-          'rgba(0, 229, 255, 0.7)',
-          'rgba(255, 255, 255, 0.95)',
-          'rgba(0, 229, 255, 0.7)',
-          'rgba(0, 68, 255, 0.2)',
-        ]}
+        colors={
+          isDaylight
+            ? [
+                'rgba(255, 255, 255, 0)',
+                'rgba(255, 255, 255, 0.95)',
+                'rgba(255, 255, 255, 0)',
+              ]
+            : [
+                'rgba(0, 68, 255, 0.2)',
+                'rgba(0, 229, 255, 0.7)',
+                'rgba(255, 255, 255, 0.95)',
+                'rgba(0, 229, 255, 0.7)',
+                'rgba(0, 68, 255, 0.2)',
+              ]
+        }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={styles.topRazorRim}

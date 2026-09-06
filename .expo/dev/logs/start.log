@@ -167,3 +167,280 @@
 {"_e":"metro:client_log","_t":1788733517421,"level":"warn","data":["[VarunaMap] Radar fetch error:","[Error: fetch failed: Fetch request has been canceled]"]}
 {"_e":"metro:client_log","_t":1788733559374,"level":"warn","data":["[VarunaMap] Radar fetch error:","[Error: fetch failed: Fetch request has been canceled]"]}
 {"_e":"metro:client_log","_t":1788733677787,"level":"warn","data":["[VarunaMap] Radar fetch error:","[Error: fetch failed: Fetch request has been canceled]"]}
+{"_e":"metro:bundling:started","_t":1788735773824,"id":"10","platform":"android","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788735773825,"id":"10","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788735776635,"id":"10","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788735776735,"id":"10","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788735776835,"id":"10","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788735776936,"id":"10","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788735777036,"id":"10","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788735777148,"id":"10","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1788735777304,"id":"10","total":1,"ms":3479.7145}
+{"_e":"metro:client_log","_t":1788735788745,"level":"info","data":["[LocationService] Instant last-known GPS fix:","22.7957955","86.1761002"]}
+{"_e":"metro:client_log","_t":1788735791896,"level":"info","data":["[LocationService] High-precision GPS satellite fix:","22.7956603","86.1759666","acc=23.231000900268555m"]}
+{"_e":"metro:client_log","_t":1788735837564,"level":"warn","data":["[VarunaMap] Radar fetch error:","[Error: fetch failed: Fetch request has been canceled]"]}
+{"_e":"metro:client_log","_t":1788735869510,"level":"warn","data":["[VarunaMap] Radar fetch error:","[Error: fetch failed: Fetch request has been canceled]"]}
+{"_e":"metro:bundling:started","_t":1788735885786,"id":"2c","platform":"android","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788735885786,"id":"2c","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788735885787,"id":"2c","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1788735885906,"id":"2c","total":1,"ms":119.7322}
+{"_e":"metro:client_log","_t":1788735896788,"level":"error","data":["[ReferenceError: Property 'Platform' doesn't exist]"]}
+{"_e":"metro:client_log","_t":1788735898312,"level":"error","data":["[ReferenceError: Property 'Platform' doesn't exist]"]}
+{"_e":"metro:client_log","_t":1788735910933,"level":"error","data":["[ReferenceError: Property 'Platform' doesn't exist]"]}
+{"_e":"metro:bundling:started","_t":1788735957903,"id":"60","platform":"android","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788735957904,"id":"60","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1788735957984,"id":"60","total":1,"ms":80.4925}
+{"_e":"metro:client_log","_t":1788735969573,"level":"error","data":["[ReferenceError: Property 'Platform' doesn't exist]"]}
+{"_e":"metro:client_log","_t":1788735978730,"level":"error","data":["[ReferenceError: Property 'Platform' doesn't exist]"]}
+{"_e":"metro:client_log","_t":1788735993169,"level":"error","data":["[ReferenceError: Property 'Platform' doesn't exist]"]}
+{"_e":"metro:bundling:started","_t":1788736016609,"id":"9n","platform":"web","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788736016609,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736016611,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736016712,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736016812,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736016912,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736017012,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736017112,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736017253,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736017390,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736017543,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736017545,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736017745,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736017850,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736017949,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736018049,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736018149,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736018249,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736018391,"id":"9n","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736018521,"id":"9n","progress":0.010000000000000002,"total":1,"current":1}
+{"_e":"metro:bundling:progress","_t":1788736018621,"id":"9n","progress":0.010000000000000002,"total":1,"current":1}
+{"_e":"metro:bundling:progress","_t":1788736018892,"id":"9n","progress":0.02040816326530612,"total":21,"current":3}
+{"_e":"metro:bundling:progress","_t":1788736018995,"id":"9n","progress":0.02493074792243767,"total":57,"current":9}
+{"_e":"metro:bundling:progress","_t":1788736019095,"id":"9n","progress":0.02493074792243767,"total":57,"current":9}
+{"_e":"metro:bundling:progress","_t":1788736019195,"id":"9n","progress":0.02493074792243767,"total":57,"current":9}
+{"_e":"metro:bundling:progress","_t":1788736019295,"id":"9n","progress":0.02493074792243767,"total":57,"current":9}
+{"_e":"metro:bundling:progress","_t":1788736019395,"id":"9n","progress":0.02493074792243767,"total":57,"current":9}
+{"_e":"metro:bundling:progress","_t":1788736019495,"id":"9n","progress":0.02493074792243767,"total":57,"current":9}
+{"_e":"metro:bundling:progress","_t":1788736019595,"id":"9n","progress":0.02493074792243767,"total":57,"current":9}
+{"_e":"metro:bundling:progress","_t":1788736019695,"id":"9n","progress":0.02493074792243767,"total":57,"current":9}
+{"_e":"metro:bundling:progress","_t":1788736019805,"id":"9n","progress":0.02493074792243767,"total":57,"current":9}
+{"_e":"metro:bundling:progress","_t":1788736019923,"id":"9n","progress":0.02493074792243767,"total":57,"current":9}
+{"_e":"metro:bundling:progress","_t":1788736020045,"id":"9n","progress":0.05536332179930796,"total":85,"current":20}
+{"_e":"metro:bundling:progress","_t":1788736020150,"id":"9n","progress":0.08450513791238508,"total":86,"current":25}
+{"_e":"metro:bundling:progress","_t":1788736020253,"id":"9n","progress":0.08450513791238508,"total":86,"current":25}
+{"_e":"metro:bundling:progress","_t":1788736020353,"id":"9n","progress":0.08450513791238508,"total":86,"current":25}
+{"_e":"metro:bundling:progress","_t":1788736020538,"id":"9n","progress":0.08450513791238508,"total":109,"current":30}
+{"_e":"metro:bundling:progress","_t":1788736020681,"id":"9n","progress":0.08450513791238508,"total":116,"current":33}
+{"_e":"metro:bundling:progress","_t":1788736020893,"id":"9n","progress":0.09831944843435794,"total":118,"current":37}
+{"_e":"metro:bundling:progress","_t":1788736021135,"id":"9n","progress":0.09831944843435794,"total":119,"current":37}
+{"_e":"metro:bundling:progress","_t":1788736021245,"id":"9n","progress":0.09831944843435794,"total":1680,"current":40}
+{"_e":"metro:bundling:progress","_t":1788736021414,"id":"9n","progress":0.09831944843435794,"total":1680,"current":41}
+{"_e":"metro:bundling:progress","_t":1788736021552,"id":"9n","progress":0.09831944843435794,"total":1705,"current":50}
+{"_e":"metro:bundling:progress","_t":1788736021657,"id":"9n","progress":0.09831944843435794,"total":1705,"current":50}
+{"_e":"metro:bundling:progress","_t":1788736021757,"id":"9n","progress":0.09831944843435794,"total":1705,"current":50}
+{"_e":"metro:bundling:progress","_t":1788736021858,"id":"9n","progress":0.09831944843435794,"total":1705,"current":50}
+{"_e":"metro:bundling:progress","_t":1788736021957,"id":"9n","progress":0.09831944843435794,"total":1705,"current":50}
+{"_e":"metro:bundling:progress","_t":1788736022057,"id":"9n","progress":0.09831944843435794,"total":1705,"current":50}
+{"_e":"metro:bundling:progress","_t":1788736022164,"id":"9n","progress":0.09831944843435794,"total":1705,"current":50}
+{"_e":"metro:bundling:progress","_t":1788736022263,"id":"9n","progress":0.09831944843435794,"total":1705,"current":50}
+{"_e":"metro:bundling:progress","_t":1788736022386,"id":"9n","progress":0.09831944843435794,"total":1716,"current":61}
+{"_e":"metro:bundling:progress","_t":1788736022507,"id":"9n","progress":0.09831944843435794,"total":1716,"current":61}
+{"_e":"metro:bundling:progress","_t":1788736022624,"id":"9n","progress":0.09831944843435794,"total":1724,"current":68}
+{"_e":"metro:bundling:progress","_t":1788736022727,"id":"9n","progress":0.09831944843435794,"total":1726,"current":75}
+{"_e":"metro:bundling:progress","_t":1788736022835,"id":"9n","progress":0.09831944843435794,"total":1732,"current":83}
+{"_e":"metro:bundling:progress","_t":1788736022939,"id":"9n","progress":0.09831944843435794,"total":1736,"current":93}
+{"_e":"metro:bundling:progress","_t":1788736023177,"id":"9n","progress":0.09831944843435794,"total":1736,"current":93}
+{"_e":"metro:bundling:progress","_t":1788736023347,"id":"9n","progress":0.09831944843435794,"total":1736,"current":96}
+{"_e":"metro:bundling:progress","_t":1788736023493,"id":"9n","progress":0.09831944843435794,"total":1736,"current":103}
+{"_e":"metro:bundling:progress","_t":1788736023619,"id":"9n","progress":0.09831944843435794,"total":1736,"current":112}
+{"_e":"metro:bundling:progress","_t":1788736023719,"id":"9n","progress":0.09831944843435794,"total":1736,"current":112}
+{"_e":"metro:bundling:progress","_t":1788736023819,"id":"9n","progress":0.09831944843435794,"total":1736,"current":112}
+{"_e":"metro:bundling:progress","_t":1788736023919,"id":"9n","progress":0.09831944843435794,"total":1736,"current":112}
+{"_e":"metro:bundling:progress","_t":1788736024019,"id":"9n","progress":0.09831944843435794,"total":1736,"current":112}
+{"_e":"metro:bundling:progress","_t":1788736024131,"id":"9n","progress":0.09831944843435794,"total":1737,"current":120}
+{"_e":"metro:bundling:progress","_t":1788736024254,"id":"9n","progress":0.09831944843435794,"total":1737,"current":122}
+{"_e":"metro:bundling:progress","_t":1788736024416,"id":"9n","progress":0.09831944843435794,"total":1737,"current":123}
+{"_e":"metro:bundling:progress","_t":1788736024535,"id":"9n","progress":0.09831944843435794,"total":1737,"current":125}
+{"_e":"metro:bundling:progress","_t":1788736024635,"id":"9n","progress":0.09831944843435794,"total":1742,"current":139}
+{"_e":"metro:bundling:progress","_t":1788736024815,"id":"9n","progress":0.09831944843435794,"total":1742,"current":140}
+{"_e":"metro:bundling:progress","_t":1788736024919,"id":"9n","progress":0.09831944843435794,"total":1742,"current":155}
+{"_e":"metro:bundling:progress","_t":1788736025026,"id":"9n","progress":0.09831944843435794,"total":1742,"current":176}
+{"_e":"metro:bundling:progress","_t":1788736025130,"id":"9n","progress":0.09831944843435794,"total":1742,"current":200}
+{"_e":"metro:bundling:progress","_t":1788736025234,"id":"9n","progress":0.09831944843435794,"total":1742,"current":213}
+{"_e":"metro:bundling:progress","_t":1788736025333,"id":"9n","progress":0.09831944843435794,"total":1744,"current":228}
+{"_e":"metro:bundling:progress","_t":1788736025433,"id":"9n","progress":0.09831944843435794,"total":1744,"current":251}
+{"_e":"metro:bundling:progress","_t":1788736025534,"id":"9n","progress":0.09831944843435794,"total":1744,"current":270}
+{"_e":"metro:bundling:progress","_t":1788736025639,"id":"9n","progress":0.09831944843435794,"total":1744,"current":286}
+{"_e":"metro:bundling:progress","_t":1788736025741,"id":"9n","progress":0.09831944843435794,"total":1744,"current":306}
+{"_e":"metro:bundling:progress","_t":1788736025845,"id":"9n","progress":0.09831944843435794,"total":1744,"current":319}
+{"_e":"metro:bundling:progress","_t":1788736025945,"id":"9n","progress":0.09831944843435794,"total":1744,"current":336}
+{"_e":"metro:bundling:progress","_t":1788736026045,"id":"9n","progress":0.09831944843435794,"total":1744,"current":354}
+{"_e":"metro:bundling:progress","_t":1788736026147,"id":"9n","progress":0.09831944843435794,"total":1744,"current":368}
+{"_e":"metro:bundling:progress","_t":1788736026264,"id":"9n","progress":0.09831944843435794,"total":1744,"current":386}
+{"_e":"metro:bundling:progress","_t":1788736026367,"id":"9n","progress":0.09831944843435794,"total":1744,"current":406}
+{"_e":"metro:bundling:progress","_t":1788736026471,"id":"9n","progress":0.09831944843435794,"total":1744,"current":428}
+{"_e":"metro:bundling:progress","_t":1788736026572,"id":"9n","progress":0.09831944843435794,"total":1744,"current":453}
+{"_e":"metro:bundling:progress","_t":1788736026680,"id":"9n","progress":0.09831944843435794,"total":1744,"current":473}
+{"_e":"metro:bundling:progress","_t":1788736026786,"id":"9n","progress":0.09831944843435794,"total":1744,"current":496}
+{"_e":"metro:bundling:progress","_t":1788736026887,"id":"9n","progress":0.09831944843435794,"total":1744,"current":523}
+{"_e":"metro:bundling:progress","_t":1788736026991,"id":"9n","progress":0.09831944843435794,"total":1744,"current":545}
+{"_e":"metro:bundling:progress","_t":1788736027096,"id":"9n","progress":0.10757196363942427,"total":1744,"current":572}
+{"_e":"metro:bundling:progress","_t":1788736027197,"id":"9n","progress":0.11718059559380523,"total":1744,"current":597}
+{"_e":"metro:bundling:progress","_t":1788736027299,"id":"9n","progress":0.1267915290169178,"total":1744,"current":621}
+{"_e":"metro:bundling:progress","_t":1788736027402,"id":"9n","progress":0.13678121843700025,"total":1744,"current":645}
+{"_e":"metro:bundling:progress","_t":1788736027503,"id":"9n","progress":0.1480307975970036,"total":1744,"current":671}
+{"_e":"metro:bundling:progress","_t":1788736027606,"id":"9n","progress":0.157441503240468,"total":1744,"current":692}
+{"_e":"metro:bundling:progress","_t":1788736027705,"id":"9n","progress":0.1652720862090733,"total":1744,"current":709}
+{"_e":"metro:bundling:progress","_t":1788736027807,"id":"9n","progress":0.1805275360870297,"total":1744,"current":741}
+{"_e":"metro:bundling:progress","_t":1788736027909,"id":"9n","progress":0.19140625,"total":1744,"current":763}
+{"_e":"metro:bundling:progress","_t":1788736028022,"id":"9n","progress":0.20415474286676208,"total":1744,"current":788}
+{"_e":"metro:bundling:progress","_t":1788736028126,"id":"9n","progress":0.21624633080127936,"total":1744,"current":811}
+{"_e":"metro:bundling:progress","_t":1788736028233,"id":"9n","progress":0.22978389866172882,"total":1744,"current":836}
+{"_e":"metro:bundling:progress","_t":1788736028335,"id":"9n","progress":0.24373244308139047,"total":1744,"current":861}
+{"_e":"metro:bundling:progress","_t":1788736028435,"id":"9n","progress":0.25984272420250826,"total":1744,"current":889}
+{"_e":"metro:bundling:progress","_t":1788736028542,"id":"9n","progress":0.2728624615983503,"total":1744,"current":911}
+{"_e":"metro:bundling:progress","_t":1788736028644,"id":"9n","progress":0.2782804477737564,"total":1744,"current":920}
+{"_e":"metro:bundling:progress","_t":1788736028750,"id":"9n","progress":0.2849747627514519,"total":1744,"current":931}
+{"_e":"metro:bundling:progress","_t":1788736028855,"id":"9n","progress":0.29610072016244426,"total":1744,"current":949}
+{"_e":"metro:bundling:progress","_t":1788736028961,"id":"9n","progress":0.311906878629745,"total":1744,"current":974}
+{"_e":"metro:bundling:progress","_t":1788736029077,"id":"9n","progress":0.32615625789074987,"total":1744,"current":996}
+{"_e":"metro:bundling:progress","_t":1788736029193,"id":"9n","progress":0.3434067523777459,"total":1744,"current":1022}
+{"_e":"metro:bundling:progress","_t":1788736029302,"id":"9n","progress":0.35629399093089803,"total":1744,"current":1041}
+{"_e":"metro:bundling:started","_t":1788736029396,"id":"9o","platform":"android","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788736029396,"id":"9n","progress":0.35629399093089803,"total":1744,"current":1041}
+{"_e":"metro:bundling:progress","_t":1788736029396,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736029407,"id":"9n","progress":0.35629399093089803,"total":1744,"current":1041}
+{"_e":"metro:bundling:progress","_t":1788736029407,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736029558,"id":"9n","progress":0.3687219220814746,"total":1744,"current":1059}
+{"_e":"metro:bundling:progress","_t":1788736029558,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736029691,"id":"9n","progress":0.3757183870255029,"total":1744,"current":1069}
+{"_e":"metro:bundling:progress","_t":1788736029691,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736029791,"id":"9n","progress":0.3757183870255029,"total":1744,"current":1069}
+{"_e":"metro:bundling:progress","_t":1788736029791,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736029891,"id":"9n","progress":0.3757183870255029,"total":1744,"current":1069}
+{"_e":"metro:bundling:progress","_t":1788736029891,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736029991,"id":"9n","progress":0.3757183870255029,"total":1744,"current":1069}
+{"_e":"metro:bundling:progress","_t":1788736029991,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736030091,"id":"9n","progress":0.3757183870255029,"total":1744,"current":1069}
+{"_e":"metro:bundling:progress","_t":1788736030091,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736030207,"id":"9n","progress":0.38562390844625877,"total":1744,"current":1083}
+{"_e":"metro:bundling:progress","_t":1788736030207,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736030312,"id":"9n","progress":0.39421693512751455,"total":1744,"current":1095}
+{"_e":"metro:bundling:progress","_t":1788736030312,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736030412,"id":"9n","progress":0.39421693512751455,"total":1744,"current":1095}
+{"_e":"metro:bundling:progress","_t":1788736030412,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736030573,"id":"9n","progress":0.39493729484050166,"total":1744,"current":1096}
+{"_e":"metro:bundling:progress","_t":1788736030573,"id":"9o","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1788736030877,"id":"9o","total":1,"ms":1481.1292}
+{"_e":"metro:bundling:progress","_t":1788736030877,"id":"9n","progress":0.39493729484050166,"total":1744,"current":1096}
+{"_e":"metro:bundling:progress","_t":1788736030886,"id":"9n","progress":0.4065524787475801,"total":1744,"current":1112}
+{"_e":"metro:bundling:progress","_t":1788736030989,"id":"9n","progress":0.41982077476643376,"total":1744,"current":1130}
+{"_e":"metro:bundling:progress","_t":1788736031107,"id":"9n","progress":0.4302878545576971,"total":1744,"current":1144}
+{"_e":"metro:bundling:progress","_t":1788736031217,"id":"9n","progress":0.437084749284572,"total":1744,"current":1153}
+{"_e":"metro:bundling:progress","_t":1788736031323,"id":"9n","progress":0.4424080464607356,"total":1744,"current":1160}
+{"_e":"metro:bundling:progress","_t":1788736031431,"id":"9n","progress":0.4492996301868529,"total":1744,"current":1169}
+{"_e":"metro:bundling:progress","_t":1788736031539,"id":"9n","progress":0.4601257391002442,"total":1744,"current":1183}
+{"_e":"metro:bundling:progress","_t":1788736031656,"id":"9n","progress":0.4710807302626042,"total":1744,"current":1197}
+{"_e":"metro:bundling:progress","_t":1788736031758,"id":"9n","progress":0.48057330243666363,"total":1744,"current":1209}
+{"_e":"metro:bundling:progress","_t":1788736031859,"id":"9n","progress":0.4933773593342311,"total":1744,"current":1225}
+{"_e":"metro:bundling:progress","_t":1788736031966,"id":"9n","progress":0.5104381470414948,"total":1744,"current":1246}
+{"_e":"metro:bundling:progress","_t":1788736032072,"id":"9n","progress":0.5311267070322363,"total":1744,"current":1271}
+{"_e":"metro:bundling:progress","_t":1788736032175,"id":"9n","progress":0.551374371370255,"total":1744,"current":1295}
+{"_e":"metro:bundling:progress","_t":1788736032280,"id":"9n","progress":0.568536752482956,"total":1744,"current":1315}
+{"_e":"metro:bundling:progress","_t":1788736032386,"id":"9n","progress":0.5861679296557499,"total":1745,"current":1336}
+{"_e":"metro:bundling:progress","_t":1788736032486,"id":"9n","progress":0.6038492294808745,"total":1745,"current":1356}
+{"_e":"metro:bundling:progress","_t":1788736032596,"id":"9n","progress":0.6121654885304996,"total":1751,"current":1370}
+{"_e":"metro:bundling:progress","_t":1788736032700,"id":"9n","progress":0.6247408268947076,"total":1751,"current":1384}
+{"_e":"metro:bundling:progress","_t":1788736032801,"id":"9n","progress":0.6412791773524321,"total":1752,"current":1403}
+{"_e":"metro:bundling:progress","_t":1788736032904,"id":"9n","progress":0.6569139509184545,"total":1752,"current":1420}
+{"_e":"metro:bundling:progress","_t":1788736033009,"id":"9n","progress":0.674610946915202,"total":1752,"current":1439}
+{"_e":"metro:bundling:progress","_t":1788736033119,"id":"9n","progress":0.6955540969779133,"total":1753,"current":1462}
+{"_e":"metro:bundling:progress","_t":1788736033219,"id":"9n","progress":0.7113135698756233,"total":1756,"current":1481}
+{"_e":"metro:bundling:progress","_t":1788736033322,"id":"9n","progress":0.7307963041726905,"total":1757,"current":1502}
+{"_e":"metro:bundling:progress","_t":1788736033425,"id":"9n","progress":0.7494020988976852,"total":1757,"current":1521}
+{"_e":"metro:bundling:progress","_t":1788736033548,"id":"9n","progress":0.7692398144635865,"total":1757,"current":1541}
+{"_e":"metro:bundling:progress","_t":1788736033649,"id":"9n","progress":0.7913606165629375,"total":1757,"current":1563}
+{"_e":"metro:bundling:progress","_t":1788736033758,"id":"9n","progress":0.8087717969923935,"total":1758,"current":1581}
+{"_e":"metro:bundling:progress","_t":1788736033861,"id":"9n","progress":0.825602226857572,"total":1762,"current":1601}
+{"_e":"metro:bundling:progress","_t":1788736033963,"id":"9n","progress":0.8466917578675599,"total":1766,"current":1625}
+{"_e":"metro:bundling:progress","_t":1788736034085,"id":"9n","progress":0.8531952689382912,"total":1769,"current":1634}
+{"_e":"metro:bundling:progress","_t":1788736034189,"id":"9n","progress":0.8620207101765524,"total":1775,"current":1648}
+{"_e":"metro:bundling:progress","_t":1788736034289,"id":"9n","progress":0.8681192182926558,"total":1787,"current":1665}
+{"_e":"metro:bundling:progress","_t":1788736034391,"id":"9n","progress":0.8682146505685199,"total":1803,"current":1680}
+{"_e":"metro:bundling:progress","_t":1788736034493,"id":"9n","progress":0.8768333586224449,"total":1808,"current":1693}
+{"_e":"metro:bundling:progress","_t":1788736034600,"id":"9n","progress":0.8855079748471097,"total":1814,"current":1707}
+{"_e":"metro:bundling:progress","_t":1788736034707,"id":"9n","progress":0.8884196835991554,"total":1828,"current":1723}
+{"_e":"metro:bundling:progress","_t":1788736034807,"id":"9n","progress":0.8973985927988857,"total":1841,"current":1744}
+{"_e":"metro:bundling:progress","_t":1788736034915,"id":"9n","progress":0.9068327365295664,"total":1844,"current":1756}
+{"_e":"metro:bundling:progress","_t":1788736035019,"id":"9n","progress":0.9104082953094798,"total":1854,"current":1769}
+{"_e":"metro:bundling:progress","_t":1788736035120,"id":"9n","progress":0.9104082953094798,"total":1873,"current":1780}
+{"_e":"metro:bundling:progress","_t":1788736035220,"id":"9n","progress":0.9104082953094798,"total":1883,"current":1796}
+{"_e":"metro:bundling:progress","_t":1788736035326,"id":"9n","progress":0.9134890151713673,"total":1899,"current":1815}
+{"_e":"metro:bundling:progress","_t":1788736035424,"id":"9n","progress":0.9198279250701106,"total":1906,"current":1828}
+{"_e":"metro:bundling:progress","_t":1788736035532,"id":"9n","progress":0.9221618410895246,"total":1914,"current":1838}
+{"_e":"metro:bundling:progress","_t":1788736035633,"id":"9n","progress":0.9313558179412209,"total":1918,"current":1851}
+{"_e":"metro:bundling:progress","_t":1788736035734,"id":"9n","progress":0.9345784293809242,"total":1924,"current":1860}
+{"_e":"metro:bundling:progress","_t":1788736035846,"id":"9n","progress":0.9389770165972271,"total":1936,"current":1876}
+{"_e":"metro:bundling:progress","_t":1788736035949,"id":"9n","progress":0.9541462960994792,"total":1940,"current":1895}
+{"_e":"metro:bundling:progress","_t":1788736036052,"id":"9n","progress":0.9553356467329205,"total":1948,"current":1904}
+{"_e":"metro:bundling:progress","_t":1788736036158,"id":"9n","progress":0.9553356467329205,"total":1992,"current":1915}
+{"_e":"metro:bundling:progress","_t":1788736036261,"id":"9n","progress":0.9553356467329205,"total":2013,"current":1932}
+{"_e":"metro:bundling:progress","_t":1788736036362,"id":"9n","progress":0.9553356467329205,"total":2015,"current":1939}
+{"_e":"metro:bundling:progress","_t":1788736036466,"id":"9n","progress":0.9553356467329205,"total":2015,"current":1944}
+{"_e":"metro:bundling:progress","_t":1788736036583,"id":"9n","progress":0.9553356467329205,"total":2026,"current":1950}
+{"_e":"metro:bundling:progress","_t":1788736036663,"id":"9n","progress":0.9553356467329205,"total":2026,"current":1951}
+{"_e":"metro:bundling:progress","_t":1788736036764,"id":"9n","progress":0.9553356467329205,"total":2031,"current":1965}
+{"_e":"metro:bundling:progress","_t":1788736036864,"id":"9n","progress":0.9553356467329205,"total":2033,"current":1983}
+{"_e":"metro:bundling:progress","_t":1788736036964,"id":"9n","progress":0.9620749564572347,"total":2037,"current":1998}
+{"_e":"metro:bundling:progress","_t":1788736037073,"id":"9n","progress":0.9707902858458201,"total":2039,"current":2009}
+{"_e":"metro:bundling:progress","_t":1788736037171,"id":"9n","progress":0.9805735564563747,"total":2049,"current":2029}
+{"_e":"metro:bundling:progress","_t":1788736037276,"id":"9n","progress":0.9864079250091761,"total":2053,"current":2039}
+{"_e":"metro:bundling:progress","_t":1788736037380,"id":"9n","progress":0.9903148270336507,"total":2060,"current":2050}
+{"_e":"metro:bundling:progress","_t":1788736037481,"id":"9n","progress":0.9941944970254192,"total":2064,"current":2058}
+{"_e":"metro:bundling:progress","_t":1788736037588,"id":"9n","progress":0.995160907172045,"total":2064,"current":2059}
+{"_e":"metro:bundling:progress","_t":1788736037609,"id":"9n","progress":0.9961277867916591,"total":2064,"current":2060}
+{"_e":"metro:bundling:progress","_t":1788736037709,"id":"9n","progress":0.9970951358842618,"total":2064,"current":2061}
+{"_e":"metro:bundling:progress","_t":1788736038864,"id":"9n","progress":0.9970951358842618,"total":2064,"current":2061}
+{"_e":"metro:bundling:progress","_t":1788736039004,"id":"9n","progress":0.9970951358842618,"total":2064,"current":2061}
+{"_e":"metro:bundling:progress","_t":1788736039004,"id":"9n","progress":0.9970951358842618,"total":2064,"current":2061}
+{"_e":"metro:bundling:progress","_t":1788736039138,"id":"9n","progress":0.9970951358842618,"total":2064,"current":2061}
+{"_e":"metro:bundling:progress","_t":1788736039238,"id":"9n","progress":0.9970951358842618,"total":2064,"current":2061}
+{"_e":"metro:bundling:progress","_t":1788736039338,"id":"9n","progress":0.9970951358842618,"total":2064,"current":2061}
+{"_e":"metro:bundling:progress","_t":1788736039439,"id":"9n","progress":0.9970951358842618,"total":2064,"current":2061}
+{"_e":"metro:bundling:progress","_t":1788736039538,"id":"9n","progress":0.9970951358842618,"total":2064,"current":2061}
+{"_e":"metro:bundling:progress","_t":1788736039676,"id":"9n","progress":0.9980629544498528,"total":2064,"current":2062}
+{"_e":"metro:bundling:progress","_t":1788736039788,"id":"9n","progress":0.9980629544498528,"total":2064,"current":2062}
+{"_e":"metro:bundling:progress","_t":1788736039888,"id":"9n","progress":0.9980629544498528,"total":2064,"current":2062}
+{"_e":"metro:bundling:progress","_t":1788736040019,"id":"9n","progress":0.9980629544498528,"total":2064,"current":2062}
+{"_e":"metro:bundling:progress","_t":1788736040032,"id":"9n","progress":0.9980638920319636,"total":2065,"current":2063}
+{"_e":"metro:bundling:progress","_t":1788736040138,"id":"9n","progress":0.9980648287068838,"total":2066,"current":2064}
+{"_e":"metro:bundling:progress","_t":1788736041674,"id":"9n","progress":0.999,"total":2066,"current":2065}
+{"_e":"metro:bundling:progress","_t":1788736041774,"id":"9n","progress":0.999,"total":2067,"current":2067}
+{"_e":"metro:bundling:done","_t":1788736041829,"id":"9n","total":2067,"ms":25214.9231}
+{"_e":"metro:client_log","_t":1788736042039,"level":"error","data":["[ReferenceError: Property 'Platform' doesn't exist]"]}
+{"_e":"metro:client_log","_t":1788736042454,"level":"info","data":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"]}
+{"_e":"metro:client_log","_t":1788736042455,"level":"warn","data":["\"shadow*\" style props are deprecated. Use \"boxShadow\"."]}
+{"_e":"metro:client_log","_t":1788736042455,"level":"warn","data":["\"textShadow*\" style props are deprecated. Use \"textShadow\"."]}
+{"_e":"metro:client_log","_t":1788736042456,"level":"log","data":["Running application \"main\" with appParams:\n","{\"hydrate\": undefined, \"rootTag\": \"#root\"}","\nDevelopment-level warnings: ON.\nPerformance optimizations: OFF."]}
+{"_e":"metro:client_log","_t":1788736042456,"level":"warn","data":["props.pointerEvents is deprecated. Use style.pointerEvents"]}
+{"_e":"metro:client_log","_t":1788736042669,"level":"warn","data":["An error occurred in the <NavContourBackdrop> component.\n\nConsider adding an error boundary to your tree to customize error handling behavior.\nVisit https://react.dev/link/error-boundaries to learn more about error boundaries.\n"]}
+{"_e":"metro:client_log","_t":1788736045126,"level":"error","data":["[ReferenceError: Platform is not defined]","\n\n\u001b[1mCode: NavContourBackdrop.tsx\u001b[22m\n\u001b[0m \u001b[90m 46 |\u001b[39m       {\u001b[90m/* 1. Frosted Liquid Glass Blur Base */\u001b[39m}\n \u001b[90m 47 |\u001b[39m       \u001b[33m<\u001b[39m\u001b[33mBlurView\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 48 |\u001b[39m         intensity\u001b[33m=\u001b[39m{\u001b[33mPlatform\u001b[39m\u001b[33m.\u001b[39m\u001b[33mOS\u001b[39m \u001b[33m===\u001b[39m \u001b[32m'ios'\u001b[39m \u001b[33m?\u001b[39m \u001b[35m70\u001b[39m \u001b[33m:\u001b[39m \u001b[35m40\u001b[39m}\n \u001b[90m    |\u001b[39m                    \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 49 |\u001b[39m         tint\u001b[33m=\u001b[39m{isDaylight \u001b[33m?\u001b[39m \u001b[32m'light'\u001b[39m \u001b[33m:\u001b[39m \u001b[32m'dark'\u001b[39m}\n \u001b[90m 50 |\u001b[39m         style\u001b[33m=\u001b[39m{[\u001b[33mStyleSheet\u001b[39m\u001b[33m.\u001b[39mabsoluteFill\u001b[33m,\u001b[39m { borderRadius }]}\n \u001b[90m 51 |\u001b[39m       \u001b[33m/\u001b[39m\u001b[33m>\u001b[39m\u001b[0m\n\u001b[1mCall Stack\u001b[22m\n\u001b[90m  NavContourBackdrop (src\\presentation\\components\\navigation\\NavContourBackdrop.tsx:48:20)\u001b[39m","\n\n\u001b[1mCode: BottomNavBar.tsx\u001b[22m\n\u001b[0m \u001b[90m 86 |\u001b[39m       \u001b[33m<\u001b[39m\u001b[33mView\u001b[39m style\u001b[33m=\u001b[39m{[styles\u001b[33m.\u001b[39mfloatingWrapper\u001b[33m,\u001b[39m { width\u001b[33m:\u001b[39m navWidth\u001b[33m,\u001b[39m height\u001b[33m:\u001b[39m navHeight }]}\u001b[33m>\u001b[39m\n \u001b[90m 87 |\u001b[39m         {\u001b[90m/* 1. Frosted Liquid Glass Capsule Backdrop */\u001b[39m}\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 88 |\u001b[39m         \u001b[33m<\u001b[39m\u001b[33mNavContourBackdrop\u001b[39m width\u001b[33m=\u001b[39m{navWidth} height\u001b[33m=\u001b[39m{navHeight} mode\u001b[33m=\u001b[39m\u001b[32m\"daylight\"\u001b[39m \u001b[33m/\u001b[39m\u001b[33m>\u001b[39m\n \u001b[90m    |\u001b[39m         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 89 |\u001b[39m\n \u001b[90m 90 |\u001b[39m         {\u001b[90m/* 2. 4-Tab Symmetrical Layout (Home, Map, Insights, Profile) */\u001b[39m}\n \u001b[90m 91 |\u001b[39m         \u001b[33m<\u001b[39m\u001b[33mView\u001b[39m style\u001b[33m=\u001b[39m{[styles\u001b[33m.\u001b[39mtabContentBar\u001b[33m,\u001b[39m { width\u001b[33m:\u001b[39m navWidth\u001b[33m,\u001b[39m height\u001b[33m:\u001b[39m navHeight\u001b[33m,\u001b[39m paddingHorizontal\u001b[33m:\u001b[39m \u001b[35m10\u001b[39m }]}\u001b[33m>\u001b[39m\u001b[0m\n\u001b[1mCall Stack\u001b[22m\n\u001b[90m  BottomNavBar (src\\presentation\\components\\navigation\\BottomNavBar.tsx:88:9)\u001b[39m\n\u001b[90m  App (App.tsx:101:7)\u001b[39m"]}
+{"_e":"metro:client_log","_t":1788736070216,"level":"warn","data":["Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md"]}
+{"_e":"metro:client_log","_t":1788736121757,"level":"warn","data":["TouchableWithoutFeedback is deprecated. Please use Pressable."]}
+{"_e":"metro:bundling:started","_t":1788736121847,"id":"cw","platform":"web","environment":null,"entry":"node_modules\\maplibre-gl\\dist\\maplibre-gl.mjs"}
+{"_e":"metro:bundling:progress","_t":1788736121847,"id":"cw","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736121852,"id":"cw","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736126239,"id":"cw","progress":0.010000000000000002,"total":1,"current":1}
+{"_e":"metro:bundling:progress","_t":1788736126343,"id":"cw","progress":0.010000000000000002,"total":2,"current":1}
+{"_e":"metro:bundling:progress","_t":1788736129957,"id":"cw","progress":0.04000000000000001,"total":2,"current":2}
+{"_e":"metro:bundling:done","_t":1788736129981,"id":"cw","total":2,"ms":8134.3051}
+{"_e":"metro:client_log","_t":1788736132179,"level":"warn","data":["[VarunaMap] Radar fetch error:","[ApiError: Request to /vessels/radar timed out after 10000ms]"]}
+{"_e":"metro:client_log","_t":1788736215391,"level":"warn","data":["[VarunaMap] Radar fetch error:","[ApiError: Request to /vessels/radar timed out after 10000ms]"]}
+{"_e":"metro:client_log","_t":1788736219327,"level":"warn","data":["[VarunaMap] Radar fetch error:","[ApiError: Request to /vessels/radar timed out after 10000ms]"]}
+{"_e":"metro:client_log","_t":1788736220847,"level":"warn","data":["[VarunaMap] Radar fetch error:","[ApiError: Request to /vessels/radar timed out after 10000ms]"]}
+{"_e":"metro:bundling:started","_t":1788736293386,"id":"gl","platform":"android","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788736293386,"id":"gl","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788736293388,"id":"gl","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1788736293554,"id":"gl","total":1,"ms":168.2204}
+{"_e":"metro:client_log","_t":1788736307237,"level":"info","data":["[LocationService] Instant last-known GPS fix:","22.7959325","86.1765101"]}
+{"_e":"metro:client_log","_t":1788736309137,"level":"info","data":["[LocationService] High-precision GPS satellite fix:","22.7956594","86.1759934","acc=20.825000762939453m"]}

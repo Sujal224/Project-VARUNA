@@ -3,7 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
-  Dimensions,
+  useWindowDimensions,
   Platform,
   TouchableOpacity,
   TouchableWithoutFeedback,
@@ -14,8 +14,6 @@ import * as Haptics from '../../../utils/haptics';
 import { VarunaOrb } from '../brand/VarunaOrb';
 import { NavContourBackdrop } from './NavContourBackdrop';
 import { NavTabButton } from './NavTabButton';
-
-const { width: screenWidth } = Dimensions.get('window');
 
 export type TabType = 'home' | 'map' | 'ai' | 'alerts' | 'profile';
 
@@ -30,9 +28,10 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   onSelectTab,
   mode = 'daylight',
 }) => {
-  // Fluid responsive width: full pill with comfortable horizontal margins
-  const navWidth = Math.min(screenWidth - 24, 430);
-  const navHeight = 66; // Sleek uniform capsule height
+  const { width: screenWidth } = useWindowDimensions();
+  // Aligns seamlessly with the 16px screen padding of the cards above
+  const navWidth = Math.min(screenWidth - 32, 420);
+  const navHeight = 64; // Calibrated 64px golden ratio luxury height
 
   // Center Orb touch spring controller
   const orbScaleAnim = useRef(new Animated.Value(1)).current;
@@ -88,7 +87,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
         <NavContourBackdrop width={navWidth} height={navHeight} mode="daylight" />
 
         {/* 2. 4-Tab Symmetrical Layout (Home, Map, Insights, Profile) */}
-        <View style={[styles.tabContentBar, { width: navWidth, height: navHeight, paddingHorizontal: 10 }]}>
+        <View style={[styles.tabContentBar, { width: navWidth, height: navHeight, paddingHorizontal: 12 }]}>
           {/* Tab 1: Home */}
           <TouchableOpacity
             activeOpacity={0.7}
@@ -100,7 +99,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
           >
             <View style={[styles.daylightPill, currentTab === 'home' && styles.daylightPillActive]}>
               <Home
-                size={19}
+                size={20}
                 color={currentTab === 'home' ? '#2563EB' : '#55708E'}
                 strokeWidth={currentTab === 'home' ? 2.4 : 1.9}
                 fill={currentTab === 'home' ? '#2563EB' : 'transparent'}
@@ -127,7 +126,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
           >
             <View style={[styles.daylightPill, currentTab === 'map' && styles.daylightPillActive]}>
               <MapIcon
-                size={19}
+                size={20}
                 color={currentTab === 'map' ? '#2563EB' : '#55708E'}
                 strokeWidth={currentTab === 'map' ? 2.4 : 1.9}
               />
@@ -153,7 +152,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
           >
             <View style={[styles.daylightPill, currentTab === 'ai' && styles.daylightPillActive]}>
               <Compass
-                size={19}
+                size={20}
                 color={currentTab === 'ai' ? '#2563EB' : '#55708E'}
                 strokeWidth={currentTab === 'ai' ? 2.4 : 1.9}
               />
@@ -179,7 +178,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
           >
             <View style={[styles.daylightPill, currentTab === 'profile' && styles.daylightPillActive]}>
               <User
-                size={19}
+                size={20}
                 color={currentTab === 'profile' ? '#2563EB' : '#55708E'}
                 strokeWidth={currentTab === 'profile' ? 2.4 : 1.9}
               />
@@ -282,7 +281,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
 const styles = StyleSheet.create({
   floatingWrapper: {
     position: 'absolute',
-    bottom: Platform.OS === 'ios' ? 24 : 16,
+    bottom: Platform.OS === 'ios' ? 24 : 18,
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
@@ -318,12 +317,12 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 4,
+    paddingVertical: 2,
   },
   daylightPill: {
     width: 58,
-    height: 32,
-    borderRadius: 16,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 2,
@@ -334,7 +333,7 @@ const styles = StyleSheet.create({
   },
   daylightLabel: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 10,
+    fontSize: 10.5,
     color: '#55708E',
     letterSpacing: 0.1,
   },

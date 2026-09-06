@@ -130,7 +130,6 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
           style={[
             styles.taglineContainer,
             {
-              width: targetWidth,
               paddingLeft: taglineOffsetLeft * scale,
             },
           ]}
@@ -141,8 +140,8 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
               styles.taglineText,
               {
                 color: subtextColor,
-                fontSize: Math.max(6.8, 10.5 * scale),
-                letterSpacing: Math.max(1.6, 2.6 * scale),
+                fontSize: Math.max(7.2, 10.5 * scale),
+                letterSpacing: Math.max(1.6, 2.2 * scale),
               },
             ]}
           >
@@ -170,7 +169,7 @@ const styles = StyleSheet.create({
   },
   taglineText: {
     fontFamily: 'Inter_700Bold',
-    lineHeight: 11,
+    lineHeight: 12,
     opacity: 0.92,
     textAlign: 'left',
   },
