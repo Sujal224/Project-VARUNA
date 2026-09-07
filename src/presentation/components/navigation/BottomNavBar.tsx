@@ -7,7 +7,7 @@ import {
   TouchableWithoutFeedback,
   Animated,
 } from 'react-native';
-import { Home, Map as MapIcon, Compass, User } from 'lucide-react-native';
+import { Home, Map as MapIcon, Compass, Bell, User } from 'lucide-react-native';
 import * as Haptics from '../../../utils/haptics';
 import { VarunaOrb } from '../brand/VarunaOrb';
 import { NavContourBackdrop } from './NavContourBackdrop';
@@ -117,14 +117,43 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
             )}
           />
 
-          {/* Tab 3: Insights */}
+          {/* Center Signature VARUNA Orb (Replaced Insight button with Varuna Orb) */}
+          <View style={styles.centerOrbAnchor}>
+            <TouchableWithoutFeedback
+              onPressIn={handleOrbPressIn}
+              onPressOut={handleOrbPressOut}
+              onPress={handleOrbPress}
+            >
+              <Animated.View
+                style={[
+                  styles.orbTouchContainer,
+                  {
+                    transform: [
+                      { scale: orbScaleAnim },
+                      { scale: orbGlowPulse },
+                    ],
+                  },
+                ]}
+              >
+                <VarunaOrb
+                  size={46}
+                  active={true}
+                  speed={currentTab === 'ai' ? 'fast' : 'normal'}
+                  intensity={currentTab === 'ai' ? 1.35 : 1.0}
+                  showGlow={true}
+                />
+              </Animated.View>
+            </TouchableWithoutFeedback>
+          </View>
+
+          {/* Tab 3: Alerts */}
           <SoftSkeuoTabButton
-            id="ai"
-            label="Insights"
-            isActive={currentTab === 'ai'}
-            onPress={() => handleTabPress('ai')}
+            id="alerts"
+            label="Alerts"
+            isActive={currentTab === 'alerts'}
+            onPress={() => handleTabPress('alerts')}
             renderIcon={(color, strokeWidth) => (
-              <Compass
+              <Bell
                 size={20}
                 color={color}
                 strokeWidth={strokeWidth}

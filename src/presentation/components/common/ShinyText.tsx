@@ -21,6 +21,7 @@ interface ShinyTextProps {
   accentColor?: string;
   duration?: number;
   pauseDuration?: number;
+  letterSpacing?: number;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -38,13 +39,14 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
   accentColor = '#7dd3fc',
   duration = 3600,
   pauseDuration = 2200,
+  letterSpacing = 0.2,
   style,
 }) => {
   const shimmerAnim = useRef(new Animated.Value(0)).current;
 
   // Calculate layout dimensions based on text length with optical breathing room
-  const approxCharWidth = fontSize * 0.58;
-  const textWidth = Math.ceil(text.length * approxCharWidth + 28);
+  const approxCharWidth = fontSize * 0.58 + letterSpacing;
+  const textWidth = Math.ceil(text.length * approxCharWidth + 24);
   const textHeight = Math.ceil(fontSize * 1.6);
   // Wide, smoothly feathered specular band
   const bandWidth = Math.max(140, Math.floor(textWidth * 0.6));
@@ -100,7 +102,7 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
               fill="#ffffff"
               fontSize={fontSize}
               fontFamily={fontFamily}
-              letterSpacing={0.2}
+              letterSpacing={letterSpacing}
             >
               {text}
             </SvgText>
@@ -114,7 +116,7 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
           fill={baseColor}
           fontSize={fontSize}
           fontFamily={fontFamily}
-          letterSpacing={0.2}
+          letterSpacing={letterSpacing}
         >
           {text}
         </SvgText>

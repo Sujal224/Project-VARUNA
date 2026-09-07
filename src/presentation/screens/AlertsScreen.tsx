@@ -1,130 +1,392 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  StatusBar,
+  TextInput,
+  Image,
   Platform,
+  StatusBar as RNStatusBar,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  AlertTriangle,
-  ShieldCheck,
-  Wind,
+  Search,
+  SlidersHorizontal,
   Compass,
-  ArrowRight,
-  CheckCircle2,
+  ChevronRight,
+  AlertCircle,
+  Info,
+  ShieldCheck,
+  MapPin,
   Clock,
+  ChevronDown,
+  Bell,
+  User,
 } from 'lucide-react-native';
+import Svg, { Path, G, Defs, LinearGradient as SvgLinearGradient, Stop as SvgStop } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from '../../utils/haptics';
-import { Colors } from '../../theme/colors';
-import { Typography } from '../../theme/typography';
+import { VarunaWordmark } from '../components/brand/VarunaWordmark';
+import { ShinyText } from '../components/common/ShinyText';
 import { telemetryService } from '../../data/services/telemetryService';
 import { MarineAlert } from '../../domain/models/types';
 
-export const AlertsScreen: React.FC = () => {
+/**
+ * Procedural Vector Manta Ray Silhouette for Ocean Banner
+ */
+const MantaRaySvg: React.FC<{ width?: number; height?: number }> = ({ width = 95, height = 40 }) => (
+  <Svg width={width} height={height} viewBox="0 0 110 48" style={styles.mantaRaySvg}>
+    <Defs>
+      <SvgLinearGradient id="mantaGradApple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <SvgStop offset="0%" stopColor="#1C3D6E" stopOpacity={0.75} />
+        <SvgStop offset="60%" stopColor="#0B2040" stopOpacity={0.90} />
+        <SvgStop offset="100%" stopColor="#051224" stopOpacity={0.80} />
+      </SvgLinearGradient>
+    </Defs>
+    <G fill="url(#mantaGradApple)">
+      {/* Wing body */}
+      <Path d="M 55 10 C 68 8, 92 18, 108 14 C 95 24, 76 28, 62 26 C 60 38, 57 46, 55 48 C 53 46, 50 38, 48 26 C 34 28, 15 24, 2 14 C 18 18, 42 8, 55 10 Z" />
+      {/* Cephalic fins / horn tips */}
+      <Path d="M 52 10 C 50 4, 46 2, 45 4 C 47 7, 50 9, 52 10 Z" />
+      <Path d="M 58 10 C 60 4, 64 2, 65 4 C 63 7, 60 9, 58 10 Z" />
+    </G>
+  </Svg>
+);
+
+// High-fidelity image thumbnails with fallback ocean graphics
+const ALERT_THUMBNAILS: Record<string, string> = {
+  'alert-01': 'https://images.unsplash.com/photo-1527482797697-8795b05a13fe?w=400&auto=format&fit=crop&q=80',
+  'alert-02': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&auto=format&fit=crop&q=80',
+  'alert-03': 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400&auto=format&fit=crop&q=80',
+};
+
+interface AlertsScreenProps {
+  onNavigateTab?: (tab: string) => void;
+}
+
+export const AlertsScreen: React.FC<AlertsScreenProps> = ({ onNavigateTab }) => {
   const insets = useSafeAreaInsets();
-  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0) + 6;
+  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? 24) : 0) + 6;
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedRegion] = useState('All Regions');
 
   const alerts = telemetryService.getAlerts();
 
+  const handleActionPress = (alert: MarineAlert) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  };
+
   const renderAlertCard = (alert: MarineAlert) => {
     const isAdvisory = alert.severity === 'Advisory';
-    const isWarning = alert.severity === 'Warning' || alert.severity === 'Critical';
-    const badgeBg = isWarning
-      ? 'rgba(244, 63, 94, 0.15)'
-      : isAdvisory
-      ? 'rgba(251, 191, 36, 0.15)'
-      : 'rgba(34, 211, 238, 0.12)';
-    const badgeText = isWarning
-      ? '#f43f5e'
-      : isAdvisory
-      ? Colors.warning
-      : Colors.primary;
+    const isCritical = alert.severity === 'Critical' || alert.severity === 'Warning';
+    const imageUrl = ALERT_THUMBNAILS[alert.id] || ALERT_THUMBNAILS['alert-01'];
 
     return (
       <View key={alert.id} style={styles.alertCard}>
-        {/* Header */}
-        <View style={styles.cardHeader}>
-          <View style={styles.titleRow}>
-            <Text style={styles.alertTitle}>{alert.title}</Text>
-            <View style={[styles.severityBadge, { backgroundColor: badgeBg }]}>
-              <Text style={[styles.severityText, { color: badgeText }]}>
-                {alert.severity}
+        {/* Top Details Row */}
+        <View style={styles.cardTopRow}>
+          {/* Left Thumbnail with Corner Alert Badge */}
+          <View style={styles.thumbnailWrapper}>
+            <Image
+              source={{ uri: imageUrl }}
+              style={styles.thumbnailImage}
+              resizeMode="cover"
+            />
+            {/* Corner Alert Badge */}
+            <View
+              style={[
+                styles.thumbnailBadge,
+                isCritical || isAdvisory
+                  ? styles.thumbnailBadgeWarning
+                  : styles.thumbnailBadgeInfo,
+              ]}
+            >
+              {isCritical || isAdvisory ? (
+                <AlertCircle size={13} color="#FFFFFF" strokeWidth={2.8} />
+              ) : (
+                <Info size={13} color="#FFFFFF" strokeWidth={2.8} />
+              )}
+            </View>
+          </View>
+
+          {/* Right Meta Column */}
+          <View style={styles.cardMetaColumn}>
+            {/* Title & Badge */}
+            <View style={styles.cardHeaderRow}>
+              <Text style={styles.cardTitle} numberOfLines={1}>
+                {alert.title}
               </Text>
+              <View
+                style={[
+                  styles.severityBadge,
+                  isAdvisory
+                    ? styles.severityBadgeAdvisory
+                    : isCritical
+                    ? styles.severityBadgeCritical
+                    : styles.severityBadgeInfo,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.severityText,
+                    isAdvisory
+                      ? styles.severityTextAdvisory
+                      : isCritical
+                      ? styles.severityTextCritical
+                      : styles.severityTextInfo,
+                  ]}
+                >
+                  {isAdvisory ? 'ADVISORY' : isCritical ? 'CRITICAL' : 'INFO'}
+                </Text>
+              </View>
             </View>
-          </View>
-          <View style={styles.locationTimeRow}>
-            <Text style={styles.locationText}>{alert.location}</Text>
-            <Text style={styles.dotSeparator}>•</Text>
-            <View style={styles.timeRow}>
-              <Clock size={11} color={Colors.onSurfaceVariant} />
-              <Text style={styles.timeText}>{alert.timestamp}</Text>
+
+            {/* Location & Timestamp */}
+            <View style={styles.subMetaRow}>
+              <View style={styles.metaItem}>
+                <MapPin size={11} color="#64748B" strokeWidth={2.0} />
+                <Text style={styles.metaText} numberOfLines={1}>
+                  {alert.location}
+                </Text>
+              </View>
+              <View style={styles.metaItem}>
+                <Clock size={11} color="#64748B" strokeWidth={2.0} />
+                <Text style={styles.metaText}>{alert.timestamp}</Text>
+              </View>
             </View>
+
+            {/* Description Text */}
+            <Text style={styles.cardDescription} numberOfLines={2}>
+              {alert.description}
+            </Text>
           </View>
         </View>
 
-        {/* Description */}
-        <Text style={styles.descriptionText}>{alert.description}</Text>
-
-        {/* Action / Operational Advisory */}
-        <View style={styles.advisoryBox}>
-          <Text style={styles.advisoryLabel}>Recommended Action:</Text>
-          <Text style={styles.advisoryText}>{alert.recommendedAction}</Text>
-        </View>
+        {/* Recommended Action Capsule */}
+        <TouchableOpacity
+          style={styles.actionCapsule}
+          activeOpacity={0.78}
+          onPress={() => handleActionPress(alert)}
+        >
+          <View style={styles.actionTextContainer}>
+            <Text style={styles.actionLabel}>RECOMMENDED ACTION:</Text>
+            <Text style={styles.actionText} numberOfLines={1}>
+              {alert.recommendedAction}
+            </Text>
+          </View>
+          <ChevronRight size={15} color="#2563EB" strokeWidth={2.4} />
+        </TouchableOpacity>
       </View>
     );
   };
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="light-content" backgroundColor="#02060e" translucent />
+      {/* 
+        Apple-Grade Layout with Natural Breathable Spacing:
+        Combines generous typography, full descriptions, rich thumbnails,
+        and smooth scrolling that settles cleanly above the floating navbar.
+      */}
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop: topPadding },
+        ]}
+        showsVerticalScrollIndicator={false}
+        bounces={true}
+      >
+        {/* 1. Top Header Bar: Varuna Wordmark + Round Action Circles */}
+        <View style={styles.topHeaderBar}>
+          <VarunaWordmark
+            scale={0.72}
+            color="#0E1E38"
+            subtextColor="#64748B"
+            showWaveGlyph={true}
+            variant="typography"
+          />
 
-      <View style={styles.safeContainer}>
-        {/* Header with Apple-like Inset Precision */}
-        <View style={[styles.topHeader, { paddingTop: topPadding }]}>
-          <View>
-            <Text style={styles.headerTitle}>Maritime Alert Center</Text>
-            <Text style={styles.headerSubtitle}>
-              Active advisories & environmental hazard tracking
-            </Text>
-          </View>
+          <View style={styles.headerActionsRow}>
+            {/* Bell Notification Button */}
+            <TouchableOpacity
+              style={styles.headerIconButton}
+              activeOpacity={0.75}
+              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+            >
+              <Bell size={19} color="#0E1E38" strokeWidth={1.9} />
+            </TouchableOpacity>
 
-          <View style={styles.statusPill}>
-            <ShieldCheck size={13} color={Colors.success} />
-            <Text style={styles.statusText}>Safe Seas</Text>
+            {/* User Profile Button */}
+            <TouchableOpacity
+              style={styles.headerIconButton}
+              activeOpacity={0.75}
+              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+            >
+              <User size={19} color="#0E1E38" strokeWidth={1.9} />
+            </TouchableOpacity>
           </View>
         </View>
 
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Summary Box */}
-          <View style={styles.summaryBox}>
-            <View style={styles.summaryStat}>
-              <Text style={styles.summaryNumber}>0</Text>
-              <Text style={styles.summaryLabel}>Critical</Text>
-            </View>
-            <View style={styles.summaryDivider} />
-            <View style={styles.summaryStat}>
-              <Text style={styles.summaryNumberYellow}>1</Text>
-              <Text style={styles.summaryLabel}>Advisory</Text>
-            </View>
-            <View style={styles.summaryDivider} />
-            <View style={styles.summaryStat}>
-              <Text style={styles.summaryNumberCyan}>2</Text>
-              <Text style={styles.summaryLabel}>Info</Text>
+        {/* 2. Hero Headline Title (Matching Good Morning Captain Typography) */}
+        <View style={styles.heroTitleBlock}>
+          <Text style={styles.heroTitleDark}>
+            Maritime{'\n'}
+            <Text style={styles.heroTitleBlue}>Alert Center.</Text>
+          </Text>
+        </View>
+
+        {/* 3. Search & Action Row */}
+        <View style={styles.searchRow}>
+          {/* Search Capsule */}
+          <View style={styles.searchCapsule}>
+            <Search size={17} color="#6B7F9E" />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search alerts, regions, or keywords..."
+              placeholderTextColor="#7B8FA8"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              returnKeyType="search"
+            />
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+            >
+              <SlidersHorizontal size={17} color="#2563EB" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Discover Pill Button */}
+          <TouchableOpacity
+            style={styles.discoverButton}
+            activeOpacity={0.82}
+            onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
+          >
+            <Compass size={16} color="#FFFFFF" strokeWidth={2.0} />
+            <Text style={styles.discoverButtonText}>Discover</Text>
+            <ChevronRight size={14} color="#FFFFFF" strokeWidth={2.4} />
+          </TouchableOpacity>
+        </View>
+
+        {/* 4. 4-Column Stat Summary Card */}
+        <View style={styles.statSummaryCard}>
+          {/* Stat 1: Critical */}
+          <View style={styles.statItem}>
+            <AlertCircle size={20} color="#EF4444" strokeWidth={2.0} />
+            <View style={styles.statTextGroup}>
+              <Text style={styles.statNumber}>0</Text>
+              <Text style={styles.statLabel}>Critical</Text>
             </View>
           </View>
 
-          {/* List of Alerts */}
+          <View style={styles.statDivider} />
+
+          {/* Stat 2: Advisory */}
+          <View style={styles.statItem}>
+            <AlertCircle size={20} color="#F59E0B" strokeWidth={2.0} />
+            <View style={styles.statTextGroup}>
+              <Text style={styles.statNumber}>1</Text>
+              <Text style={styles.statLabel}>Advisory</Text>
+            </View>
+          </View>
+
+          <View style={styles.statDivider} />
+
+          {/* Stat 3: Information */}
+          <View style={styles.statItem}>
+            <Info size={20} color="#3B82F6" strokeWidth={2.0} />
+            <View style={styles.statTextGroup}>
+              <Text style={styles.statNumber}>2</Text>
+              <Text style={styles.statLabel}>Information</Text>
+            </View>
+          </View>
+
+          <View style={styles.statDivider} />
+
+          {/* Stat 4: Safe Seas */}
+          <View style={styles.statItemSafe}>
+            <ShieldCheck size={21} color="#10B981" strokeWidth={2.0} />
+            <View style={styles.statTextGroup}>
+              <Text style={styles.statSafeTitle}>Safe Seas</Text>
+              <Text style={styles.statSafeSubtitle}>No major threats</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* 5. Section Header: Specular Shiny "LIVE ALERTS" & "All Regions ⌄" */}
+        <View style={styles.sectionHeaderRow}>
+          <ShinyText
+            text="LIVE ALERTS"
+            fontSize={11.5}
+            fontFamily="Inter_700Bold"
+            letterSpacing={1.4}
+            baseColor="#557297"
+            shinyColor="#FFFFFF"
+            accentColor="#38BDF8"
+            duration={3200}
+            pauseDuration={1600}
+          />
+
+          <TouchableOpacity
+            style={styles.regionFilterPill}
+            activeOpacity={0.75}
+            onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+          >
+            <MapPin size={11} color="#0E1E38" strokeWidth={2.2} />
+            <Text style={styles.regionFilterText}>{selectedRegion}</Text>
+            <ChevronDown size={12} color="#64748B" strokeWidth={2.2} />
+          </TouchableOpacity>
+        </View>
+
+        {/* 6. List of 3 Rich Live Alert Cards */}
+        <View style={styles.cardsContainer}>
           {alerts.map((alert) => renderAlertCard(alert))}
-        </ScrollView>
-      </View>
+        </View>
+
+        {/* 7. Ocean Discovery Banner ("Explore the Ocean") */}
+        <View style={styles.discoveryBannerWrapper}>
+          <LinearGradient
+            colors={['#17487C', '#0E6092', '#037FA6']}
+            start={{ x: 0.0, y: 0.0 }}
+            end={{ x: 1.0, y: 1.0 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Procedural swimming Manta Ray */}
+          <View style={styles.bannerArtPositioner} pointerEvents="none">
+            <MantaRaySvg width={90} height={38} />
+          </View>
+
+          {/* Banner Contents */}
+          <View style={styles.bannerContentRow}>
+            {/* Frosted Glass Compass Circle */}
+            <View style={styles.bannerCompassCircle}>
+              <Compass size={20} color="#FFFFFF" strokeWidth={2.0} />
+            </View>
+
+            {/* Banner Text */}
+            <View style={styles.bannerTextGroup}>
+              <Text style={styles.bannerTitle}>Explore the Ocean</Text>
+              <Text style={styles.bannerSubtitle}>
+                Discover live layers, fishing zones, weather systems and more.
+              </Text>
+            </View>
+
+            {/* White Pill Button */}
+            <TouchableOpacity
+              style={styles.bannerPillButton}
+              activeOpacity={0.85}
+              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
+            >
+              <Text style={styles.bannerPillText}>Discover</Text>
+              <ChevronRight size={12} color="#1D64EC" strokeWidth={2.6} />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
     </View>
   );
 };
@@ -134,173 +396,476 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'transparent',
   },
-  safeContainer: {
-    flex: 1,
-  },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 10,
-    zIndex: 50,
-  },
-  headerTitle: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 20,
-    lineHeight: 25,
-    color: '#ffffff',
-    letterSpacing: -0.2,
-  },
-  headerSubtitle: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 11.5,
-    lineHeight: 15,
-    color: '#8da2be',
-    marginTop: 2,
-  },
-  statusPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(0, 230, 118, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.25)',
-    paddingHorizontal: 8,
-    paddingVertical: 4.5,
-    borderRadius: 20,
-  },
-  statusText: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 10,
-    color: Colors.success,
-  },
-  scroll: {
+  scrollView: {
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 110,
-    gap: 14,
+    paddingHorizontal: 16,
+    paddingBottom: 96, // Clears the floating bottom navbar with comfortable clearance
   },
-  summaryBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    backgroundColor: 'rgba(28, 43, 60, 0.45)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 16,
-    paddingVertical: 14,
-  },
-  summaryStat: {
-    alignItems: 'center',
-    gap: 2,
-  },
-  summaryNumber: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 20,
-    color: '#ffffff',
-  },
-  summaryNumberYellow: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 20,
-    color: Colors.warning,
-  },
-  summaryNumberCyan: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 20,
-    color: Colors.primary,
-  },
-  summaryLabel: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 10,
-    color: Colors.onSurfaceVariant,
-    textTransform: 'uppercase',
-  },
-  summaryDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  alertCard: {
-    backgroundColor: 'rgba(18, 33, 49, 0.55)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 18,
-    padding: 16,
-    gap: 10,
-  },
-  cardHeader: {
-    gap: 4,
-  },
-  titleRow: {
+
+  /* 1. Header Bar */
+  topHeaderBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingVertical: 4,
+    marginBottom: 4,
   },
-  alertTitle: {
+  headerActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerIconButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(215, 230, 245, 0.75)',
+    shadowColor: '#1A4070',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 2px 8px rgba(26, 64, 112, 0.08), 0 1px 2px rgba(255, 255, 255, 0.9)',
+        } as any)
+      : {}),
+  },
+
+  /* 2. Hero Headline */
+  heroTitleBlock: {
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  heroTitleDark: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 33,
+    lineHeight: 38,
+    letterSpacing: -0.7,
+    color: '#0E1E38',
+    marginBottom: 0,
+  },
+  heroTitleBlue: {
+    fontFamily: 'Inter_400Regular',
+    color: '#4B88BA',
+  },
+
+  /* 3. Search & Action Row */
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+    marginBottom: 10,
+  },
+  searchCapsule: {
+    flex: 1,
+    height: 44,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    marginRight: 9,
+    borderWidth: 1,
+    borderColor: 'rgba(215, 230, 245, 0.75)',
+    shadowColor: '#1A4070',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 2px 10px rgba(26, 64, 112, 0.06), 0 1px 2px rgba(255, 255, 255, 0.95)',
+        } as any)
+      : {}),
+  },
+  searchInput: {
+    flex: 1,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12.5,
+    color: '#0E1E38',
+    marginLeft: 8,
+    marginRight: 6,
+    paddingVertical: 0,
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : {}),
+  },
+  discoverButton: {
+    height: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    backgroundColor: '#2563EB',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    shadowColor: '#2563EB',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.32,
+    shadowRadius: 8,
+    elevation: 3,
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 4px 12px rgba(37, 99, 235, 0.30)',
+        } as any)
+      : {}),
+  },
+  discoverButtonText: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 14,
-    color: '#ffffff',
+    fontSize: 12.5,
+    color: '#FFFFFF',
   },
-  severityBadge: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 4,
+
+  /* 4. 4-Column Stat Summary Card */
+  statSummaryCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: 'rgba(215, 230, 245, 0.85)',
+    shadowColor: '#1A4070',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+    marginBottom: 10,
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 2px 10px rgba(26, 64, 112, 0.06), 0 1px 2px rgba(255, 255, 255, 0.95)',
+        } as any)
+      : {}),
   },
-  severityText: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 9,
-    textTransform: 'uppercase',
+  statItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
   },
-  locationTimeRow: {
+  statItemSafe: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  locationText: {
+  statTextGroup: {
+    justifyContent: 'center',
+  },
+  statNumber: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 14.5,
+    lineHeight: 17,
+    color: '#0E1E38',
+  },
+  statLabel: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 11,
-    color: Colors.onSurfaceVariant,
+    fontSize: 9.5,
+    color: '#64748B',
   },
-  dotSeparator: {
-    color: Colors.onSurfaceVariant,
-    fontSize: 10,
+  statSafeTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 11.5,
+    lineHeight: 14,
+    color: '#0E1E38',
   },
-  timeRow: {
+  statSafeSubtitle: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 8.5,
+    color: '#64748B',
+  },
+  statDivider: {
+    width: 1,
+    height: 22,
+    backgroundColor: '#E2E8F0',
+  },
+
+  /* 5. Section Header */
+  sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'space-between',
+    marginTop: 6,
+    marginBottom: 10,
   },
-  timeText: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 10,
-    color: Colors.onSurfaceVariant,
+  sectionTitleText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 11.5,
+    letterSpacing: 1.4,
+    color: '#557297',
   },
-  descriptionText: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 12,
-    lineHeight: 18,
-    color: '#d4e4fa',
+  regionFilterPill: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1,
+    borderColor: 'rgba(215, 230, 245, 0.8)',
+    shadowColor: '#1A4070',
+    shadowOffset: { width: 0, height: 1.5 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 1,
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 1px 4px rgba(26, 64, 112, 0.05)',
+        } as any)
+      : {}),
   },
-  advisoryBox: {
-    backgroundColor: 'rgba(28, 43, 60, 0.5)',
-    borderRadius: 10,
-    padding: 10,
-    gap: 2,
-  },
-  advisoryLabel: {
+  regionFilterText: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 10,
-    color: Colors.primary,
-    textTransform: 'uppercase',
+    fontSize: 11,
+    color: '#0E1E38',
   },
-  advisoryText: {
+
+  /* 6. Live Alert Cards */
+  cardsContainer: {
+    gap: 10,
+  },
+  alertCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(220, 232, 245, 0.9)',
+    shadowColor: '#1A4070',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 2,
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 3px 12px rgba(26, 64, 112, 0.06), 0 1px 2px rgba(255, 255, 255, 0.95)',
+        } as any)
+      : {}),
+  },
+  cardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  thumbnailWrapper: {
+    width: 72,
+    height: 72,
+    borderRadius: 15,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#0E243E',
+  },
+  thumbnailImage: {
+    width: '100%',
+    height: '100%',
+  },
+  thumbnailBadge: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1.5 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  thumbnailBadgeWarning: {
+    backgroundColor: '#EF4444',
+  },
+  thumbnailBadgeInfo: {
+    backgroundColor: '#2563EB',
+  },
+  cardMetaColumn: {
+    flex: 1,
+    marginLeft: 11,
+    justifyContent: 'center',
+  },
+  cardHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  cardTitle: {
+    flex: 1,
+    fontFamily: 'Inter_700Bold',
+    fontSize: 13,
+    lineHeight: 17,
+    color: '#0E1E38',
+    marginRight: 6,
+  },
+  severityBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    alignSelf: 'flex-start',
+  },
+  severityBadgeAdvisory: {
+    backgroundColor: '#FEF3C7',
+  },
+  severityBadgeCritical: {
+    backgroundColor: '#FEE2E2',
+  },
+  severityBadgeInfo: {
+    backgroundColor: '#EFF6FF',
+  },
+  severityText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 8.5,
+    letterSpacing: 0.4,
+  },
+  severityTextAdvisory: {
+    color: '#D97706',
+  },
+  severityTextCritical: {
+    color: '#DC2626',
+  },
+  severityTextInfo: {
+    color: '#2563EB',
+  },
+  subMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 3,
+    marginBottom: 3,
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3.5,
+    marginRight: 9,
+  },
+  metaText: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 10,
+    color: '#64748B',
+  },
+  cardDescription: {
     fontFamily: 'Inter_400Regular',
     fontSize: 11,
+    lineHeight: 15,
+    color: '#475569',
+  },
+  actionCapsule: {
+    marginTop: 9,
+    backgroundColor: '#F0F6FD',
+    borderRadius: 9,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 0.8,
+    borderColor: 'rgba(215, 230, 245, 0.7)',
+  },
+  actionTextContainer: {
+    flex: 1,
+    paddingRight: 6,
+  },
+  actionLabel: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 9,
+    color: '#2563EB',
+    letterSpacing: 0.4,
+    marginBottom: 1,
+  },
+  actionText: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 10.5,
+    lineHeight: 14,
+    color: '#0E1E38',
+  },
+
+  /* 7. Ocean Discovery Banner */
+  discoveryBannerWrapper: {
+    height: 64,
+    borderRadius: 18,
+    overflow: 'hidden',
+    position: 'relative',
+    marginTop: 4,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.4)',
+    shadowColor: '#1A4070',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 3,
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 4px 14px rgba(23, 72, 124, 0.20)',
+        } as any)
+      : {}),
+  },
+  bannerArtPositioner: {
+    position: 'absolute',
+    right: 75,
+    top: 10,
+    opacity: 0.45,
+  },
+  mantaRaySvg: {
+    overflow: 'visible',
+  },
+  bannerContentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 13,
+    height: '100%',
+    zIndex: 2,
+  },
+  bannerCompassCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255, 255, 255, 0.20)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bannerTextGroup: {
+    flex: 1,
+    marginLeft: 11,
+    marginRight: 8,
+  },
+  bannerTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 13,
     lineHeight: 16,
-    color: '#ffffff',
+    color: '#FFFFFF',
+    marginBottom: 2,
+  },
+  bannerSubtitle: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 9.5,
+    lineHeight: 13,
+    color: 'rgba(255, 255, 255, 0.9)',
+  },
+  bannerPillButton: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  bannerPillText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 11,
+    color: '#1D64EC',
   },
 });

@@ -166,7 +166,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <View style={styles.brandLockup}>
             <VarunaWordmark
               variant="typography"
-              scale={1.0}
+              scale={0.72}
               color="#0E1E38"
               subtextColor="#55708E"
               glow={false}
@@ -217,8 +217,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </View>
         </View>
 
-        {/* Top spacer below header - lowered for harmonious sun alignment */}
-        <View style={[styles.skySpacerTop, { height: isCompact ? 24 : 40 }]} />
+        {/* Top spacer below header - harmoniously adjusted for sun and insights alignment */}
+        <View style={[styles.skySpacerTop, { height: isCompact ? 44 : 68 }]} />
 
         {/* 2. Morning Greeting (Lifted up alongside background sun orbit art) */}
         <View style={styles.morningSection}>
@@ -231,6 +231,75 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
           {/* Right Column Spacer for Background Sun & Orbit Art */}
           <View style={styles.heroRightCol} pointerEvents="none" />
+        </View>
+
+        {/* 2b. Three Quick Insights Readout Row (Coastal Signals, Routes Monitored, No Alerts) */}
+        <View style={styles.quickInsightsRow}>
+          {/* Item 1: 3 Coastal signals updated */}
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              onNavigateTab('map');
+            }}
+            style={styles.quickInsightItem}
+          >
+            <View style={styles.insightIconCircle}>
+              <Waves size={17} color="#0066FF" strokeWidth={2.2} />
+            </View>
+            <View style={styles.insightTextCol}>
+              <Text style={styles.insightMainText}>3</Text>
+              <Text style={styles.insightSubText}>Coastal signals{'\n'}updated</Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* Feathered Glass Divider */}
+          <LinearGradient
+            colors={['rgba(255,255,255,0.05)', 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0.05)']}
+            style={styles.insightDivider}
+          />
+
+          {/* Item 2: 2 Routes monitored */}
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              onNavigateTab('map');
+            }}
+            style={styles.quickInsightItem}
+          >
+            <View style={styles.insightIconCircle}>
+              <Compass size={17} color="#0066FF" strokeWidth={2.2} />
+            </View>
+            <View style={styles.insightTextCol}>
+              <Text style={styles.insightMainText}>2</Text>
+              <Text style={styles.insightSubText}>Routes{'\n'}monitored</Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* Feathered Glass Divider */}
+          <LinearGradient
+            colors={['rgba(255,255,255,0.05)', 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0.05)']}
+            style={styles.insightDivider}
+          />
+
+          {/* Item 3: No Alerts Conditions stable */}
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              onNavigateTab('alerts');
+            }}
+            style={[styles.quickInsightItem, styles.quickInsightItemWide]}
+          >
+            <View style={styles.insightIconCircle}>
+              <Shield size={17} color="#0066FF" strokeWidth={2.2} />
+            </View>
+            <View style={styles.insightTextCol}>
+              <Text style={[styles.insightMainText, styles.insightAlertText]}>No Alerts</Text>
+              <Text style={styles.insightSubText}>Conditions{'\n'}stable</Text>
+            </View>
+          </TouchableOpacity>
         </View>
 
         {/* Dynamic spacer that lowers cards to sit just above the navbar */}
@@ -722,6 +791,70 @@ headerBar: {
     position: 'relative',
     alignItems: 'flex-end',
     justifyContent: 'center',
+  },
+
+  /* 2b. Three Quick Insights Row */
+  quickInsightsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginTop: 14,
+    paddingVertical: 2,
+  },
+  quickInsightItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  quickInsightItemWide: {
+    flex: 1.15,
+  },
+  insightIconCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.95)',
+    borderTopColor: '#ffffff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  insightTextCol: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+    flexShrink: 1,
+  },
+  insightMainText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 16,
+    color: '#0E1E38',
+    lineHeight: 18,
+    letterSpacing: -0.2,
+  },
+  insightAlertText: {
+    fontSize: 13.5,
+  },
+  insightSubText: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 10.5,
+    color: '#55708E',
+    lineHeight: 13.5,
+    marginTop: 1,
+  },
+  insightDivider: {
+    width: 1.2,
+    height: 30,
+    marginHorizontal: 5,
+    flexShrink: 0,
   },
 
   /* 3. "Ask VARUNA" Gateway Group */

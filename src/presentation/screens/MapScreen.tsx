@@ -11,6 +11,7 @@ import {
   Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Search,
   SlidersHorizontal,
@@ -137,55 +138,63 @@ export const MapScreen: React.FC<MapScreenProps> = ({ onNavigateTab }) => {
         />
       </View>
 
-      {/* 2. Floating Top Header: Brand + GPS Status + Bell + Avatar */}
-      <View style={[styles.headerContainer, { paddingTop: topPadding }]}>
-        <View style={styles.brandLockup}>
-          <VarunaWordmark
-            variant="typography"
-            scale={0.72}
-            color="#0E1E38"
-            subtextColor="#55708E"
-            glow={false}
-            showWaveGlyph={true}
-          />
-        </View>
-
-        <View style={styles.headerRightActions}>
-          {/* GPS Locked Status Pill */}
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={handleLocateMe}
-            style={styles.gpsStatusPill}
-          >
-            <Crosshair size={13} color="#0066FF" strokeWidth={2.2} />
-            <Text style={styles.gpsStatusText}>GPS Locked</Text>
-            <View style={styles.gpsGreenDot} />
-          </TouchableOpacity>
-
-          {/* Bell Notification Button */}
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => onNavigateTab?.('alerts')}
-            style={styles.circleIconButton}
-          >
-            <Bell size={17} color="#0E1E38" strokeWidth={2.0} />
-          </TouchableOpacity>
-
-          {/* User Profile Avatar */}
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => onNavigateTab?.('profile')}
-            style={styles.avatarButton}
-          >
-            <Image
-              source={{
-                uri: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=120&auto=format&fit=crop&q=80',
-              }}
-              style={styles.avatarImage}
+      {/* 2. Top Header Bar (Solid daylight sky canopy - non-transparent with map) */}
+      <LinearGradient
+        colors={['#EDF6FD', '#E6F2FC', '#DDEEFA']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={[styles.topHeaderBar, { paddingTop: topPadding }]}
+      >
+        {/* Brand Row + GPS Status + Bell + Avatar */}
+        <View style={styles.headerContainer}>
+          <View style={styles.brandLockup}>
+            <VarunaWordmark
+              variant="typography"
+              scale={0.72}
+              color="#0E1E38"
+              subtextColor="#55708E"
+              glow={false}
+              showWaveGlyph={true}
             />
-          </TouchableOpacity>
+          </View>
+
+          <View style={styles.headerRightActions}>
+            {/* GPS Locked Status Pill */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={handleLocateMe}
+              style={styles.gpsStatusPill}
+            >
+              <Crosshair size={13} color="#0066FF" strokeWidth={2.2} />
+              <Text style={styles.gpsStatusText}>GPS Locked</Text>
+              <View style={styles.gpsGreenDot} />
+            </TouchableOpacity>
+
+            {/* Bell Notification Button */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => onNavigateTab?.('alerts')}
+              style={styles.circleIconButton}
+            >
+              <Bell size={17} color="#0E1E38" strokeWidth={2.0} />
+            </TouchableOpacity>
+
+            {/* User Profile Avatar */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => onNavigateTab?.('profile')}
+              style={styles.avatarButton}
+            >
+              <Image
+                source={{
+                  uri: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=120&auto=format&fit=crop&q=80',
+                }}
+                style={styles.avatarImage}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
+      </LinearGradient>
 
       {/* 3. Floating Search Bar */}
       <View style={styles.searchBarWrapper}>
@@ -482,12 +491,22 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
+  topHeaderBar: {
+    zIndex: 100,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0, 102, 255, 0.08)',
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 4,
+    paddingBottom: 8,
+  },
   headerContainer: {
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    zIndex: 100,
   },
   brandLockup: {
     paddingTop: 2,
@@ -501,7 +520,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
     borderColor: '#FFFFFF',
     borderRadius: 20,
@@ -528,7 +547,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
     borderColor: '#FFFFFF',
     alignItems: 'center',
@@ -545,6 +564,7 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
     shadowColor: '#0E2442',
     shadowOffset: { width: 0, height: 2 },
@@ -565,7 +585,7 @@ const styles = StyleSheet.create({
   },
   searchBar: {
     height: 48,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backgroundColor: '#FFFFFF',
     borderRadius: 24,
     borderWidth: 1.2,
     borderColor: '#FFFFFF',
@@ -604,7 +624,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
     borderColor: '#FFFFFF',
     borderRadius: 18,
@@ -625,7 +645,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
     borderColor: '#FFFFFF',
     borderRadius: 18,
@@ -647,7 +667,7 @@ const styles = StyleSheet.create({
   leftQuickDock: {
     position: 'absolute',
     left: 14,
-    top: 200,
+    top: 238,
     gap: 10,
     zIndex: 70,
   },
