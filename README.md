@@ -2,7 +2,7 @@
 
 Operational marine intelligence, weather risk evaluation, PFZ detection, and navigational safety platform backend.
 
-> **Status (Phase 1)**: Core FastAPI foundation, structured logging, configuration management, health check endpoint, and automated test suite. External providers (Open-Meteo, INCOIS), persistence (Firestore/Firebase), and AI modules are scheduled for subsequent implementation phases.
+> **Status (Phase 2A)**: Core FastAPI foundation, structured logging, configuration management, health check endpoint, Firebase Admin SDK integration, and native asynchronous Google Cloud Firestore repository foundation. External providers (Open-Meteo, INCOIS), authentication, and AI modules are scheduled for subsequent implementation phases.
 
 ---
 
@@ -13,7 +13,8 @@ Operational marine intelligence, weather risk evaluation, PFZ detection, and nav
 - **Validation & Settings**: [Pydantic v2](https://docs.pydantic.dev/) & [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/)
 - **ASGI Server**: [Uvicorn](https://www.uvicorn.org/)
 - **HTTP Client**: [HTTPX](https://www.python-httpx.org/)
-- **Testing**: [Pytest](https://docs.pytest.org/)
+- **Cloud Persistence**: [Firebase Admin SDK](https://firebase.google.com/docs/admin/setup) & [Google Cloud Firestore AsyncClient](https://cloud.google.com/python/docs/reference/firestore/latest)
+- **Testing**: [Pytest](https://docs.pytest.org/) & [AnyIO](https://anyio.readthedocs.io/)
 
 ---
 
@@ -26,34 +27,42 @@ backend/
 │   │   ├── __init__.py
 │   │   └── v1/
 │   │       ├── __init__.py
-│   │       └── health.py          # GET /api/v1/health
+│   │       └── health.py              # GET /api/v1/health
 │   │
 │   ├── core/
 │   │   ├── __init__.py
-│   │   ├── config.py              # Pydantic BaseSettings environment config
-│   │   └── logging.py             # Structured logger configuration
+│   │   ├── config.py                  # Pydantic BaseSettings environment config
+│   │   ├── firebase.py                # Firebase Admin & Firestore AsyncClient manager
+│   │   └── logging.py                 # Structured logger configuration
 │   │
-│   ├── middleware/                # Custom HTTP middleware (future)
-│   ├── modules/                   # Domain modules (future)
-│   ├── providers/                 # External service integrations (future)
-│   ├── repositories/              # Persistence layer abstraction (future)
-│   ├── schemas/                   # Shared Pydantic data schemas
+│   ├── middleware/                    # Custom HTTP middleware (future)
+│   ├── modules/                       # Domain modules (future)
+│   ├── providers/                     # External data providers (INCOIS, IMD, Open-Meteo)
+│   ├── repositories/                  # Persistence layer abstraction
 │   │   ├── __init__.py
-│   │   ├── health.py              # Health payload schema
-│   │   └── response.py            # Unified API response envelope
+│   │   ├── base.py                    # Abstract BaseRepository[T] contract
+│   │   └── firestore_base.py          # Generic async FirestoreBaseRepository[T]
 │   │
-│   ├── services/                  # Business logic services (future)
+│   ├── schemas/                       # Shared Pydantic data schemas
+│   │   ├── __init__.py
+│   │   ├── health.py                  # Health payload schema
+│   │   ├── provenance.py              # Data provenance and integrity metadata
+│   │   └── response.py                # Unified API response envelope
+│   │
+│   ├── services/                      # Business logic services (future)
 │   ├── __init__.py
-│   └── main.py                    # FastAPI application definition and lifecycle
+│   └── main.py                        # FastAPI application definition and lifecycle
 │
 ├── tests/
 │   ├── __init__.py
-│   └── test_health.py             # Automated unit & integration tests
+│   ├── test_firebase.py               # Firebase initialization and lifecycle unit tests
+│   ├── test_firestore_repository.py   # Async Firestore repository unit tests (mocked)
+│   └── test_health.py                 # Automated unit & integration tests
 │
-├── scripts/                       # Operational and maintenance scripts
-├── .env.example                   # Environment variable template
-├── requirements.txt               # Pinned Python package dependencies
-└── README.md                      # Project documentation
+├── scripts/                           # Operational and maintenance scripts
+├── .env.example                       # Environment variable template
+├── requirements.txt                   # Pinned Python package dependencies
+└── README.md                          # Project documentation
 ```
 
 ---
@@ -102,6 +111,13 @@ Copy the example configuration:
 cp .env.example .env
 ```
 
+Configure Firebase credentials as appropriate:
+- **Production / Cloud**: Relies on Google **Application Default Credentials (ADC)** or ambient cloud environment metadata.
+- **Local Development**: You may specify `FIREBASE_CREDENTIALS_PATH=/path/to/serviceAccount.json` or use `gcloud auth application-default login`.
+- **Local Testing / Emulator**: Set `FIRESTORE_EMULATOR_HOST=localhost:8080` to direct all operations to the local Firestore Emulator without credentials.
+
+> **Security Note**: Never commit service-account JSON files to version control. Credentials are excluded via `.gitignore` as a defense-in-depth practice.
+
 ---
 
 ## Running the Development Server
@@ -118,25 +134,17 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 ---
 
-## Endpoints (Phase 1)
+## Architecture Principles
 
-### Root
-- **Route**: `GET /`
-- **Description**: Returns service identity, version, and links to documentation.
-
-### Health Check
-- **Route**: `GET /api/v1/health`
-- **Description**: Verifies that the FastAPI process is active and healthy.
-- **Example Response**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "status": "healthy"
-    },
-    "message": "VARUNA API is healthy"
-  }
-  ```
+1. **Async Persistence Flow**:
+   ```
+   FastAPI Route -> Async Service -> Async Repository -> Firestore AsyncClient
+   ```
+2. **Provider / Repository Separation**:
+   - `app/providers/` handle ingestion from external services (INCOIS, IMD, Open-Meteo). Providers never query Firestore.
+   - `app/repositories/` handle VARUNA-owned persistence. Repositories return strongly typed Pydantic models.
+3. **Data Integrity & Provenance**:
+   - `ProvenanceMetadata` records source provider, observation time, ingestion timestamp, validity window, data type, and confidence score.
 
 ---
 
@@ -147,3 +155,5 @@ Execute the automated test suite with `pytest`:
 ```bash
 pytest tests/ -v
 ```
+
+All unit tests use mock clients to guarantee **zero network traffic to production Google Cloud Firestore**.
