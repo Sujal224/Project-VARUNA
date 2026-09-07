@@ -8,6 +8,7 @@ raw narrative text, provenance metadata, and data integrity.
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Union
 
+from app.core.cache import InMemoryTTLCache, marine_warnings_cache
 from app.core.logging import logger
 from app.providers.marine.imd import (
     IMDCoastalBulletinRaw,
@@ -22,6 +23,7 @@ from app.schemas.marine_warning import (
     MarineWarningsResponse,
     MarineWarningType,
 )
+from app.services.base import ServiceResult
 
 # Official Indian Standard Time (IST) offset: UTC+05:30
 IST = timezone(timedelta(hours=5, minutes=30), name="IST")
@@ -95,27 +97,45 @@ def _try_parse_datetime(dt_str: Optional[str]) -> Optional[datetime]:
 
 class MarineWarningService:
     """
-    Business logic service for official marine warnings and advisories.
+    Service layer for IMD Marine Warnings.
     Transforms raw IMD payloads into strict VARUNA domain contracts.
+    Returns request-local ServiceResult to eliminate concurrency risks on transport cache state.
     """
 
-    def __init__(self, provider: Optional[IMDMarineWarningProvider] = None) -> None:
+    def __init__(
+        self,
+        provider: Optional[IMDMarineWarningProvider] = None,
+        cache: Optional[InMemoryTTLCache[MarineWarningsResponse]] = None,
+    ) -> None:
         self.provider = provider or IMDMarineWarningProvider()
+        self.cache: InMemoryTTLCache[MarineWarningsResponse] = cache or marine_warnings_cache
 
     async def get_warnings(
         self,
         warning_type: Optional[MarineWarningType] = None,
-    ) -> MarineWarningsResponse:
+    ) -> ServiceResult[MarineWarningsResponse]:
         """
         Retrieves official marine warnings from IMD and normalizes them.
+        Applies in-memory caching with a 5-minute TTL (300s) as an application caching policy.
+        Does NOT imply or guarantee immediate propagation of urgent warnings or maritime safety.
 
         - If warning_type is specified: Queries ONLY that specific upstream endpoint.
         - If warning_type is None: Queries all four endpoints using fetch_all_warnings(),
           with controlled aggregation and explicit failed category tracking.
 
         :param warning_type: Optional filter by specific warning category
-        :return: Normalized MarineWarningsResponse
+        :return: Request-local ServiceResult containing normalized MarineWarningsResponse and cache_hit flag
         """
+        cache_key = f"marine:warnings:{warning_type.value if warning_type else 'all'}"
+
+        # 1. Fresh cache hit -> return cached response immediately in request-local ServiceResult
+        cached_response = await self.cache.get(cache_key)
+        if cached_response is not None:
+            logger.debug(f"[marine-warning-service] Cache HIT for key '{cache_key}'")
+            return ServiceResult(data=cached_response, cache_hit=True)
+
+        # 2. Cache miss -> query provider
+        logger.debug(f"[marine-warning-service] Cache MISS for key '{cache_key}'")
         retrieved_at = datetime.now(timezone.utc)
         normalized_warnings: List[MarineWarning] = []
         failed_categories: List[str] = []
@@ -180,7 +200,7 @@ class MarineWarningService:
                 for item in fish_res.get("items", []):
                     normalized_warnings.append(self._normalize_fishermen_warning(item, retrieved_at))
 
-        return MarineWarningsResponse(
+        response = MarineWarningsResponse(
             source=self.provider.provider_name,
             retrieved_at=retrieved_at,
             total_count=len(normalized_warnings),
@@ -188,6 +208,10 @@ class MarineWarningService:
             failed_categories=failed_categories,
             warnings=normalized_warnings,
         )
+
+        # 3. Provider success -> cache for 5 minutes (300s) as application caching policy
+        await self.cache.set(cache_key, response, ttl_seconds=300.0)
+        return ServiceResult(data=response, cache_hit=False)
 
     def _normalize_sea_bulletin(
         self,

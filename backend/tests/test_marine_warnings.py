@@ -823,3 +823,34 @@ async def test_fetch_all_warnings_bounded_concurrency_partial_and_total_failure(
     mock_client.get.side_effect = httpx.TimeoutException("All timed out")
     with pytest.raises(MarineProviderTimeoutError):
         await provider.fetch_all_warnings()
+
+
+def test_marine_warnings_caching_and_correlation_headers():
+    """
+    Verify:
+    1. First request for warnings is a cache MISS and queries provider.
+    2. Second request with same warning_type filter is a cache HIT and does NOT re-query provider.
+    3. Canonical X-Request-ID and X-Cache headers are present in responses.
+    """
+    mock_provider = AsyncMock(spec=IMDMarineWarningProvider)
+    mock_provider.provider_name = "imd"
+    mock_provider.fetch_sea_bulletins.return_value = [
+        IMDSeaBulletinRaw(Id=101, Layer="North Bay", Weather="Scattered rain", Wind="15 knots")
+    ]
+
+    app.dependency_overrides[get_imd_marine_warning_provider] = lambda: mock_provider
+
+    # 1. First call -> Cache MISS
+    res1 = client.get("/api/v1/marine/warnings?warning_type=sea_bulletin")
+    assert res1.status_code == 200
+    assert res1.headers.get("X-Cache") == "MISS"
+    assert res1.headers.get("X-Request-ID") is not None
+    assert mock_provider.fetch_sea_bulletins.call_count == 1
+
+    # 2. Second call -> Cache HIT
+    res2 = client.get("/api/v1/marine/warnings?warning_type=sea_bulletin")
+    assert res2.status_code == 200
+    assert res2.headers.get("X-Cache") == "HIT"
+    assert res2.headers.get("X-Request-ID") is not None
+    # Provider must NOT have been called a second time
+    assert mock_provider.fetch_sea_bulletins.call_count == 1

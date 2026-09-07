@@ -5,7 +5,7 @@ Provides public operational marine weather, wave, swell, and ocean current
 conditions and forecasts normalized from external authoritative providers.
 """
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from app.core.logging import logger
 from app.providers.marine.base import (
@@ -20,6 +20,7 @@ from app.providers.marine.open_meteo import OpenMeteoMarineProvider
 from app.schemas.marine import MarineConditionsResponse
 from app.schemas.marine_warning import MarineWarningsResponse, MarineWarningType
 from app.schemas.response import ApiResponse
+from app.services.base import ServiceResult
 from app.services.marine_service import MarineService
 from app.services.marine_warning_service import MarineWarningService
 
@@ -63,6 +64,7 @@ def get_marine_warning_service(
     ),
 )
 async def get_marine_conditions(
+    response: Response,
     latitude: float = Query(
         ...,
         ge=-90.0,
@@ -91,11 +93,15 @@ async def get_marine_conditions(
     Maps upstream provider issues to HTTP 502 Bad Gateway without leaking internal stack traces.
     """
     try:
-        data = await service.get_marine_conditions(
+        result = await service.get_marine_conditions(
             latitude=latitude,
             longitude=longitude,
             forecast_hours=forecast_hours,
         )
+        data = result.data if isinstance(result, ServiceResult) else result
+        cache_hit = result.cache_hit if isinstance(result, ServiceResult) else getattr(result, "cache_hit", False)
+
+        response.headers["X-Cache"] = "HIT" if cache_hit else "MISS"
         return ApiResponse(
             success=True,
             data=data,
@@ -137,6 +143,7 @@ async def get_marine_conditions(
     ),
 )
 async def get_marine_warnings(
+    response: Response,
     warning_type: Optional[MarineWarningType] = Query(
         default=None,
         description="Filter warnings by type ('sea_bulletin', 'coastal_bulletin', 'port_warning', 'fishermen_warning')",
@@ -148,7 +155,11 @@ async def get_marine_warnings(
     Maps unconfigured credentials to HTTP 503 and upstream provider issues to HTTP 502 Bad Gateway.
     """
     try:
-        data = await service.get_warnings(warning_type=warning_type)
+        result = await service.get_warnings(warning_type=warning_type)
+        data = result.data if isinstance(result, ServiceResult) else result
+        cache_hit = result.cache_hit if isinstance(result, ServiceResult) else getattr(result, "cache_hit", False)
+
+        response.headers["X-Cache"] = "HIT" if cache_hit else "MISS"
         return ApiResponse(
             success=True,
             data=data,

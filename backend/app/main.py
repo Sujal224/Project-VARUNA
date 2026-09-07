@@ -11,6 +11,7 @@ from app.api.v1 import v1_router
 from app.core.config import settings
 from app.core.logging import logger
 from app.core.firebase import firebase_manager
+from app.middleware import CorrelationIdMiddleware, RequestLoggingMiddleware
 
 
 @asynccontextmanager
@@ -41,6 +42,12 @@ app = FastAPI(
     openapi_url="/openapi.json",
     lifespan=lifespan,
 )
+
+# ------------------------------------------------------------------------------
+# Request Correlation & Logging Middleware
+# ------------------------------------------------------------------------------
+app.add_middleware(RequestLoggingMiddleware)
+app.add_middleware(CorrelationIdMiddleware)
 
 # ------------------------------------------------------------------------------
 # CORS Middleware Configuration

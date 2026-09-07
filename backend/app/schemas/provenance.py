@@ -27,8 +27,12 @@ class DataType(str, Enum):
     OBSERVATION = "observation"
     FORECAST = "forecast"
     ADVISORY = "advisory"
-    MODEL = "model"
-    STATIC = "static"
+    MODEL_PREDICTION = "model_prediction"
+    DERIVED_INSIGHT = "derived_insight"
+    STATIC_REFERENCE = "static_reference"
+    # Aliases for backward compatibility
+    MODEL = "model_prediction"
+    STATIC = "static_reference"
 
 
 class ProvenanceMetadata(BaseModel):

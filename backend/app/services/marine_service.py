@@ -7,6 +7,7 @@ the payload into VARUNA standardized domain schemas.
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
+from app.core.cache import InMemoryTTLCache, marine_conditions_cache, quantize_coordinates
 from app.core.logging import logger
 from app.providers.marine.base import BaseMarineProvider
 from app.providers.marine.open_meteo import OPEN_METEO_MARINE_VARIABLES, OpenMeteoMarineProvider
@@ -16,6 +17,7 @@ from app.schemas.marine import (
     MarineConditionsResponse,
     MarineMeasurement,
 )
+from app.services.base import ServiceResult
 
 
 def _parse_utc_datetime(dt_str: str) -> datetime:
@@ -30,25 +32,46 @@ class MarineService:
     """
     Service layer for marine conditions and forecasts.
     Decoupled from persistence and transport.
+    Integrates in-memory TTL caching with coordinate quantization as an application freshness policy.
+    Returns request-local ServiceResult to eliminate concurrency risks on transport cache state.
     """
 
-    def __init__(self, provider: Optional[BaseMarineProvider] = None) -> None:
+    def __init__(
+        self,
+        provider: Optional[BaseMarineProvider] = None,
+        cache: Optional[InMemoryTTLCache[MarineConditionsResponse]] = None,
+    ) -> None:
         self.provider: BaseMarineProvider = provider or OpenMeteoMarineProvider()
+        self.cache: InMemoryTTLCache[MarineConditionsResponse] = cache or marine_conditions_cache
 
     async def get_marine_conditions(
         self,
         latitude: float,
         longitude: float,
         forecast_hours: int = 24,
-    ) -> MarineConditionsResponse:
+    ) -> ServiceResult[MarineConditionsResponse]:
         """
         Retrieves marine conditions from the configured provider and normalizes the response.
+        Applies in-memory caching with a 15-minute TTL as an application freshness policy.
+        Coordinate quantization (2 decimal places) is used as an application performance optimization
+        and does NOT represent the exact Open-Meteo numerical model grid or an official maritime safety standard.
 
         :param latitude: Validated latitude (-90 to 90)
         :param longitude: Validated longitude (-180 to 180)
         :param forecast_hours: Requested forecast window (1 to 168 hours)
-        :return: Normalized MarineConditionsResponse
+        :return: Request-local ServiceResult containing normalized MarineConditionsResponse and cache_hit flag
         """
+        q_lat, q_lon = quantize_coordinates(latitude, longitude, precision=2)
+        cache_key = f"marine:conditions:{q_lat}:{q_lon}:{forecast_hours}"
+
+        # 1. Fresh cache hit -> return cached response immediately in request-local ServiceResult
+        cached_response = await self.cache.get(cache_key)
+        if cached_response is not None:
+            logger.debug(f"[marine-service] Cache HIT for key '{cache_key}'")
+            return ServiceResult(data=cached_response, cache_hit=True)
+
+        # 2. Cache miss -> query provider
+        logger.debug(f"[marine-service] Cache MISS for key '{cache_key}'")
         raw_data = await self.provider.fetch_marine_data(latitude, longitude)
         retrieved_at = datetime.now(timezone.utc)
 
@@ -72,7 +95,7 @@ class MarineService:
             forecast_hours=forecast_hours,
         )
 
-        return MarineConditionsResponse(
+        normalized_response = MarineConditionsResponse(
             requested_latitude=latitude,
             requested_longitude=longitude,
             grid_latitude=raw_data.latitude,
@@ -84,6 +107,10 @@ class MarineService:
             current=current_conditions,
             hourly=hourly_points,
         )
+
+        # 3. Provider success -> cache for 15 minutes (900s) as application freshness policy
+        await self.cache.set(cache_key, normalized_response, ttl_seconds=900.0)
+        return ServiceResult(data=normalized_response, cache_hit=False)
 
     def _normalize_current(
         self,

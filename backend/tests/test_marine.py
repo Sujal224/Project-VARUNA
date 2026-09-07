@@ -347,3 +347,46 @@ def test_open_meteo_provider_builds_canonical_parameters():
     for var in OPEN_METEO_MARINE_VARIABLES:
         assert var in params["current"]
         assert var in params["hourly"]
+
+
+# ==============================================================================
+# 7. Caching and Correlation Header Integration Tests
+# ==============================================================================
+
+@patch("httpx.AsyncClient.get")
+def test_marine_conditions_caching_and_correlation_headers(mock_get):
+    """
+    Verify:
+    1. First request is a cache MISS and issues upstream HTTP GET.
+    2. Second request with same coordinates/forecast_hours is a cache HIT and does NOT call upstream.
+    3. Different forecast_hours produces a cache MISS.
+    4. Canonical X-Request-ID and X-Cache headers are present in responses.
+    """
+    mock_response = httpx.Response(
+        status_code=200,
+        json=build_sample_open_meteo_payload(),
+        request=httpx.Request("GET", OPEN_METEO_BASE_URL),
+    )
+    mock_get.return_value = mock_response
+
+    # 1. First call -> Cache MISS
+    res1 = client.get("/api/v1/marine/conditions?latitude=12.92&longitude=80.13&forecast_hours=24")
+    assert res1.status_code == 200
+    assert res1.headers.get("X-Cache") == "MISS"
+    assert res1.headers.get("X-Request-ID") is not None
+    assert mock_get.call_count == 1
+
+    # 2. Second call with equivalent quantized coords -> Cache HIT
+    # (12.924 -> 12.92, 80.131 -> 80.13)
+    res2 = client.get("/api/v1/marine/conditions?latitude=12.924&longitude=80.131&forecast_hours=24")
+    assert res2.status_code == 200
+    assert res2.headers.get("X-Cache") == "HIT"
+    assert res2.headers.get("X-Request-ID") is not None
+    # Upstream must NOT be called again
+    assert mock_get.call_count == 1
+
+    # 3. Third call with different forecast_hours -> Cache MISS
+    res3 = client.get("/api/v1/marine/conditions?latitude=12.92&longitude=80.13&forecast_hours=48")
+    assert res3.status_code == 200
+    assert res3.headers.get("X-Cache") == "MISS"
+    assert mock_get.call_count == 2
