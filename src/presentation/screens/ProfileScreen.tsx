@@ -83,7 +83,7 @@ const SettingsItem: React.FC<SettingsItemProps> = ({
   </View>
 );
 
-export const ProfileScreen: React.FC = () => {
+export const ProfileScreen: React.FC = React.memo(() => {
   const insets = useSafeAreaInsets();
   const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? 24) : 0) + 6;
 
@@ -374,7 +374,7 @@ export const ProfileScreen: React.FC = () => {
       </ScrollView>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   root: {

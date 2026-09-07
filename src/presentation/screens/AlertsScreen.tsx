@@ -66,7 +66,7 @@ interface AlertsScreenProps {
   onNavigateTab?: (tab: string) => void;
 }
 
-export const AlertsScreen: React.FC<AlertsScreenProps> = ({ onNavigateTab }) => {
+export const AlertsScreen: React.FC<AlertsScreenProps> = React.memo(({ onNavigateTab }) => {
   const insets = useSafeAreaInsets();
   const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? 24) : 0) + 6;
 
@@ -392,7 +392,7 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = ({ onNavigateTab }) => 
       </ScrollView>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   root: {

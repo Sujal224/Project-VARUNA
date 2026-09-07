@@ -63,8 +63,7 @@
         {
           "locationWhenInUsePermission": "VARUNA requires real-time GPS location for marine navigation, live weather telemetry, and Potential Fishing Zone tracking."
         }
-      ],
-      "expo-video"
+      ]
     ]
   }
 }

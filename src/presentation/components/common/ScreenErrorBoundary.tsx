@@ -1,7 +1,7 @@
 /**
  * VARUNA Screen Error Boundary
  * Prevents white screen of death by catching rendering exceptions and displaying
- * a luxury cybernetic marine recovery card.
+ * a luxury daylight marine recovery card.
  */
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
@@ -42,7 +42,7 @@ export class ScreenErrorBoundary extends Component<Props, State> {
         <View style={styles.errorContainer}>
           <View style={styles.errorCard}>
             <View style={styles.iconCircle}>
-              <AlertTriangle size={24} color="#00e5ff" />
+              <AlertTriangle size={24} color="#2563EB" />
             </View>
 
             <Text style={styles.errorTitle}>
@@ -58,7 +58,7 @@ export class ScreenErrorBoundary extends Component<Props, State> {
               onPress={this.handleReset}
               style={styles.retryButton}
             >
-              <RefreshCw size={14} color="#000000" />
+              <RefreshCw size={14} color="#FFFFFF" />
               <Text style={styles.retryButtonText}>Reload Interface</Text>
             </TouchableOpacity>
           </View>
@@ -73,7 +73,7 @@ export class ScreenErrorBoundary extends Component<Props, State> {
 const styles = StyleSheet.create({
   errorContainer: {
     flex: 1,
-    backgroundColor: '#02060e',
+    backgroundColor: '#EBF5FE',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -81,26 +81,26 @@ const styles = StyleSheet.create({
   errorCard: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: 'rgba(8, 20, 38, 0.92)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(0, 229, 255, 0.3)',
+    borderColor: 'rgba(148, 163, 184, 0.25)',
     borderRadius: 20,
     padding: 24,
     alignItems: 'center',
     gap: 12,
-    shadowColor: '#00e5ff',
+    shadowColor: '#2563EB',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.1,
     shadowRadius: 16,
-    elevation: 8,
+    elevation: 4,
   },
   iconCircle: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: 'rgba(0, 229, 255, 0.12)',
+    backgroundColor: '#EFF6FF',
     borderWidth: 1,
-    borderColor: '#00e5ff',
+    borderColor: '#BFDBFE',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -108,13 +108,13 @@ const styles = StyleSheet.create({
   errorTitle: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: '#ffffff',
+    color: '#0E1E38',
     textAlign: 'center',
   },
   errorDescription: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
-    color: '#8da2be',
+    color: '#64748B',
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#00e5ff',
+    backgroundColor: '#2563EB',
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 14,
@@ -131,6 +131,6 @@ const styles = StyleSheet.create({
   retryButtonText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 12,
-    color: '#02060e',
+    color: '#FFFFFF',
   },
 });

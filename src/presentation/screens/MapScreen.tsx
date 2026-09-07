@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -47,7 +47,7 @@ interface MapScreenProps {
   onNavigateTab?: (tab: TabType) => void;
 }
 
-export const MapScreen: React.FC<MapScreenProps> = ({ onNavigateTab }) => {
+export const MapScreen: React.FC<MapScreenProps> = React.memo(({ onNavigateTab }) => {
   const insets = useSafeAreaInsets();
   const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0) + 4;
 
@@ -477,7 +477,7 @@ export const MapScreen: React.FC<MapScreenProps> = ({ onNavigateTab }) => {
       />
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   root: {

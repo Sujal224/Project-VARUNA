@@ -43,7 +43,7 @@ import {
 import * as Haptics from '../../utils/haptics';
 import { VarunaWordmark } from '../components/brand/VarunaWordmark';
 import { VarunaOrb } from '../components/brand/VarunaOrb';
-import { aiService } from '../../data/services/aiService';
+import { aiService } from '../../data/ai/aiService';
 import { ChatMessage } from '../../domain/models/types';
 
 interface RecentChat {
@@ -174,7 +174,7 @@ interface VarunaAiScreenProps {
   onNavigateTab?: (tab: string) => void;
 }
 
-export const VarunaAiScreen: React.FC<VarunaAiScreenProps> = ({ onNavigateTab }) => {
+export const VarunaAiScreen: React.FC<VarunaAiScreenProps> = React.memo(({ onNavigateTab }) => {
   const insets = useSafeAreaInsets();
   const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? 24) : 0) + 6;
 
@@ -695,7 +695,7 @@ export const VarunaAiScreen: React.FC<VarunaAiScreenProps> = ({ onNavigateTab })
       </ScrollView>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   root: {

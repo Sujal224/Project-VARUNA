@@ -89,7 +89,7 @@ interface HomeScreenProps {
   onAskAi: (query?: string) => void;
 }
 
-export const HomeScreen: React.FC<HomeScreenProps> = ({
+export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
   onNavigateTab,
   onAskAi,
 }) => {
@@ -700,7 +700,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     />
   </View>
 );
-};
+});
 
 const styles = StyleSheet.create({
 rootContainer: {

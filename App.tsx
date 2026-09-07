@@ -14,7 +14,6 @@ import {
   PlayfairDisplay_600SemiBold,
   PlayfairDisplay_700Bold,
 } from '@expo-google-fonts/playfair-display';
-import { Colors } from './src/theme/colors';
 import { BottomNavBar, TabType } from './src/presentation/components/navigation/BottomNavBar';
 import { AtmosphericBackground } from './src/presentation/components/brand/AtmosphericBackground';
 import { HomeScreen } from './src/presentation/screens/HomeScreen';
@@ -74,7 +73,7 @@ export default function App() {
   if (!fontsLoaded && !fontError && !timedOut) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#00e5ff" />
+        <ActivityIndicator size="large" color="#2563EB" />
       </View>
     );
   }
@@ -188,7 +187,7 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#02060e',
+    backgroundColor: '#EBF5FE',
     alignItems: 'center',
     justifyContent: 'center',
   },
