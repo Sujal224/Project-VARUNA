@@ -2,107 +2,196 @@ import React from 'react';
 import { View, StyleSheet, Platform, StyleProp, ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import Svg, {
+  Path,
+  Defs,
+  LinearGradient as SvgLinearGradient,
+  Stop as SvgStop,
+} from 'react-native-svg';
+
+export type GlassTone = 'default' | 'card' | 'chip' | 'liquid-glass' | 'textured-liquid-glass';
 
 interface DaylightGlassSurfaceProps {
   borderRadius?: number;
   intensity?: number;
   showSpecular?: boolean;
+  showCaustics?: boolean;
   style?: StyleProp<ViewStyle>;
-  tone?: 'default' | 'card' | 'chip' | 'liquid-glass';
+  tone?: GlassTone;
 }
 
 /**
- * Premium Liquid Glass Surface for Daylight UI
+ * Ultra-Premium Apple iOS Textured Liquid Glass Surface for Daylight UI
  * Features:
- * - Native BlurView frosted optical refraction
- * - Specular daylight reflection sheen
- * - Translucent liquid glass volume gradient
- * - Optional diagonal caustic light refraction for liquid glass feel
+ * - High-opacity frosted volume body ensuring cards never become transparent blue
+ * - Native BlurView frosted optical refraction + Web backdrop-filter
+ * - Apple iOS specular edge bevel with razor-sharp top highlight
+ * - Diagonal caustic light refraction capturing optical glass thickness
+ * - Delicate beveled perimeter rim and inner specular refraction line
  */
 export const DaylightGlassSurface: React.FC<DaylightGlassSurfaceProps> = ({
   borderRadius = 22,
-  intensity = Platform.OS === 'ios' ? 65 : 40,
+  intensity = Platform.OS === 'ios' ? 75 : 50,
   showSpecular = true,
+  showCaustics = true,
   style,
-  tone = 'default',
+  tone = 'textured-liquid-glass',
 }) => {
+  const isTextured = tone === 'textured-liquid-glass' || tone === 'liquid-glass';
+
+  // Luminous, high-opacity frosted glass volume colors
   const gradientColors =
-    tone === 'liquid-glass'
-      ? ['rgba(255, 255, 255, 0.96)', 'rgba(242, 249, 255, 0.78)', 'rgba(222, 240, 255, 0.85)']
+    tone === 'textured-liquid-glass'
+      ? [
+          'rgba(255, 255, 255, 0.94)',
+          'rgba(244, 250, 255, 0.88)',
+          'rgba(230, 244, 255, 0.92)',
+        ]
+      : tone === 'liquid-glass'
+      ? [
+          'rgba(255, 255, 255, 0.96)',
+          'rgba(242, 249, 255, 0.88)',
+          'rgba(226, 242, 255, 0.92)',
+        ]
       : tone === 'card'
-      ? ['rgba(255, 255, 255, 0.94)', 'rgba(244, 250, 255, 0.82)', 'rgba(228, 242, 255, 0.86)']
+      ? [
+          'rgba(255, 255, 255, 0.94)',
+          'rgba(246, 251, 255, 0.88)',
+          'rgba(232, 245, 255, 0.90)',
+        ]
       : tone === 'chip'
-      ? ['rgba(255, 255, 255, 0.86)', 'rgba(240, 248, 255, 0.70)']
-      : ['rgba(255, 255, 255, 0.90)', 'rgba(242, 248, 255, 0.78)', 'rgba(224, 240, 254, 0.82)'];
+      ? [
+          'rgba(255, 255, 255, 0.92)',
+          'rgba(242, 248, 255, 0.84)',
+        ]
+      : [
+          'rgba(255, 255, 255, 0.94)',
+          'rgba(244, 250, 255, 0.88)',
+          'rgba(228, 244, 255, 0.90)',
+        ];
 
   return (
     <View
       style={[
         StyleSheet.absoluteFill,
-        { borderRadius, overflow: 'hidden' },
+        {
+          borderRadius,
+          overflow: 'hidden',
+          backgroundColor: 'rgba(255, 255, 255, 0.90)',
+          ...(Platform.OS === 'web'
+            ? ({
+                backdropFilter: 'blur(28px) saturate(190%) contrast(102%)',
+                WebkitBackdropFilter: 'blur(28px) saturate(190%) contrast(102%)',
+              } as any)
+            : {}),
+        },
         style,
       ]}
       pointerEvents="none"
     >
-      {/* 1. Native Frosted Glass Refraction Base */}
+      {/* 1. Native Frosted Glass Optical Refraction Base */}
       <BlurView
         intensity={intensity}
         tint="light"
         style={StyleSheet.absoluteFill}
       />
 
-      {/* 2. Liquid Glass Volume Gradient */}
+      {/* 2. Liquid Glass Volume Gradient with Translucent Optical Body */}
       <LinearGradient
         colors={gradientColors as any}
         start={{ x: 0, y: 0 }}
-        end={{ x: 0.15, y: 1 }}
+        end={{ x: 0.2, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
 
-      {/* 3. Diagonal Caustic Light Gleam for Liquid Glass Texture */}
-      {tone === 'liquid-glass' && (
+      {/* 3. Diagonal Caustic Light Gleam for Liquid Glass Thickness */}
+      {isTextured && (
         <LinearGradient
           colors={[
-            'rgba(255, 255, 255, 0.72)',
+            'rgba(255, 255, 255, 0.70)',
             'rgba(255, 255, 255, 0.18)',
-            'rgba(225, 242, 255, 0.35)',
+            'rgba(186, 230, 253, 0.24)',
             'transparent',
           ]}
           start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0.95 }}
+          end={{ x: 0.9, y: 0.95 }}
           style={StyleSheet.absoluteFill}
         />
       )}
 
-      {/* 4. Top Specular Glass Reflection Sheen */}
+      {/* 4. Apple iOS Top Specular Glass Reflection Sheen */}
       {showSpecular && (
         <LinearGradient
-          colors={
-            tone === 'liquid-glass'
-              ? ['rgba(255, 255, 255, 0.98)', 'rgba(255, 255, 255, 0.42)', 'transparent']
-              : ['rgba(255, 255, 255, 0.96)', 'rgba(255, 255, 255, 0.35)', 'transparent']
-          }
+          colors={[
+            'rgba(255, 255, 255, 0.98)',
+            'rgba(255, 255, 255, 0.40)',
+            'rgba(255, 255, 255, 0.05)',
+            'transparent',
+          ]}
           start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 0.52 }}
+          end={{ x: 0, y: 0.55 }}
           style={StyleSheet.absoluteFill}
         />
       )}
 
-      {/* 5. Delicate Beveled Rim for Liquid Glass Effect */}
-      {tone === 'liquid-glass' && (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              borderRadius,
-              borderWidth: 1.2,
-              borderColor: 'rgba(255, 255, 255, 0.95)',
-              borderTopColor: '#ffffff',
-              borderBottomColor: 'rgba(255, 255, 255, 0.85)',
-            },
-          ]}
-        />
+      {/* 5. Apple iOS Signature Beveled Rim with Razor Specular Top Grazing */}
+      {isTextured && (
+        <>
+          {/* Perimeter Beveled Border */}
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                borderRadius,
+                borderWidth: 1.2,
+                borderColor: 'rgba(255, 255, 255, 0.95)',
+                borderTopColor: '#FFFFFF',
+                borderLeftColor: 'rgba(255, 255, 255, 0.96)',
+                borderRightColor: 'rgba(255, 255, 255, 0.80)',
+                borderBottomColor: 'rgba(255, 255, 255, 0.65)',
+              },
+            ]}
+          />
+
+          {/* Top Edge Razor Specular Light Grazing Bar */}
+          <LinearGradient
+            colors={[
+              'rgba(255, 255, 255, 0)',
+              'rgba(255, 255, 255, 0.98)',
+              'rgba(255, 255, 255, 0.98)',
+              'rgba(255, 255, 255, 0)',
+            ]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: Math.max(borderRadius * 0.4, 12),
+              right: Math.max(borderRadius * 0.4, 12),
+              height: 1.2,
+            }}
+          />
+
+          {/* Subtle Inner Glass Refraction Inset Rim */}
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                borderRadius: Math.max(borderRadius - 1, 0),
+                margin: 1,
+                borderTopWidth: 1,
+                borderTopColor: 'rgba(255, 255, 255, 0.70)',
+                borderLeftWidth: 0.8,
+                borderLeftColor: 'rgba(255, 255, 255, 0.40)',
+                borderRightWidth: 0,
+                borderBottomWidth: 0,
+              },
+            ]}
+          />
+        </>
       )}
     </View>
   );
 };
+
+

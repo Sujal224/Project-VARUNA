@@ -1,11 +1,9 @@
 import React, { useRef } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   useWindowDimensions,
   Platform,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   Animated,
 } from 'react-native';
@@ -14,6 +12,7 @@ import * as Haptics from '../../../utils/haptics';
 import { VarunaOrb } from '../brand/VarunaOrb';
 import { NavContourBackdrop } from './NavContourBackdrop';
 import { NavTabButton } from './NavTabButton';
+import { SoftSkeuoTabButton } from './SoftSkeuoTabButton';
 
 export type TabType = 'home' | 'map' | 'ai' | 'alerts' | 'profile';
 
@@ -31,7 +30,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   const { width: screenWidth } = useWindowDimensions();
   // Fluid responsive width matching the original Varuna project design
   const navWidth = Math.min(screenWidth - 24, 430);
-  const navHeight = 66; // Sleek luxury capsule height
+  const navHeight = 68; // Sleek luxury capsule height
 
   // Center Orb touch spring controller
   const orbScaleAnim = useRef(new Animated.Value(1)).current;
@@ -86,112 +85,67 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
         {/* 1. Frosted Liquid Glass Capsule Backdrop */}
         <NavContourBackdrop width={navWidth} height={navHeight} mode="daylight" />
 
-        {/* 2. 4-Tab Symmetrical Layout (Home, Map, Insights, Profile) */}
-        <View style={[styles.tabContentBar, { width: navWidth, height: navHeight, paddingHorizontal: 12 }]}>
+        {/* 2. Soft Skeuomorphic Tactile Tab Buttons (Apple Clay/Neumorphic Style) */}
+        <View style={[styles.tabContentBar, { width: navWidth, height: navHeight, paddingHorizontal: 8 }]}>
           {/* Tab 1: Home */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              handleTabPress('home');
-            }}
-            style={styles.daylightTabCol}
-          >
-            <View style={[styles.daylightPill, currentTab === 'home' && styles.daylightPillActive]}>
+          <SoftSkeuoTabButton
+            id="home"
+            label="Home"
+            isActive={currentTab === 'home'}
+            onPress={() => handleTabPress('home')}
+            renderIcon={(color, strokeWidth) => (
               <Home
                 size={20}
-                color={currentTab === 'home' ? '#2563EB' : '#55708E'}
-                strokeWidth={currentTab === 'home' ? 2.4 : 1.9}
-                fill={currentTab === 'home' ? '#2563EB' : 'transparent'}
+                color={color}
+                strokeWidth={strokeWidth}
               />
-            </View>
-            <Text
-              style={[
-                styles.daylightLabel,
-                currentTab === 'home' && styles.daylightLabelActive,
-              ]}
-            >
-              Home
-            </Text>
-          </TouchableOpacity>
+            )}
+          />
 
           {/* Tab 2: Map */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              handleTabPress('map');
-            }}
-            style={styles.daylightTabCol}
-          >
-            <View style={[styles.daylightPill, currentTab === 'map' && styles.daylightPillActive]}>
+          <SoftSkeuoTabButton
+            id="map"
+            label="Map"
+            isActive={currentTab === 'map'}
+            onPress={() => handleTabPress('map')}
+            renderIcon={(color, strokeWidth) => (
               <MapIcon
                 size={20}
-                color={currentTab === 'map' ? '#2563EB' : '#55708E'}
-                strokeWidth={currentTab === 'map' ? 2.4 : 1.9}
+                color={color}
+                strokeWidth={strokeWidth}
               />
-            </View>
-            <Text
-              style={[
-                styles.daylightLabel,
-                currentTab === 'map' && styles.daylightLabelActive,
-              ]}
-            >
-              Map
-            </Text>
-          </TouchableOpacity>
+            )}
+          />
 
           {/* Tab 3: Insights */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              handleTabPress('ai');
-            }}
-            style={styles.daylightTabCol}
-          >
-            <View style={[styles.daylightPill, currentTab === 'ai' && styles.daylightPillActive]}>
+          <SoftSkeuoTabButton
+            id="ai"
+            label="Insights"
+            isActive={currentTab === 'ai'}
+            onPress={() => handleTabPress('ai')}
+            renderIcon={(color, strokeWidth) => (
               <Compass
                 size={20}
-                color={currentTab === 'ai' ? '#2563EB' : '#55708E'}
-                strokeWidth={currentTab === 'ai' ? 2.4 : 1.9}
+                color={color}
+                strokeWidth={strokeWidth}
               />
-            </View>
-            <Text
-              style={[
-                styles.daylightLabel,
-                currentTab === 'ai' && styles.daylightLabelActive,
-              ]}
-            >
-              Insights
-            </Text>
-          </TouchableOpacity>
+            )}
+          />
 
           {/* Tab 4: Profile */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              handleTabPress('profile');
-            }}
-            style={styles.daylightTabCol}
-          >
-            <View style={[styles.daylightPill, currentTab === 'profile' && styles.daylightPillActive]}>
+          <SoftSkeuoTabButton
+            id="profile"
+            label="Profile"
+            isActive={currentTab === 'profile'}
+            onPress={() => handleTabPress('profile')}
+            renderIcon={(color, strokeWidth) => (
               <User
                 size={20}
-                color={currentTab === 'profile' ? '#2563EB' : '#55708E'}
-                strokeWidth={currentTab === 'profile' ? 2.4 : 1.9}
+                color={color}
+                strokeWidth={strokeWidth}
               />
-            </View>
-            <Text
-              style={[
-                styles.daylightLabel,
-                currentTab === 'profile' && styles.daylightLabelActive,
-              ]}
-            >
-              Profile
-            </Text>
-          </TouchableOpacity>
+            )}
+          />
         </View>
       </View>
     );
@@ -312,33 +266,5 @@ const styles = StyleSheet.create({
     height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  daylightTabCol: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 2,
-  },
-  daylightPill: {
-    width: 62,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 2,
-    backgroundColor: 'transparent',
-  },
-  daylightPillActive: {
-    backgroundColor: '#D6E8FB',
-  },
-  daylightLabel: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 10.5,
-    color: '#55708E',
-    letterSpacing: 0.1,
-  },
-  daylightLabelActive: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#0E1E38',
   },
 });

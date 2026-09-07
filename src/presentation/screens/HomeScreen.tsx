@@ -42,6 +42,8 @@ import { useLiveTelemetry } from '../../data/hooks/useLiveTelemetry';
 import { LocationSearchModal } from '../components/common/LocationSearchModal';
 import { TabType } from '../components/navigation/BottomNavBar';
 import { DaylightGlassSurface } from '../components/common/DaylightGlassSurface';
+import { PromptQuestionCarousel } from '../components/common/PromptQuestionCarousel';
+import { LinearGradient } from 'expo-linear-gradient';
 
 /**
  * Ultra-luxury procedural vector Sun & Cloud weather illustration
@@ -102,7 +104,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const cardGap = isCompact ? 10 : 12;
   const headerGap = isCompact ? 6 : 8;
-  const greetingBottomGap = isCompact ? 22 : 36;
+  const greetingBottomGap = isCompact ? 16 : 24;
   const bottomLift = isCompact ? 10 : 14;
   const actionCardHeight = isCompact ? 96 : (height >= 800 ? 102 : 98);
 
@@ -181,6 +183,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               }}
               style={styles.frostedIconButton}
             >
+              <DaylightGlassSurface
+                borderRadius={19}
+                intensity={Platform.OS === 'ios' ? 70 : 50}
+                tone="chip"
+                showSpecular={true}
+                showCaustics={false}
+              />
               <Bell size={17} color="#0E1E38" strokeWidth={2.0} />
             </TouchableOpacity>
 
@@ -194,320 +203,413 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               }}
               style={styles.frostedIconButton}
             >
+              <DaylightGlassSurface
+                borderRadius={19}
+                intensity={Platform.OS === 'ios' ? 70 : 50}
+                tone="chip"
+                showSpecular={true}
+                showCaustics={false}
+              />
               <User size={18} color="#0E1E38" strokeWidth={2.0} />
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Dynamic Sky Spacer: Expands to position greeting lower, closer to prompt bar */}
-        <View style={styles.skySpacerTop} />
+        {/* Top spacer below header */}
+        <View style={[styles.skySpacerTop, { height: isCompact ? 36 : 64 }]} />
 
-        {/* 2. Morning Caption Greeting: Styled exactly like master "Smarter Seas Ahead." reference */}
-        <View style={[styles.morningSection, { marginBottom: greetingBottomGap }]}>
+        {/* 2. Morning Greeting (Lifted up alongside background sun orbit art) */}
+        <View style={styles.morningSection}>
           <View style={styles.morningLeftCol}>
-            <Text style={styles.morningEyebrow}>YOUR AI NAVIGATOR</Text>
-
             <Text style={styles.morningTitle}>
               Good Morning,{'\n'}
               <Text style={styles.morningTitleAccent}>Captain.</Text>
             </Text>
-
-            <Text numberOfLines={1} style={styles.morningSubtitle}>
-              Clear skies & calm coastal swell today
-            </Text>
-
-            {/* Master Reference 3-Dash Pagination Indicator */}
-            <View style={styles.sliderPillsRow}>
-              <View style={styles.sliderPillActive} />
-              <View style={styles.sliderDot} />
-              <View style={styles.sliderDot} />
-            </View>
           </View>
 
           {/* Right Column Spacer for Background Sun & Orbit Art */}
           <View style={styles.heroRightCol} pointerEvents="none" />
         </View>
 
+        {/* Dynamic breathing spacer between greeting and bottom deck */}
+        <View style={styles.skySpacerBottom} />
+
         {/* Bottom Deck: 4 interactive cards anchored downward close to bottom nav bar */}
         <View style={styles.bottomDeck}>
           {/* 3. Primary Interactive Gateway: Ask VARUNA Pill + Quick Prompts */}
           <View style={[styles.askGroup, { marginBottom: cardGap }]}>
-          <TouchableOpacity
-            activeOpacity={0.88}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              onAskAi();
-            }}
-            style={styles.askVarunaPill}
-          >
-            <DaylightGlassSurface borderRadius={34} intensity={55} tone="card" />
-
-            {/* Authentic Live Varuna Orb */}
-            <View style={styles.askOrbWrapper}>
-              <VarunaOrb size={44} active={true} showGlow={true} speed="normal" />
-            </View>
-
-            {/* Center Text Prompt */}
-            <View style={styles.askTextWrapper}>
-              <Text style={styles.askTitle}>Ask VARUNA</Text>
-              <Text numberOfLines={1} style={styles.askSubtitle}>
-                Plan routes, analyze conditions, get insights...
-              </Text>
-            </View>
-
-            {/* Right Azure Circular Action Button */}
-            <View style={styles.askArrowButton}>
-              <ArrowRight size={18} color="#ffffff" strokeWidth={2.4} />
-            </View>
-          </TouchableOpacity>
-
-          {/* Quick Prompt Filter Chips */}
-          <View style={styles.promptChipsRow}>
-            {quickPrompts.map((item) => (
-              <TouchableOpacity
-                key={item.label}
-                activeOpacity={0.75}
-                onPress={() => handlePromptPress(item.query)}
-                style={styles.promptChip}
-              >
-                <DaylightGlassSurface borderRadius={17} intensity={45} tone="chip" showSpecular={true} />
-                <Text numberOfLines={1} style={styles.promptChipText}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-
-            {/* Plus / Add Custom Prompt Button */}
             <TouchableOpacity
-              accessibilityLabel="Add custom prompt"
-              activeOpacity={0.75}
+              activeOpacity={0.88}
               onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                 onAskAi();
               }}
-              style={styles.promptPlusChip}
+              style={styles.askVarunaPill}
             >
-              <DaylightGlassSurface borderRadius={17} intensity={45} tone="chip" showSpecular={true} />
-              <Plus size={15} color="#0E1E38" strokeWidth={2.2} />
+              <DaylightGlassSurface
+                borderRadius={34}
+                intensity={Platform.OS === 'ios' ? 78 : 55}
+                tone="textured-liquid-glass"
+                showCaustics={true}
+                showSpecular={true}
+              />
+
+              {/* Authentic Live Varuna Orb with ambient light halo */}
+              <View style={styles.askOrbWrapper}>
+                <View style={styles.orbLiquidBackdrop} />
+                <VarunaOrb size={44} active={true} showGlow={true} speed="normal" />
+              </View>
+
+              {/* Center Text Prompt with Smooth Questioning Carousel */}
+              <View style={styles.askTextWrapper}>
+                <Text style={styles.askTitle}>
+                  <Text style={styles.askTitlePrefix}>Ask </Text>
+                  <Text style={styles.askTitleBrand}>VARUNA</Text>
+                </Text>
+                <PromptQuestionCarousel />
+              </View>
+
+              {/* Right Azure Circular Action Button with specular rim */}
+              <LinearGradient
+                colors={['#3B82F6', '#2563EB', '#1D4ED8']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.askArrowButton}
+              >
+                <ArrowRight size={18} color="#ffffff" strokeWidth={2.4} />
+              </LinearGradient>
             </TouchableOpacity>
+
+            {/* Quick Prompt Filter Chips */}
+            <View style={styles.promptChipsRow}>
+              {quickPrompts.map((item) => (
+                <TouchableOpacity
+                  key={item.label}
+                  activeOpacity={0.75}
+                  onPress={() => handlePromptPress(item.query)}
+                  style={styles.promptChip}
+                >
+                  <DaylightGlassSurface
+                    borderRadius={16}
+                    intensity={Platform.OS === 'ios' ? 65 : 45}
+                    tone="textured-liquid-glass"
+                    showCaustics={false}
+                    showSpecular={true}
+                  />
+                  <Text numberOfLines={1} style={styles.promptChipText}>
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+
+              {/* Plus / Add Custom Prompt Button */}
+              <TouchableOpacity
+                accessibilityLabel="Add custom prompt"
+                activeOpacity={0.75}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  onAskAi();
+                }}
+                style={styles.promptPlusChip}
+              >
+                <DaylightGlassSurface
+                  borderRadius={16}
+                  intensity={Platform.OS === 'ios' ? 65 : 45}
+                  tone="textured-liquid-glass"
+                  showCaustics={false}
+                  showSpecular={true}
+                />
+                <Plus size={15} color="#0E1E38" strokeWidth={2.2} />
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
 
-        {/* 4. 4-Column Quick Navigation Action Grid */}
-        <View style={[styles.actionGridRow, { marginBottom: cardGap }]}>
-          {/* Card 1: Plan */}
-          <TouchableOpacity
-            accessibilityLabel="Plan smart routes"
-            activeOpacity={0.75}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              onAskAi('Plan a new maritime voyage');
-            }}
-            style={[styles.actionCard, { height: actionCardHeight }]}
-          >
-            <DaylightGlassSurface
-              borderRadius={22}
-              intensity={Platform.OS === 'ios' ? 70 : 45}
-              tone="liquid-glass"
-            />
-            <View style={styles.actionIconCircle}>
-              <Compass size={21} color="#2563EB" strokeWidth={2.0} />
-            </View>
-            <Text style={styles.actionCardTitle}>Plan</Text>
-            <Text numberOfLines={1} style={styles.actionCardSubtitle}>Smart routes</Text>
-          </TouchableOpacity>
-
-          {/* Card 2: Analyze */}
-          <TouchableOpacity
-            accessibilityLabel="Analyze live conditions"
-            activeOpacity={0.75}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              onAskAi('Analyze live ocean telemetry and swell');
-            }}
-            style={[styles.actionCard, { height: actionCardHeight }]}
-          >
-            <DaylightGlassSurface
-              borderRadius={22}
-              intensity={Platform.OS === 'ios' ? 70 : 45}
-              tone="liquid-glass"
-            />
-            <View style={styles.actionIconCircle}>
-              <Waves size={21} color="#2563EB" strokeWidth={2.0} />
-            </View>
-            <Text style={styles.actionCardTitle}>Analyze</Text>
-            <Text numberOfLines={1} style={styles.actionCardSubtitle}>Live seas</Text>
-          </TouchableOpacity>
-
-          {/* Card 3: Get Insights */}
-          <TouchableOpacity
-            accessibilityLabel="Get AI-powered insights"
-            activeOpacity={0.75}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              onNavigateTab('ai');
-            }}
-            style={[styles.actionCard, { height: actionCardHeight }]}
-          >
-            <DaylightGlassSurface
-              borderRadius={22}
-              intensity={Platform.OS === 'ios' ? 70 : 45}
-              tone="liquid-glass"
-            />
-            <View style={styles.actionIconCircle}>
-              <Sparkles size={21} color="#2563EB" strokeWidth={2.0} />
-            </View>
-            <Text style={styles.actionCardTitle}>Insights</Text>
-            <Text numberOfLines={1} style={styles.actionCardSubtitle}>AI-powered</Text>
-          </TouchableOpacity>
-
-          {/* Card 4: Explore */}
-          <TouchableOpacity
-            accessibilityLabel="Explore interactive maps"
-            activeOpacity={0.75}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              onNavigateTab('map');
-            }}
-            style={[styles.actionCard, { height: actionCardHeight }]}
-          >
-            <DaylightGlassSurface
-              borderRadius={22}
-              intensity={Platform.OS === 'ios' ? 70 : 45}
-              tone="liquid-glass"
-            />
-            <View style={styles.actionIconCircle}>
-              <MapIcon size={21} color="#2563EB" strokeWidth={2.0} />
-            </View>
-            <Text style={styles.actionCardTitle}>Explore</Text>
-            <Text numberOfLines={1} style={styles.actionCardSubtitle}>Live charts</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* 5. "Current at a Glance" Marine Weather & Ocean Intelligence Card */}
-        <View style={[styles.glanceCard, { marginBottom: cardGap }]}>
-          {/* Top Bar: Title + Location Dropdown Pill */}
-          <View style={styles.glanceHeader}>
-            <Text style={styles.glanceTitle}>CURRENT AT A GLANCE</Text>
-
+          {/* 4. 4-Column Quick Navigation Action Grid */}
+          <View style={[styles.actionGridRow, { marginBottom: cardGap }]}>
+            {/* Card 1: Plan */}
             <TouchableOpacity
+              accessibilityLabel="Plan smart routes"
               activeOpacity={0.75}
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setLocationModalVisible(true);
+                onAskAi('Plan a new maritime voyage');
               }}
-              style={styles.locationDropdown}
+              style={[styles.actionCard, { height: actionCardHeight }]}
             >
-              <MapPin size={11.5} color="#1E3A8A" strokeWidth={2.4} />
-              <Text numberOfLines={1} style={styles.locationDropdownText}>{locationName}</Text>
-              <ChevronDown size={11.5} color="#55708E" strokeWidth={2.2} />
+              <DaylightGlassSurface
+                borderRadius={22}
+                intensity={Platform.OS === 'ios' ? 76 : 50}
+                tone="textured-liquid-glass"
+                showCaustics={true}
+                showSpecular={true}
+              />
+              <View style={styles.actionIconCircle}>
+                <LinearGradient
+                  colors={['rgba(255, 255, 255, 0.95)', 'rgba(238, 246, 255, 0.70)']}
+                  style={StyleSheet.absoluteFill}
+                />
+                <Compass size={21} color="#2563EB" strokeWidth={2.1} />
+              </View>
+              <Text style={styles.actionCardTitle}>Plan</Text>
+              <Text numberOfLines={1} style={styles.actionCardSubtitle}>Smart routes</Text>
+            </TouchableOpacity>
+
+            {/* Card 2: Analyze */}
+            <TouchableOpacity
+              accessibilityLabel="Analyze live conditions"
+              activeOpacity={0.75}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                onAskAi('Analyze live ocean telemetry and swell');
+              }}
+              style={[styles.actionCard, { height: actionCardHeight }]}
+            >
+              <DaylightGlassSurface
+                borderRadius={22}
+                intensity={Platform.OS === 'ios' ? 76 : 50}
+                tone="textured-liquid-glass"
+                showCaustics={true}
+                showSpecular={true}
+              />
+              <View style={styles.actionIconCircle}>
+                <LinearGradient
+                  colors={['rgba(255, 255, 255, 0.95)', 'rgba(238, 246, 255, 0.70)']}
+                  style={StyleSheet.absoluteFill}
+                />
+                <Waves size={21} color="#2563EB" strokeWidth={2.1} />
+              </View>
+              <Text style={styles.actionCardTitle}>Analyze</Text>
+              <Text numberOfLines={1} style={styles.actionCardSubtitle}>Live seas</Text>
+            </TouchableOpacity>
+
+            {/* Card 3: Get Insights */}
+            <TouchableOpacity
+              accessibilityLabel="Get AI-powered insights"
+              activeOpacity={0.75}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                onNavigateTab('ai');
+              }}
+              style={[styles.actionCard, { height: actionCardHeight }]}
+            >
+              <DaylightGlassSurface
+                borderRadius={22}
+                intensity={Platform.OS === 'ios' ? 76 : 50}
+                tone="textured-liquid-glass"
+                showCaustics={true}
+                showSpecular={true}
+              />
+              <View style={styles.actionIconCircle}>
+                <LinearGradient
+                  colors={['rgba(255, 255, 255, 0.95)', 'rgba(238, 246, 255, 0.70)']}
+                  style={StyleSheet.absoluteFill}
+                />
+                <Sparkles size={21} color="#2563EB" strokeWidth={2.1} />
+              </View>
+              <Text style={styles.actionCardTitle}>Insights</Text>
+              <Text numberOfLines={1} style={styles.actionCardSubtitle}>AI-powered</Text>
+            </TouchableOpacity>
+
+            {/* Card 4: Explore */}
+            <TouchableOpacity
+              accessibilityLabel="Explore interactive maps"
+              activeOpacity={0.75}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                onNavigateTab('map');
+              }}
+              style={[styles.actionCard, { height: actionCardHeight }]}
+            >
+              <DaylightGlassSurface
+                borderRadius={22}
+                intensity={Platform.OS === 'ios' ? 76 : 50}
+                tone="textured-liquid-glass"
+                showCaustics={true}
+                showSpecular={true}
+              />
+              <View style={styles.actionIconCircle}>
+                <LinearGradient
+                  colors={['rgba(255, 255, 255, 0.95)', 'rgba(238, 246, 255, 0.70)']}
+                  style={StyleSheet.absoluteFill}
+                />
+                <MapIcon size={21} color="#2563EB" strokeWidth={2.1} />
+              </View>
+              <Text style={styles.actionCardTitle}>Explore</Text>
+              <Text numberOfLines={1} style={styles.actionCardSubtitle}>Live charts</Text>
             </TouchableOpacity>
           </View>
 
-          {/* 2-Column Weather & Marine Physics Split */}
-          <View style={styles.glanceBody}>
-            {/* Left Column: Atmospheric Temperature & Cloud */}
-            <View style={styles.glanceLeftCol}>
-              <View style={styles.tempRow}>
-                <Text style={styles.tempValue}>{currentTemp}°</Text>
-                <WeatherSunCloud size={38} />
-              </View>
-              <Text numberOfLines={2} style={styles.weatherCondition}>
-                {conditionLabel}
-              </Text>
-              <Text style={styles.feelsLikeText}>
-                Feels like {feelsLikeTemp}°
-              </Text>
+          {/* 5. "Current at a Glance" Marine Weather & Ocean Intelligence Card */}
+          <View style={[styles.glanceCard, { marginBottom: cardGap }]}>
+            <DaylightGlassSurface
+              borderRadius={24}
+              intensity={Platform.OS === 'ios' ? 78 : 55}
+              tone="textured-liquid-glass"
+              showCaustics={true}
+              showSpecular={true}
+            />
+
+            {/* Top Bar: Title + Location Dropdown Pill */}
+            <View style={styles.glanceHeader}>
+              <Text style={styles.glanceTitle}>CURRENT AT A GLANCE</Text>
+
+              <TouchableOpacity
+                activeOpacity={0.75}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setLocationModalVisible(true);
+                }}
+                style={styles.locationDropdown}
+              >
+                <DaylightGlassSurface
+                  borderRadius={12}
+                  intensity={50}
+                  tone="chip"
+                  showSpecular={true}
+                  showCaustics={false}
+                />
+                <MapPin size={11.5} color="#1E3A8A" strokeWidth={2.4} />
+                <Text numberOfLines={1} style={styles.locationDropdownText}>{locationName}</Text>
+                <ChevronDown size={11.5} color="#55708E" strokeWidth={2.2} />
+              </TouchableOpacity>
             </View>
 
-            {/* Vertical Hairline Divider */}
-            <View style={styles.glanceDivider} />
-
-            {/* Right Column: Key Ocean Telemetry Parameters */}
-            <View style={styles.glanceRightCol}>
-              {/* Waves */}
-              <View style={styles.telemetryItem}>
-                <View style={styles.telemetryLabelRow}>
-                  <Waves size={13.5} color="#2563EB" strokeWidth={2.0} />
-                  <Text style={styles.telemetryLabel}>Waves</Text>
+            {/* 2-Column Weather & Marine Physics Split */}
+            <View style={styles.glanceBody}>
+              {/* Left Column: Atmospheric Temperature & Cloud */}
+              <View style={styles.glanceLeftCol}>
+                <View style={styles.tempRow}>
+                  <Text style={styles.tempValue}>{currentTemp}°</Text>
+                  <WeatherSunCloud size={38} />
                 </View>
-                <Text style={styles.telemetryValue}>{waveHeight} m</Text>
+                <Text numberOfLines={2} style={styles.weatherCondition}>
+                  {conditionLabel}
+                </Text>
+                <Text style={styles.feelsLikeText}>
+                  Feels like {feelsLikeTemp}°
+                </Text>
               </View>
 
-              {/* Wind */}
-              <View style={styles.telemetryItem}>
-                <View style={styles.telemetryLabelRow}>
-                  <Wind size={13.5} color="#2563EB" strokeWidth={2.0} />
-                  <Text style={styles.telemetryLabel}>Wind</Text>
-                </View>
-                <Text numberOfLines={1} style={styles.telemetryValue}>{windSpeed}</Text>
-              </View>
-
-              {/* Visibility */}
-              <View style={styles.telemetryItem}>
-                <View style={styles.telemetryLabelRow}>
-                  <Eye size={13.5} color="#2563EB" strokeWidth={2.0} />
-                  <Text style={styles.telemetryLabel}>Visibility</Text>
-                </View>
-                <Text style={styles.telemetryValue}>{visibility}</Text>
-              </View>
-
-              {/* Pressure */}
-              <View style={styles.telemetryItem}>
-                <View style={styles.telemetryLabelRow}>
-                  <Gauge size={13.5} color="#2563EB" strokeWidth={2.0} />
-                  <Text style={styles.telemetryLabel}>Pressure</Text>
-                </View>
-                <Text style={styles.telemetryValue}>{pressure}</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Bottom Wave Contour Graphic Accent */}
-          <View style={styles.glanceBottomWave} pointerEvents="none">
-            <Svg width="100%" height={20} viewBox="0 0 350 20" preserveAspectRatio="none">
-              <Path
-                d="M 0 12 C 60 6, 120 17, 180 10 C 240 5, 300 14, 350 9 L 350 20 L 0 20 Z"
-                fill="rgba(56, 189, 248, 0.12)"
+              {/* Vertical Hairline Liquid Glass Divider */}
+              <LinearGradient
+                colors={['rgba(37, 99, 235, 0.04)', 'rgba(37, 99, 235, 0.22)', 'rgba(37, 99, 235, 0.04)']}
+                style={styles.glanceDivider}
               />
-            </Svg>
+
+              {/* Right Column: Key Ocean Telemetry Parameters */}
+              <View style={styles.glanceRightCol}>
+                {/* Waves */}
+                <View style={styles.telemetryItem}>
+                  <View style={styles.telemetryLabelRow}>
+                    <View style={styles.telemetryIconWell}>
+                      <Waves size={12.5} color="#2563EB" strokeWidth={2.1} />
+                    </View>
+                    <Text style={styles.telemetryLabel}>Waves</Text>
+                  </View>
+                  <Text style={styles.telemetryValue}>{waveHeight} m</Text>
+                </View>
+
+                {/* Wind */}
+                <View style={styles.telemetryItem}>
+                  <View style={styles.telemetryLabelRow}>
+                    <View style={styles.telemetryIconWell}>
+                      <Wind size={12.5} color="#2563EB" strokeWidth={2.1} />
+                    </View>
+                    <Text style={styles.telemetryLabel}>Wind</Text>
+                  </View>
+                  <Text numberOfLines={1} style={styles.telemetryValue}>{windSpeed}</Text>
+                </View>
+
+                {/* Visibility */}
+                <View style={styles.telemetryItem}>
+                  <View style={styles.telemetryLabelRow}>
+                    <View style={styles.telemetryIconWell}>
+                      <Eye size={12.5} color="#2563EB" strokeWidth={2.1} />
+                    </View>
+                    <Text style={styles.telemetryLabel}>Visibility</Text>
+                  </View>
+                  <Text style={styles.telemetryValue}>{visibility}</Text>
+                </View>
+
+                {/* Pressure */}
+                <View style={styles.telemetryItem}>
+                  <View style={styles.telemetryLabelRow}>
+                    <View style={styles.telemetryIconWell}>
+                      <Gauge size={12.5} color="#2563EB" strokeWidth={2.1} />
+                    </View>
+                    <Text style={styles.telemetryLabel}>Pressure</Text>
+                  </View>
+                  <Text style={styles.telemetryValue}>{pressure}</Text>
+                </View>
+              </View>
+            </View>
+
+            {/* Bottom Wave Contour Graphic Accent */}
+            <View style={styles.glanceBottomWave} pointerEvents="none">
+              <Svg width="100%" height={24} viewBox="0 0 350 24" preserveAspectRatio="none">
+                <Defs>
+                  <SvgLinearGradient id="glanceWaveGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <SvgStop offset="0%" stopColor="#38BDF8" stopOpacity={0.18} />
+                    <SvgStop offset="50%" stopColor="#60A5FA" stopOpacity={0.24} />
+                    <SvgStop offset="100%" stopColor="#2563EB" stopOpacity={0.14} />
+                  </SvgLinearGradient>
+                  <SvgLinearGradient id="glanceWaveGrad2" x1="100%" y1="0%" x2="0%" y2="0%">
+                    <SvgStop offset="0%" stopColor="#BAE6FD" stopOpacity={0.20} />
+                    <SvgStop offset="100%" stopColor="#0284C7" stopOpacity={0.10} />
+                  </SvgLinearGradient>
+                </Defs>
+                <Path
+                  d="M 0 14 C 70 8, 140 20, 210 12 C 280 6, 315 16, 350 11 L 350 24 L 0 24 Z"
+                  fill="url(#glanceWaveGrad1)"
+                />
+                <Path
+                  d="M 0 18 C 90 12, 170 22, 260 15 C 310 10, 335 18, 350 14 L 350 24 L 0 24 Z"
+                  fill="url(#glanceWaveGrad2)"
+                />
+              </Svg>
+            </View>
           </View>
+
+          {/* 6. Safety Advisory Banner */}
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              onNavigateTab('alerts');
+            }}
+            style={styles.advisoryBanner}
+          >
+            <DaylightGlassSurface
+              borderRadius={22}
+              intensity={Platform.OS === 'ios' ? 76 : 55}
+              tone="textured-liquid-glass"
+              showCaustics={true}
+              showSpecular={true}
+            />
+            <View style={styles.advisoryIconBadge}>
+              <Shield size={16} color="#1D4ED8" strokeWidth={2.2} />
+            </View>
+
+            <View style={styles.advisoryTextWrapper}>
+              <Text style={styles.advisoryTitle}>All systems normal</Text>
+              <Text numberOfLines={1} style={styles.advisorySubtitle}>
+                No marine advisories in your area.
+              </Text>
+            </View>
+
+            <ChevronRight size={16} color="#55708E" strokeWidth={2.2} />
+
+            {/* Bottom Wave Contour Graphic Accent matching master reference */}
+            <View style={styles.advisoryBottomWave} pointerEvents="none">
+              <Svg width="100%" height={22} viewBox="0 0 350 22" preserveAspectRatio="none">
+                <Path
+                  d="M 0 16 C 80 8, 160 20, 240 10 C 290 5, 320 14, 350 8 L 350 22 L 0 22 Z"
+                  fill="rgba(56, 189, 248, 0.16)"
+                />
+              </Svg>
+            </View>
+          </TouchableOpacity>
         </View>
-
-        {/* 6. Safety Advisory Banner */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            onNavigateTab('alerts');
-          }}
-          style={styles.advisoryBanner}
-        >
-          <DaylightGlassSurface borderRadius={22} intensity={55} tone="card" />
-          <View style={styles.advisoryIconBadge}>
-            <Shield size={16} color="#1D4ED8" strokeWidth={2.2} />
-          </View>
-
-          <View style={styles.advisoryTextWrapper}>
-            <Text style={styles.advisoryTitle}>All systems normal</Text>
-            <Text numberOfLines={1} style={styles.advisorySubtitle}>
-              No marine advisories in your area.
-            </Text>
-          </View>
-
-          <ChevronRight size={16} color="#55708E" strokeWidth={2.2} />
-
-          {/* Bottom Wave Contour Graphic Accent matching master reference */}
-          <View style={styles.advisoryBottomWave} pointerEvents="none">
-            <Svg width="100%" height={22} viewBox="0 0 350 22" preserveAspectRatio="none">
-              <Path
-                d="M 0 16 C 80 8, 160 20, 240 10 C 290 5, 320 14, 350 8 L 350 22 L 0 22 Z"
-                fill="rgba(56, 189, 248, 0.14)"
-              />
-            </Svg>
-          </View>
-        </TouchableOpacity>
-      </View>
     </ScrollView>
 
     {/* Location Search Modal */}
@@ -544,8 +646,11 @@ scrollContent: {
   flexGrow: 1,
 },
 skySpacerTop: {
+  width: '100%',
+},
+skySpacerBottom: {
   flex: 1,
-  minHeight: 16,
+  minHeight: 14,
 },
 bottomDeck: {
   width: '100%',
@@ -570,17 +675,19 @@ headerBar: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(255, 255, 255, 0.82)',
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.90)',
+    borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#0E1E38',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
     elevation: 2,
+    position: 'relative',
+    overflow: 'hidden',
   },
 
   /* 2. Morning Caption Section (Matching Master "Smarter Seas Ahead." Typography) */
@@ -596,49 +703,17 @@ headerBar: {
     paddingRight: 6,
     zIndex: 2,
   },
-  morningEyebrow: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 9.5,
-    letterSpacing: 2.2,
-    color: '#55708E',
-    marginBottom: 5,
-    textTransform: 'uppercase',
-  },
   morningTitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 33,
     lineHeight: 38,
     letterSpacing: -0.7,
     color: '#0E1E38',
-    marginBottom: 4,
+    marginBottom: 0,
   },
   morningTitleAccent: {
     fontFamily: 'Inter_400Regular',
     color: '#4B88BA',
-  },
-  morningSubtitle: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
-    color: '#55708E',
-  },
-  sliderPillsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: 7,
-  },
-  sliderPillActive: {
-    width: 18,
-    height: 2.5,
-    borderRadius: 1.5,
-    backgroundColor: '#4B88BA',
-  },
-  sliderDot: {
-    width: 3.5,
-    height: 2.5,
-    borderRadius: 1.5,
-    backgroundColor: 'rgba(75, 136, 186, 0.38)',
   },
   heroRightCol: {
     width: 95,
@@ -656,17 +731,17 @@ headerBar: {
   askVarunaPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.90)',
+    borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
     borderRadius: 34,
     height: 68,
     paddingHorizontal: 14,
-    shadowColor: '#0E2442',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.09,
+    shadowRadius: 20,
     elevation: 4,
     position: 'relative',
     overflow: 'hidden',
@@ -678,6 +753,15 @@ headerBar: {
     justifyContent: 'center',
     marginRight: 10,
     zIndex: 2,
+    position: 'relative',
+  },
+  orbLiquidBackdrop: {
+    position: 'absolute',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(56, 189, 248, 0.22)',
+    transform: [{ scale: 1.15 }],
   },
   askTextWrapper: {
     flex: 1,
@@ -685,25 +769,36 @@ headerBar: {
     zIndex: 2,
   },
   askTitle: {
+    marginBottom: 3,
+  },
+  askTitlePrefix: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 16,
+    color: '#0E2442',
+    letterSpacing: -0.2,
+  },
+  askTitleBrand: {
     fontFamily: 'Inter_700Bold',
     fontSize: 15.5,
-    color: '#0E1E38',
-    marginBottom: 2,
-  },
-  askSubtitle: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 11.5,
-    color: '#55708E',
+    color: '#0E2442',
+    letterSpacing: 0.6,
   },
   askArrowButton: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#4A90E2',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,
     zIndex: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.45)',
+    borderTopColor: '#FFFFFF',
+    shadowColor: '#2563EB',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 3,
   },
 
   /* 4. Quick Prompt Filter Chips */
@@ -717,18 +812,18 @@ headerBar: {
   promptChip: {
     flex: 1,
     height: 32,
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
     borderRadius: 16,
     paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#0E1E38',
+    shadowColor: '#0A2540',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 5,
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
     elevation: 1,
     position: 'relative',
     overflow: 'hidden',
@@ -745,16 +840,16 @@ headerBar: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#0E1E38',
+    shadowColor: '#0A2540',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 5,
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
     elevation: 1,
     position: 'relative',
     overflow: 'hidden',
@@ -770,18 +865,22 @@ headerBar: {
   actionCard: {
     flex: 1,
     height: 104,
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.95)',
+    borderTopColor: '#ffffff',
     borderRadius: 22,
     paddingVertical: 10,
     paddingHorizontal: 3,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
-    shadowColor: '#0E1E38',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+    elevation: 3,
+    overflow: 'hidden',
   },
   actionIconCircle: {
     width: 38,
@@ -797,9 +896,11 @@ headerBar: {
     zIndex: 2,
     shadowColor: '#2563EB',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
+    shadowOpacity: 0.10,
+    shadowRadius: 5,
     elevation: 1,
+    position: 'relative',
+    overflow: 'hidden',
   },
   actionCardTitle: {
     fontFamily: 'Inter_600SemiBold',
@@ -815,7 +916,7 @@ headerBar: {
     fontFamily: 'Inter_400Regular',
     fontSize: 9.5,
     lineHeight: 12,
-    color: '#55708E',
+    color: '#4A6785',
     textAlign: 'center',
     letterSpacing: 0,
     zIndex: 2,
@@ -823,18 +924,19 @@ headerBar: {
 
   /* 6. "Current at a Glance" Card */
   glanceCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.82)',
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.96)',
-    borderRadius: 22,
+    borderColor: 'rgba(255, 255, 255, 0.95)',
+    borderTopColor: '#ffffff',
+    borderRadius: 24,
     paddingHorizontal: 16,
-    paddingTop: 14,
+    paddingTop: 15,
     paddingBottom: 16,
-    shadowColor: '#0E1E38',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
-    elevation: 3,
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 4,
     position: 'relative',
     overflow: 'hidden',
   },
@@ -843,33 +945,42 @@ headerBar: {
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 9,
+    zIndex: 2,
   },
   glanceTitle: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 9.5,
     letterSpacing: 2.0,
-    color: '#55708E',
+    color: '#4A6785',
   },
   locationDropdown: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.75)',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.92)',
     borderRadius: 12,
     paddingHorizontal: 9,
     paddingVertical: 3.5,
+    position: 'relative',
+    overflow: 'hidden',
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
   },
   locationDropdownText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 11,
     color: '#0E1E38',
     maxWidth: 125,
+    zIndex: 2,
   },
   glanceBody: {
     flexDirection: 'row',
     alignItems: 'center',
+    zIndex: 2,
   },
   glanceLeftCol: {
     flex: 1.18,
@@ -899,13 +1010,13 @@ headerBar: {
   feelsLikeText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 11,
-    color: '#55708E',
+    color: '#4A6785',
   },
   glanceDivider: {
-    width: 1,
-    height: 72,
-    backgroundColor: 'rgba(15, 35, 65, 0.09)',
+    width: 1.2,
+    height: 74,
     marginHorizontal: 12,
+    borderRadius: 0.6,
   },
   glanceRightCol: {
     flex: 1.35,
@@ -923,10 +1034,21 @@ headerBar: {
     alignItems: 'center',
     gap: 6,
   },
+  telemetryIconWell: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: 'rgba(37, 99, 235, 0.08)',
+    borderWidth: 0.8,
+    borderColor: 'rgba(255, 255, 255, 0.90)',
+    borderTopColor: '#ffffff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   telemetryLabel: {
     fontFamily: 'Inter_400Regular',
     fontSize: 11,
-    color: '#55708E',
+    color: '#4A6785',
   },
   telemetryValue: {
     fontFamily: 'Inter_600SemiBold',
@@ -939,25 +1061,25 @@ headerBar: {
     bottom: 0,
     left: 0,
     right: 0,
-    opacity: 0.65,
+    opacity: 0.75,
   },
 
   /* 7. Safety Advisory Banner */
   advisoryBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.94)',
+    borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
     borderRadius: 22,
     marginHorizontal: -4,
     paddingVertical: 13,
     paddingHorizontal: 16,
-    shadowColor: '#0E2E52',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.07,
+    shadowRadius: 16,
     elevation: 3,
     position: 'relative',
     overflow: 'hidden',
@@ -967,21 +1089,29 @@ headerBar: {
     bottom: 0,
     left: 0,
     right: 0,
-    opacity: 0.75,
+    opacity: 0.8,
   },
   advisoryIconBadge: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(37, 99, 235, 0.09)',
-    borderWidth: 1,
-    borderColor: 'rgba(37, 99, 235, 0.16)',
+    backgroundColor: 'rgba(37, 99, 235, 0.10)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.95)',
+    borderTopColor: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
+    zIndex: 2,
+    shadowColor: '#2563EB',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.14,
+    shadowRadius: 5,
+    elevation: 2,
   },
   advisoryTextWrapper: {
     flex: 1,
+    zIndex: 2,
   },
   advisoryTitle: {
     fontFamily: 'Inter_600SemiBold',
@@ -993,7 +1123,7 @@ headerBar: {
   advisorySubtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 11,
-    color: '#55708E',
+    color: '#4A6785',
     letterSpacing: 0,
   },
 });
