@@ -2,7 +2,7 @@
 
 Operational marine intelligence, weather risk evaluation, PFZ detection, and navigational safety platform backend.
 
-> **Status (Phase 2A)**: Core FastAPI foundation, structured logging, configuration management, health check endpoint, Firebase Admin SDK integration, and native asynchronous Google Cloud Firestore repository foundation. External providers (Open-Meteo, INCOIS), authentication, and AI modules are scheduled for subsequent implementation phases.
+> **Status (Phase 2B)**: Core FastAPI foundation, structured logging, configuration management, health check endpoint, Firebase Admin SDK integration, native asynchronous Google Cloud Firestore repository foundation, Firebase Authentication ID token verification, user profile onboarding/management, and Role-Based Access Control (RBAC). External providers (Open-Meteo, INCOIS) and AI modules are scheduled for subsequent implementation phases.
 
 ---
 
@@ -13,7 +13,8 @@ Operational marine intelligence, weather risk evaluation, PFZ detection, and nav
 - **Validation & Settings**: [Pydantic v2](https://docs.pydantic.dev/) & [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/)
 - **ASGI Server**: [Uvicorn](https://www.uvicorn.org/)
 - **HTTP Client**: [HTTPX](https://www.python-httpx.org/)
-- **Cloud Persistence**: [Firebase Admin SDK](https://firebase.google.com/docs/admin/setup) & [Google Cloud Firestore AsyncClient](https://cloud.google.com/python/docs/reference/firestore/latest)
+- **Authentication**: [Firebase Admin SDK](https://firebase.google.com/docs/auth/admin/verify-id-tokens) (ID token verification)
+- **Cloud Persistence**: [Google Cloud Firestore AsyncClient](https://cloud.google.com/python/docs/reference/firestore/latest)
 - **Testing**: [Pytest](https://docs.pytest.org/) & [AnyIO](https://anyio.readthedocs.io/)
 
 ---
@@ -25,15 +26,18 @@ backend/
 ├── app/
 │   ├── api/
 │   │   ├── __init__.py
+│   │   ├── deps.py                    # Security & Auth dependencies (get_current_user, require_roles)
 │   │   └── v1/
 │   │       ├── __init__.py
+│   │       ├── auth.py                # Authentication & User Profile endpoints (/api/v1/auth)
 │   │       └── health.py              # GET /api/v1/health
 │   │
 │   ├── core/
 │   │   ├── __init__.py
 │   │   ├── config.py                  # Pydantic BaseSettings environment config
 │   │   ├── firebase.py                # Firebase Admin & Firestore AsyncClient manager
-│   │   └── logging.py                 # Structured logger configuration
+│   │   ├── logging.py                 # Structured logger configuration
+│   │   └── security.py                # Firebase token verification adapter
 │   │
 │   ├── middleware/                    # Custom HTTP middleware (future)
 │   ├── modules/                       # Domain modules (future)
@@ -41,13 +45,15 @@ backend/
 │   ├── repositories/                  # Persistence layer abstraction
 │   │   ├── __init__.py
 │   │   ├── base.py                    # Abstract BaseRepository[T] contract
-│   │   └── firestore_base.py          # Generic async FirestoreBaseRepository[T]
+│   │   ├── firestore_base.py          # Generic async FirestoreBaseRepository[T]
+│   │   └── user_repository.py         # User profile persistence (users/{uid})
 │   │
 │   ├── schemas/                       # Shared Pydantic data schemas
 │   │   ├── __init__.py
 │   │   ├── health.py                  # Health payload schema
 │   │   ├── provenance.py              # Data provenance and integrity metadata
-│   │   └── response.py                # Unified API response envelope
+│   │   ├── response.py                # Unified API response envelope
+│   │   └── user.py                    # User identity, profile, and RBAC schemas
 │   │
 │   ├── services/                      # Business logic services (future)
 │   ├── __init__.py
@@ -55,9 +61,11 @@ backend/
 │
 ├── tests/
 │   ├── __init__.py
+│   ├── test_auth.py                   # Firebase Authentication & Profile endpoints unit tests
 │   ├── test_firebase.py               # Firebase initialization and lifecycle unit tests
 │   ├── test_firestore_repository.py   # Async Firestore repository unit tests (mocked)
-│   └── test_health.py                 # Automated unit & integration tests
+│   ├── test_health.py                 # Automated unit & integration tests for health endpoints
+│   └── test_rbac.py                   # Role-based access control and 401 vs 403 unit tests
 │
 ├── scripts/                           # Operational and maintenance scripts
 ├── .env.example                       # Environment variable template
@@ -134,6 +142,92 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 ---
 
+## Authentication & Authorization Architecture (Phase 2B)
+
+### 1. Request Flow
+
+```
+Firebase Authentication (Client / React Native)
+    ↓
+Authorization: Bearer <Firebase ID token>
+    ↓
+FastAPI HTTPBearer
+    ↓
+Firebase Admin SDK: verify_id_token()
+    ↓
+AuthenticatedIdentity (AuthN: uid, email, phone_number)
+    ↓
+UserRepository → Firestore users/{uid}
+    ↓
+UserProfile (AuthZ: role, status, profile attributes)
+    ↓
+require_roles(*allowed_roles)
+    ↓
+Protected Route Handler
+```
+
+### 2. Bearer Token Usage
+
+All authenticated endpoints require an HTTP `Authorization` header:
+
+```http
+Authorization: Bearer <Firebase_ID_Token>
+```
+
+- Tokens are verified statelessly by the backend using the official `firebase-admin` SDK.
+- The backend does not issue tokens, store tokens, handle refresh tokens, or manage public key certificates directly.
+
+### 3. Authentication & Profile Endpoints
+
+All routes are mounted under `/api/v1/auth`:
+
+| Method | Endpoint | Auth Required | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/verify` | Valid Bearer Token | Verifies token validity without side-effects. Returns `uid`, `email`, `phone_number`, and `profile_exists: bool`. Does **not** create a Firestore document. |
+| `POST` | `/api/v1/auth/profile` | Valid Bearer Token | Explicit onboarding endpoint. Initializes `UserProfile` with default role `FISHERMAN` and status `ACTIVE`. Rejects duplicates with `HTTP 409 Conflict`. |
+| `GET` | `/api/v1/auth/profile` | Valid Bearer + Registered User | Returns the current user's profile and assigned role from `users/{uid}`. |
+| `PATCH` | `/api/v1/auth/profile` | Valid Bearer + Registered User | Updates non-privileged self-service profile fields (`display_name`, `phone_number`, `vessel_id`). |
+
+### 4. User Profile & Persistence Concept
+
+- **Document Location**: Firestore collection `users/{uid}` where document ID equals the Firebase Authentication UID.
+- **Privilege Separation**:
+  - `AuthenticatedIdentity` holds raw verified credentials from the Firebase token (AuthN).
+  - `UserProfile` holds application-level data and authorization controls (AuthZ).
+  - Clients can never set or modify `role`, `status`, `id`, `created_at`, or timestamps during onboarding or profile updates.
+
+### 5. Role-Based Access Control (RBAC)
+
+The platform supports three distinct roles:
+- **`FISHERMAN`** (default): Mariners, fishermen, and vessel operators. Standard access to maritime weather advisories, PFZ zones, and personal vessel settings.
+- **`OPERATOR`**: Coast guard, port authority, or coastal monitoring operators. Access to fleet oversight and regional alerting dashboards.
+- **`ADMIN`**: Platform administrators. Access to system configurations and administrative functions.
+
+Route protection is implemented via reusable dependency factories:
+```python
+@router.get("/operator-route")
+async def operator_dashboard(
+    user: UserProfile = Depends(require_roles(UserRole.OPERATOR, UserRole.ADMIN))
+):
+    ...
+```
+
+### 6. Strict HTTP 401 vs 403 Separation
+
+The backend strictly distinguishes authentication failures from authorization failures:
+
+| Scenario | HTTP Status | Error Detail |
+|---|---|---|
+| Missing `Authorization` header | `401 Unauthorized` | "Missing Authorization header." |
+| Malformed header or non-Bearer scheme | `401 Unauthorized` | "Invalid authentication scheme. 'Bearer <token>' required." |
+| Expired Firebase ID token | `401 Unauthorized` | "Firebase ID token has expired. Please refresh session." |
+| Invalid token signature or payload | `401 Unauthorized` | "Invalid Firebase authentication token." |
+| User authenticated but no profile in Firestore | `403 Forbidden` | "User profile not found. Onboarding required." |
+| User account is marked `SUSPENDED` | `403 Forbidden` | "Account is suspended. Access denied." |
+| User role not in allowed roles for route | `403 Forbidden` | "Forbidden: Insufficient privileges for this resource." |
+
+---
+
 ## Architecture Principles
 
 1. **Async Persistence Flow**:
@@ -156,4 +250,4 @@ Execute the automated test suite with `pytest`:
 pytest tests/ -v
 ```
 
-All unit tests use mock clients to guarantee **zero network traffic to production Google Cloud Firestore**.
+All unit tests use mock clients to guarantee **zero network traffic to production Google Cloud / Firebase services**. Tests run completely offline and require no credentials or emulator.
