@@ -195,17 +195,6 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({
           <Circle cx={sunCenterX} cy={sunCenterY} r={65} fill="url(#sunGlowGrad)" />
           <Circle cx={sunCenterX} cy={sunCenterY} r={28} fill="#ffffff" opacity={0.88} />
 
-          {/* Celestial Compass Orbit Arc framing the left side of the sun */}
-          <Path
-            d={`M ${sunCenterX + 28} ${sunCenterY - 68} A 72 72 0 0 0 ${sunCenterX - 52} ${sunCenterY + 54}`}
-            stroke="rgba(56, 189, 248, 0.65)"
-            strokeWidth={1.4}
-            fill="none"
-          />
-          {/* Celestial Node Dot on the left of the sun */}
-          <Circle cx={sunCenterX - 72} cy={sunCenterY} r={4.0} fill="#2563EB" />
-          <Circle cx={sunCenterX - 72} cy={sunCenterY} r={1.6} fill="#ffffff" />
-
           {/* Shimmering Sun Reflection on Water Surface */}
           <Path
             d={`M ${sunCenterX - 36} ${horizonY} Q ${sunCenterX} ${horizonY + 40}, ${sunCenterX - 18} ${horizonY + 110} Q ${sunCenterX} ${horizonY + 150}, ${sunCenterX + 22} ${horizonY + 110} Q ${sunCenterX} ${horizonY + 40}, ${sunCenterX + 36} ${horizonY} Z`}

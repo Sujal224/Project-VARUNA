@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ActivityIndicator, Platform, StatusBar as RNStatusBar } from 'react-native';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { View, StyleSheet, ActivityIndicator, Platform, StatusBar as RNStatusBar, InteractionManager } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
@@ -38,6 +38,27 @@ export default function App() {
   const [timedOut, setTimedOut] = useState(Platform.OS === 'web');
   const [currentTab, setCurrentTab] = useState<TabType>('home');
 
+  // Lazy-mount registry: screens are mounted on first visit and persist forever
+  const [mountedTabs, setMountedTabs] = useState<Record<TabType, boolean>>({
+    home: true,
+    map: false,
+    ai: false,
+    alerts: false,
+    profile: false,
+  });
+
+  // ── Ref-stable tab switch handler ──
+  // Uses functional setState to avoid depending on currentTab in the closure.
+  // This keeps the callback reference 100% stable, preventing BottomNavBar
+  // from ever receiving a new onSelectTab prop → preventing cascade re-renders.
+  const handleSelectTab = useCallback((tab: TabType) => {
+    setMountedTabs(prev => prev[tab] ? prev : { ...prev, [tab]: true });
+    setCurrentTab(tab);
+  }, []);
+
+  // Memoized callback for HomeScreen's "Ask AI" action
+  const handleAskAi = useCallback(() => handleSelectTab('ai'), [handleSelectTab]);
+
   useEffect(() => {
     if (Platform.OS === 'android') {
       RNStatusBar.setTranslucent(true);
@@ -46,10 +67,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // Safety fallback: Proceed after 600ms even if custom font loading is delayed
-    const timer = setTimeout(() => {
-      setTimedOut(true);
-    }, 600);
+    const timer = setTimeout(() => setTimedOut(true), 600);
     return () => clearTimeout(timer);
   }, []);
 
@@ -61,59 +79,99 @@ export default function App() {
     );
   }
 
-  const renderCurrentScreen = () => {
-    switch (currentTab) {
-      case 'home':
-        return (
-          <HomeScreen
-            onNavigateTab={(tab) => setCurrentTab(tab)}
-            onAskAi={() => setCurrentTab('ai')}
-          />
-        );
-      case 'map':
-        return <MapScreen onNavigateTab={(tab) => setCurrentTab(tab)} />;
-      case 'ai':
-        return <VarunaAiScreen />;
-      case 'alerts':
-        return <AlertsScreen />;
-      case 'profile':
-        return <ProfileScreen />;
-      default:
-        return (
-          <HomeScreen
-            onNavigateTab={(tab) => setCurrentTab(tab)}
-            onAskAi={() => setCurrentTab('ai')}
-          />
-        );
-    }
-  };
-
-  const isDaylight = currentTab === 'home' || currentTab === 'map' || currentTab === 'alerts' || currentTab === 'ai';
+  // Currently all tabs use daylight mode — this is always true
+  const isDaylight = true;
 
   return (
-    <SafeAreaProvider style={[styles.container, isDaylight && styles.containerDaylight]}>
-      <StatusBar style={isDaylight ? 'dark' : 'light'} />
+    <SafeAreaProvider style={[styles.container, styles.containerDaylight]}>
+      <StatusBar style="dark" />
       <RNStatusBar
-        barStyle={isDaylight ? 'dark-content' : 'light-content'}
+        barStyle="dark-content"
         translucent={true}
         backgroundColor="transparent"
       />
-      
-      {/* Persistent Atmospheric Background with Daylight / Nocturnal mode */}
-      <AtmosphericBackground mode={isDaylight ? 'daylight' : 'dark'} />
 
-      {/* Screen Content View with Fail-Safe Error Boundary */}
+      {/* Persistent Atmospheric Background */}
+      <AtmosphericBackground mode="daylight" />
+
+      {/* Persistent Tab Panes — screens stay mounted, hidden via display: 'none' */}
       <View style={styles.screenWrapper}>
         <ScreenErrorBoundary fallbackTitle="VARUNA Interface Shield Active">
-          {renderCurrentScreen()}
+
+          {/* Home Screen (always mounted) */}
+          <View
+            style={[
+              styles.tabScreenPane,
+              currentTab === 'home' ? styles.tabScreenVisible : styles.tabScreenHidden,
+            ]}
+            pointerEvents={currentTab === 'home' ? 'auto' : 'none'}
+          >
+            <HomeScreen
+              onNavigateTab={handleSelectTab}
+              onAskAi={handleAskAi}
+            />
+          </View>
+
+          {/* Map Screen */}
+          {mountedTabs.map && (
+            <View
+              style={[
+                styles.tabScreenPane,
+                currentTab === 'map' ? styles.tabScreenVisible : styles.tabScreenHidden,
+              ]}
+              pointerEvents={currentTab === 'map' ? 'auto' : 'none'}
+            >
+              <MapScreen onNavigateTab={handleSelectTab} />
+            </View>
+          )}
+
+          {/* AI Screen */}
+          {mountedTabs.ai && (
+            <View
+              style={[
+                styles.tabScreenPane,
+                currentTab === 'ai' ? styles.tabScreenVisible : styles.tabScreenHidden,
+              ]}
+              pointerEvents={currentTab === 'ai' ? 'auto' : 'none'}
+            >
+              <VarunaAiScreen />
+            </View>
+          )}
+
+          {/* Alerts Screen */}
+          {mountedTabs.alerts && (
+            <View
+              style={[
+                styles.tabScreenPane,
+                currentTab === 'alerts' ? styles.tabScreenVisible : styles.tabScreenHidden,
+              ]}
+              pointerEvents={currentTab === 'alerts' ? 'auto' : 'none'}
+            >
+              <AlertsScreen />
+            </View>
+          )}
+
+          {/* Profile Screen */}
+          {mountedTabs.profile && (
+            <View
+              style={[
+                styles.tabScreenPane,
+                currentTab === 'profile' ? styles.tabScreenVisible : styles.tabScreenHidden,
+              ]}
+              pointerEvents={currentTab === 'profile' ? 'auto' : 'none'}
+            >
+              <ProfileScreen />
+            </View>
+          )}
+
         </ScreenErrorBoundary>
       </View>
 
       {/* Floating Glass Bottom Navigation */}
       <BottomNavBar
         currentTab={currentTab}
-        onSelectTab={(tab) => setCurrentTab(tab)}
-        mode={isDaylight ? 'daylight' : 'dark'}
+        onSelectTab={handleSelectTab}
+        mode="daylight"
       />
     </SafeAreaProvider>
   );
@@ -136,6 +194,29 @@ const styles = StyleSheet.create({
   },
   screenWrapper: {
     flex: 1,
+    position: 'relative',
     ...(Platform.OS === 'web' ? ({ overflow: 'hidden' } as any) : {}),
+  },
+  tabScreenPane: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  tabScreenVisible: {
+    opacity: 1,
+    zIndex: 2,
+  },
+  tabScreenHidden: {
+    // display: 'none' is the most performant way to hide — it removes the
+    // element from layout entirely, preventing paint, composite, and GPU work.
+    // On web it also sets visibility: hidden for belt-and-suspenders safety.
+    display: 'none',
+    ...(Platform.OS === 'web'
+      ? ({
+          visibility: 'hidden',
+        } as any)
+      : {}),
   },
 });

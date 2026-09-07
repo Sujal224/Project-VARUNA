@@ -15,7 +15,7 @@ interface NavContourBackdropProps {
   mode?: 'daylight' | 'dark';
 }
 
-export const NavContourBackdrop: React.FC<NavContourBackdropProps> = ({
+export const NavContourBackdrop: React.FC<NavContourBackdropProps> = React.memo(({
   width,
   height,
   mode = 'daylight',
@@ -165,7 +165,7 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = ({
       />
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {

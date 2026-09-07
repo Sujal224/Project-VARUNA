@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -11,7 +11,6 @@ import { Home, Map as MapIcon, Compass, Bell, User } from 'lucide-react-native';
 import * as Haptics from '../../../utils/haptics';
 import { VarunaOrb } from '../brand/VarunaOrb';
 import { NavContourBackdrop } from './NavContourBackdrop';
-import { NavTabButton } from './NavTabButton';
 import { SoftSkeuoTabButton } from './SoftSkeuoTabButton';
 
 export type TabType = 'home' | 'map' | 'ai' | 'alerts' | 'profile';
@@ -28,40 +27,79 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   mode = 'daylight',
 }) => {
   const { width: screenWidth } = useWindowDimensions();
-  // Fluid responsive width matching the original Varuna project design
   const navWidth = Math.min(screenWidth - 24, 430);
-  const navHeight = 68; // Sleek luxury capsule height
+  const navHeight = 68;
+
+  // ── Ref-based guard: keeps callbacks 100% stable across re-renders ──
+  const currentTabRef = useRef(currentTab);
+  currentTabRef.current = currentTab;
+
+  const onSelectTabRef = useRef(onSelectTab);
+  onSelectTabRef.current = onSelectTab;
 
   // Center Orb touch spring controller
   const orbScaleAnim = useRef(new Animated.Value(1)).current;
   const orbGlowPulse = useRef(new Animated.Value(1)).current;
 
-  const handleTabPress = (tab: TabType) => {
-    onSelectTab(tab);
-  };
+  // ── Tab press: reads from refs, zero deps → never recreated ──
+  const onHomePress = useCallback(() => {
+    if (currentTabRef.current === 'home') return;
+    onSelectTabRef.current('home');
+  }, []);
 
-  const handleOrbPressIn = () => {
+  const onMapPress = useCallback(() => {
+    if (currentTabRef.current === 'map') return;
+    onSelectTabRef.current('map');
+  }, []);
+
+  const onAlertsPress = useCallback(() => {
+    if (currentTabRef.current === 'alerts') return;
+    onSelectTabRef.current('alerts');
+  }, []);
+
+  const onProfilePress = useCallback(() => {
+    if (currentTabRef.current === 'profile') return;
+    onSelectTabRef.current('profile');
+  }, []);
+
+  // ── Icon renderers: stable forever, never cause child re-render ──
+  const renderHomeIcon = useCallback((color: string, strokeWidth: number) => (
+    <Home size={20} color={color} strokeWidth={strokeWidth} />
+  ), []);
+
+  const renderMapIcon = useCallback((color: string, strokeWidth: number) => (
+    <MapIcon size={20} color={color} strokeWidth={strokeWidth} />
+  ), []);
+
+  const renderAlertsIcon = useCallback((color: string, strokeWidth: number) => (
+    <Bell size={20} color={color} strokeWidth={strokeWidth} />
+  ), []);
+
+  const renderProfileIcon = useCallback((color: string, strokeWidth: number) => (
+    <User size={20} color={color} strokeWidth={strokeWidth} />
+  ), []);
+
+  // ── Orb handlers ──
+  const handleOrbPressIn = useCallback(() => {
     Animated.spring(orbScaleAnim, {
       toValue: 0.9,
       damping: 14,
       stiffness: 280,
       useNativeDriver: true,
     }).start();
-  };
+  }, []);
 
-  const handleOrbPressOut = () => {
+  const handleOrbPressOut = useCallback(() => {
     Animated.spring(orbScaleAnim, {
       toValue: 1.0,
       damping: 8,
       stiffness: 180,
       useNativeDriver: true,
     }).start();
-  };
+  }, []);
 
-  const handleOrbPress = () => {
+  const handleOrbPress = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-
-    // Cosmic pulse burst animation
     Animated.sequence([
       Animated.timing(orbGlowPulse, {
         toValue: 1.2,
@@ -75,143 +113,35 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
         useNativeDriver: true,
       }),
     ]).start();
-
-    onSelectTab('ai');
-  };
-
-  if (mode === 'daylight') {
-    return (
-      <View style={[styles.floatingWrapper, { width: navWidth, height: navHeight }]}>
-        {/* 1. Frosted Liquid Glass Capsule Backdrop */}
-        <NavContourBackdrop width={navWidth} height={navHeight} mode="daylight" />
-
-        {/* 2. Soft Skeuomorphic Tactile Tab Buttons (Apple Clay/Neumorphic Style) */}
-        <View style={[styles.tabContentBar, { width: navWidth, height: navHeight, paddingHorizontal: 8 }]}>
-          {/* Tab 1: Home */}
-          <SoftSkeuoTabButton
-            id="home"
-            label="Home"
-            isActive={currentTab === 'home'}
-            onPress={() => handleTabPress('home')}
-            renderIcon={(color, strokeWidth) => (
-              <Home
-                size={20}
-                color={color}
-                strokeWidth={strokeWidth}
-              />
-            )}
-          />
-
-          {/* Tab 2: Map */}
-          <SoftSkeuoTabButton
-            id="map"
-            label="Map"
-            isActive={currentTab === 'map'}
-            onPress={() => handleTabPress('map')}
-            renderIcon={(color, strokeWidth) => (
-              <MapIcon
-                size={20}
-                color={color}
-                strokeWidth={strokeWidth}
-              />
-            )}
-          />
-
-          {/* Center Signature VARUNA Orb (Replaced Insight button with Varuna Orb) */}
-          <View style={styles.centerOrbAnchor}>
-            <TouchableWithoutFeedback
-              onPressIn={handleOrbPressIn}
-              onPressOut={handleOrbPressOut}
-              onPress={handleOrbPress}
-            >
-              <Animated.View
-                style={[
-                  styles.orbTouchContainer,
-                  { transform: [{ scale: orbScaleAnim }] },
-                ]}
-              >
-                <Animated.View
-                  style={[
-                    styles.orbInnerScaleWrapper,
-                    { transform: [{ scale: orbGlowPulse }] },
-                  ]}
-                >
-                  <View style={styles.navbarOrbBackdrop} />
-                  <VarunaOrb
-                    size={46}
-                    active={true}
-                    speed="normal"
-                    intensity={1.0}
-                    showGlow={true}
-                  />
-                </Animated.View>
-              </Animated.View>
-            </TouchableWithoutFeedback>
-          </View>
-
-          {/* Tab 3: Alerts */}
-          <SoftSkeuoTabButton
-            id="alerts"
-            label="Alerts"
-            isActive={currentTab === 'alerts'}
-            onPress={() => handleTabPress('alerts')}
-            showBadge={true}
-            renderIcon={(color, strokeWidth) => (
-              <Bell
-                size={20}
-                color={color}
-                strokeWidth={strokeWidth}
-              />
-            )}
-          />
-
-          {/* Tab 4: Profile */}
-          <SoftSkeuoTabButton
-            id="profile"
-            label="Profile"
-            isActive={currentTab === 'profile'}
-            onPress={() => handleTabPress('profile')}
-            renderIcon={(color, strokeWidth) => (
-              <User
-                size={20}
-                color={color}
-                strokeWidth={strokeWidth}
-              />
-            )}
-          />
-        </View>
-      </View>
-    );
-  }
+    if (currentTabRef.current !== 'ai') {
+      onSelectTabRef.current('ai');
+    }
+  }, []);
 
   return (
     <View style={[styles.floatingWrapper, { width: navWidth, height: navHeight }]}>
-      {/* 1. Precision Uniform Glass Capsule Backdrop (Absolute Fill) */}
-      <NavContourBackdrop width={navWidth} height={navHeight} />
+      {/* 1. Frosted Liquid Glass Capsule Backdrop */}
+      <NavContourBackdrop width={navWidth} height={navHeight} mode="daylight" />
 
-      {/* 2. Symmetrically Centered Navigation Items Container (Directly on the backdrop) */}
-      <View style={[styles.tabContentBar, { width: navWidth, height: navHeight }]}>
-        {/* Left Tab 1: Home */}
-        <View style={styles.tabColumn}>
-          <NavTabButton
-            id="home"
-            label="Home"
-            isActive={currentTab === 'home'}
-            onPress={() => handleTabPress('home')}
-          />
-        </View>
+      {/* 2. Soft Skeuomorphic Tactile Tab Buttons */}
+      <View style={[styles.tabContentBar, { width: navWidth, height: navHeight, paddingHorizontal: 8 }]}>
+        <SoftSkeuoTabButton
+          id="home"
+          label="Home"
+          isActive={currentTab === 'home'}
+          onPress={onHomePress}
+          renderIcon={renderHomeIcon}
+        />
 
-        {/* Left Tab 2: Map */}
-        <View style={styles.tabColumn}>
-          <NavTabButton
-            id="map"
-            label="Map"
-            isActive={currentTab === 'map'}
-            onPress={() => handleTabPress('map')}
-          />
-        </View>
+        <SoftSkeuoTabButton
+          id="map"
+          label="Map"
+          isActive={currentTab === 'map'}
+          onPress={onMapPress}
+          renderIcon={renderMapIcon}
+        />
 
-        {/* Center Signature VARUNA Orb (Elegantly Nested in Uniform Pill Center) */}
+        {/* Center Signature VARUNA Orb */}
         <View style={styles.centerOrbAnchor}>
           <TouchableWithoutFeedback
             onPressIn={handleOrbPressIn}
@@ -232,7 +162,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
               >
                 <View style={styles.navbarOrbBackdrop} />
                 <VarunaOrb
-                  size={48}
+                  size={46}
                   active={true}
                   speed="normal"
                   intensity={1.0}
@@ -243,26 +173,22 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
           </TouchableWithoutFeedback>
         </View>
 
-        {/* Right Tab 3: Alerts */}
-        <View style={styles.tabColumn}>
-          <NavTabButton
-            id="alerts"
-            label="Alerts"
-            isActive={currentTab === 'alerts'}
-            hasBadge={true}
-            onPress={() => handleTabPress('alerts')}
-          />
-        </View>
+        <SoftSkeuoTabButton
+          id="alerts"
+          label="Alerts"
+          isActive={currentTab === 'alerts'}
+          onPress={onAlertsPress}
+          showBadge={true}
+          renderIcon={renderAlertsIcon}
+        />
 
-        {/* Right Tab 4: Profile */}
-        <View style={styles.tabColumn}>
-          <NavTabButton
-            id="profile"
-            label="Profile"
-            isActive={currentTab === 'profile'}
-            onPress={() => handleTabPress('profile')}
-          />
-        </View>
+        <SoftSkeuoTabButton
+          id="profile"
+          label="Profile"
+          isActive={currentTab === 'profile'}
+          onPress={onProfilePress}
+          renderIcon={renderProfileIcon}
+        />
       </View>
     </View>
   );

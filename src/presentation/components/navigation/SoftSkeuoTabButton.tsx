@@ -24,15 +24,14 @@ const PAD_RADIUS = 18;
 
 /**
  * Ultra-Premium Apple-Grade Soft Skeuomorphic Navigation Tab Button
- * 
- * Harmonizes 100% with Varuna's daylight design language:
- * - Symmetrical Squircle Pad (borderRadius: 18) matching feature cards
- * - Luminous frosted liquid glass gradient body with specular rim highlights
- * - Perfect vertical & horizontal optical centering (Icon + Label housed inside pad)
- * - Zero clipping, zero crammed elements, generous breathing room
- * - Tactile spring physics compression on touch with haptic tick
+ *
+ * Performance-critical — wrapped in React.memo. Only re-renders when
+ * isActive changes (onPress + renderIcon are ref-stable from parent).
+ *
+ * Single content layer with immediate icon swap for zero-overhead rendering.
+ * The frosted pad morphs in/out with a snappy native-driver spring.
  */
-export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = ({
+export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = React.memo(({
   id,
   label,
   isActive,
@@ -40,26 +39,28 @@ export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = ({
   renderIcon,
   showBadge,
 }) => {
-  // Tactile touch compression controller (0.92 on press, 1.0 on release)
+  // Tactile touch compression (native driver, off JS thread)
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  // Active morph controller (0 = inactive, 1 = active illuminated pad)
+  // Active morph controller for the illuminated pad background
   const activeAnim = useRef(new Animated.Value(isActive ? 1 : 0)).current;
 
   useEffect(() => {
     Animated.spring(activeAnim, {
       toValue: isActive ? 1 : 0,
-      damping: 18,
-      stiffness: 260,
+      damping: 22,
+      mass: 0.55,
+      stiffness: 380,
       useNativeDriver: true,
     }).start();
   }, [isActive]);
 
   const handlePressIn = () => {
     Animated.spring(scaleAnim, {
-      toValue: 0.92,
-      damping: 12,
-      stiffness: 360,
+      toValue: 0.93,
+      damping: 14,
+      mass: 0.45,
+      stiffness: 450,
       useNativeDriver: true,
     }).start();
   };
@@ -67,8 +68,9 @@ export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = ({
   const handlePressOut = () => {
     Animated.spring(scaleAnim, {
       toValue: 1.0,
-      damping: 9,
-      stiffness: 240,
+      damping: 12,
+      mass: 0.55,
+      stiffness: 300,
       useNativeDriver: true,
     }).start();
   };
@@ -78,6 +80,7 @@ export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = ({
     onPress();
   };
 
+  // Immediate color/weight swap — no dual SVG layers needed
   const iconColor = isActive ? '#1D4ED8' : '#55708E';
   const iconStrokeWidth = isActive ? 2.2 : 1.85;
 
@@ -90,12 +93,10 @@ export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = ({
       <Animated.View
         style={[
           styles.tabColumn,
-          {
-            transform: [{ scale: scaleAnim }],
-          },
+          { transform: [{ scale: scaleAnim }] },
         ]}
       >
-        {/* Soft Skeuomorphic Illuminated Squircle Pad (Active Hero State) */}
+        {/* Animated Illuminated Squircle Pad (morphs in for active state) */}
         <Animated.View
           style={[
             styles.activePadWrapper,
@@ -105,7 +106,7 @@ export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = ({
                 {
                   scale: activeAnim.interpolate({
                     inputRange: [0, 1],
-                    outputRange: [0.94, 1.0],
+                    outputRange: [0.92, 1.0],
                   }),
                 },
               ],
@@ -113,19 +114,16 @@ export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = ({
           ]}
           pointerEvents="none"
         >
-          {/* Luminous Frosted Liquid Glass Body Gradient */}
           <LinearGradient
             colors={['#FFFFFF', '#F5F9FE', '#DFEDF8']}
             start={{ x: 0.1, y: 0.0 }}
             end={{ x: 0.9, y: 1.0 }}
             style={StyleSheet.absoluteFill}
           />
-
-          {/* Top Specular Edge Sheen (Apple Glass Grazing Light) */}
           <View style={styles.topSheenHairline} />
         </Animated.View>
 
-        {/* Content Container: Centered Icon + Label on unified baseline */}
+        {/* Single Content Layer — icon + label */}
         <View style={styles.contentContainer} pointerEvents="none">
           <View style={styles.iconWrapper}>
             {renderIcon(iconColor, iconStrokeWidth)}
@@ -144,7 +142,7 @@ export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = ({
       </Animated.View>
     </TouchableWithoutFeedback>
   );
-};
+});
 
 const styles = StyleSheet.create({
   tabColumn: {
