@@ -154,3 +154,11 @@ marine_warnings_cache: InMemoryTTLCache[Any] = InMemoryTTLCache(
     max_size=20,
     default_ttl_seconds=300.0,
 )
+
+# INCOIS PFZ advisories cache: 1-hour TTL as an application caching policy
+# Official bulletins update 3 times per week (~48-72 hours). 1-hour TTL eliminates
+# redundant database reads while ensuring timely freshness propagation.
+pfz_advisories_cache: InMemoryTTLCache[Any] = InMemoryTTLCache(
+    max_size=200,
+    default_ttl_seconds=3600.0,
+)

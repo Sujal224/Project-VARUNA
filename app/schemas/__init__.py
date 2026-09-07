@@ -14,6 +14,12 @@ from app.schemas.marine_warning import (
     MarineWarningsResponse,
     MarineWarningType,
 )
+from app.schemas.pfz import (
+    AdvisoryStatus,
+    Coordinates,
+    PfzAdvisoriesResponse,
+    PfzAdvisory,
+)
 from app.schemas.user import (
     AuthenticatedIdentity,
     ProfileCreate,
@@ -46,5 +52,9 @@ __all__ = [
     "MarineWarningDetails",
     "MarineWarningsResponse",
     "MarineWarningType",
+    "AdvisoryStatus",
+    "Coordinates",
+    "PfzAdvisory",
+    "PfzAdvisoriesResponse",
 ]
 

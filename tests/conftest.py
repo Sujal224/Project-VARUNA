@@ -5,7 +5,7 @@ between individual test cases.
 """
 import pytest
 
-from app.core.cache import marine_conditions_cache, marine_warnings_cache
+from app.core.cache import marine_conditions_cache, marine_warnings_cache, pfz_advisories_cache
 from app.main import app
 from app.providers.marine import imd_health_tracker, open_meteo_health_tracker
 
@@ -35,9 +35,11 @@ def reset_test_caches_and_health():
     # Synchronously clear underlying stores
     marine_conditions_cache._store.clear()
     marine_warnings_cache._store.clear()
+    pfz_advisories_cache._store.clear()
 
     yield
 
     app.dependency_overrides.clear()
     marine_conditions_cache._store.clear()
     marine_warnings_cache._store.clear()
+    pfz_advisories_cache._store.clear()
