@@ -12,11 +12,12 @@ interface VarunaWordmarkProps {
   taglineOffsetLeft?: number;
   showWaveGlyph?: boolean;
   alignCenter?: boolean;
+  variant?: 'typography' | 'vector';
 }
 
 /**
- * Premium Bespoke Vector Wordmark for VARUNA with iconic marine-wave crossbars on 'A's.
- * Hand-crafted with exact vector geometry matching brand typography standards.
+ * Premium Bespoke Wordmark for VARUNA.
+ * Supports both crisp geometric typography and vector geometry.
  */
 export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
   scale = 1,
@@ -28,6 +29,7 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
   taglineOffsetLeft = 24,
   showWaveGlyph = false,
   alignCenter = false,
+  variant = 'typography',
 }) => {
   // Base SVG dimensions
   const baseWidth = 210;
@@ -40,7 +42,7 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
       {/* Optional Top Marine Wave Glyph */}
       {showWaveGlyph && (
         <View style={styles.waveGlyphWrapper}>
-          <Svg width={38 * scale} height={14 * scale} viewBox="0 0 38 14">
+          <Svg width={36 * scale} height={14 * scale} viewBox="0 0 36 14">
             <Defs>
               <LinearGradient id="waveBlueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                 <Stop offset="0%" stopColor="#38BDF8" />
@@ -49,18 +51,18 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
             </Defs>
             {/* Primary wave ribbon */}
             <Path
-              d="M 2 7 Q 10 0, 19 6 T 36 5"
+              d="M 2 6 Q 9 0, 18 5 T 34 4"
               stroke="url(#waveBlueGrad)"
-              strokeWidth={2.2}
+              strokeWidth={2.0}
               strokeLinecap="round"
               fill="none"
             />
             {/* Secondary companion wave ribbon */}
             <Path
-              d="M 4 11 Q 12 4, 21 10 T 36 9"
+              d="M 4 10 Q 11 4, 20 9 T 34 8"
               stroke="#38BDF8"
-              strokeOpacity={0.75}
-              strokeWidth={1.6}
+              strokeOpacity={0.8}
+              strokeWidth={1.5}
               strokeLinecap="round"
               fill="none"
             />
@@ -68,86 +70,107 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
         </View>
       )}
 
-      {/* 1. Vector SVG Wordmark for "VARUNA" */}
-      <Svg
-        width={targetWidth}
-        height={targetHeight}
-        viewBox={`0 0 ${baseWidth} ${baseHeight}`}
-        style={styles.svgWordmark}
-      >
-        <Defs>
-          {/* Subtle Oceanic Glow */}
-          {glow && (
-            <LinearGradient id="varunaGlow" x1="0%" y1="0%" x2="100%" y2="0%">
-              <Stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-              <Stop offset="50%" stopColor="#eef6ff" stopOpacity="1.0" />
-              <Stop offset="100%" stopColor="#ffffff" stopOpacity="0.95" />
-            </LinearGradient>
-          )}
-        </Defs>
-
-        <G
-          stroke={glow ? 'url(#varunaGlow)' : color}
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-        >
-          {/* V: (x: 0 .. 26) */}
-          <Path d="M 2.2 2 L 13 29.5 L 23.8 2" />
-
-          {/* A (First): (x: 38 .. 64) with iconic marine wave/droplet curved crossbar */}
-          <Path d="M 39.8 29.5 L 51 2 L 62.2 29.5" />
-          <Path
-            d="M 44.4 18.2 Q 51 23.6 57.6 18.2"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-
-          {/* R: (x: 76 .. 100) */}
-          <Path d="M 78 29.5 L 78 2 L 89 2 C 95.5 2, 95.5 15.5, 89 15.5 L 78 15.5" />
-          <Path d="M 87 15.5 Q 91.5 17 97.5 29.5" />
-
-          {/* U: (x: 112 .. 136) */}
-          <Path d="M 114 2 L 114 17.5 C 114 30.5, 134 30.5, 134 17.5 L 134 2" />
-
-          {/* N: (x: 148 .. 172) */}
-          <Path d="M 150 29.5 L 150 2 L 170 29.5 L 170 2" />
-
-          {/* A (Second): (x: 184 .. 210) with matching marine wave/droplet curved crossbar */}
-          <Path d="M 185.8 29.5 L 197 2 L 208.2 29.5" />
-          <Path
-            d="M 190.4 18.2 Q 197 23.6 203.6 18.2"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-        </G>
-      </Svg>
-
-      {/* 2. Subline: "MARINE INTELLIGENCE" shifted right beneath VARUNA */}
-      {showTagline && (
-        <View
-          style={[
-            styles.taglineContainer,
-            {
-              paddingLeft: taglineOffsetLeft * scale,
-            },
-          ]}
-        >
+      {variant === 'typography' ? (
+        <View style={styles.typographyLockup}>
           <Text
-            numberOfLines={1}
             style={[
-              styles.taglineText,
+              styles.brandText,
               {
-                color: subtextColor,
-                fontSize: Math.max(7.2, 10.5 * scale),
-                letterSpacing: Math.max(1.6, 2.2 * scale),
+                color,
+                fontSize: 17 * scale,
+                letterSpacing: 7.2 * scale,
               },
             ]}
           >
-            {tagline}
+            VARUNA
           </Text>
+          {showTagline && (
+            <Text
+              style={[
+                styles.taglineTextTypo,
+                {
+                  color: subtextColor,
+                  fontSize: 7.5 * scale,
+                  letterSpacing: 3.0 * scale,
+                },
+              ]}
+            >
+              {tagline}
+            </Text>
+          )}
         </View>
+      ) : (
+        <>
+          {/* 1. Vector SVG Wordmark for "VARUNA" */}
+          <Svg
+            width={targetWidth}
+            height={targetHeight}
+            viewBox={`0 0 ${baseWidth} ${baseHeight}`}
+            style={styles.svgWordmark}
+          >
+            <Defs>
+              {glow && (
+                <LinearGradient id="varunaGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <Stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+                  <Stop offset="50%" stopColor="#eef6ff" stopOpacity="1.0" />
+                  <Stop offset="100%" stopColor="#ffffff" stopOpacity="0.95" />
+                </LinearGradient>
+              )}
+            </Defs>
+
+            <G
+              stroke={glow ? 'url(#varunaGlow)' : color}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            >
+              <Path d="M 2.2 2 L 13 29.5 L 23.8 2" />
+              <Path d="M 39.8 29.5 L 51 2 L 62.2 29.5" />
+              <Path
+                d="M 44.4 18.2 Q 51 23.6 57.6 18.2"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <Path d="M 78 29.5 L 78 2 L 89 2 C 95.5 2, 95.5 15.5, 89 15.5 L 78 15.5" />
+              <Path d="M 87 15.5 Q 91.5 17 97.5 29.5" />
+              <Path d="M 114 2 L 114 17.5 C 114 30.5, 134 30.5, 134 17.5 L 134 2" />
+              <Path d="M 150 29.5 L 150 2 L 170 29.5 L 170 2" />
+              <Path d="M 185.8 29.5 L 197 2 L 208.2 29.5" />
+              <Path
+                d="M 190.4 18.2 Q 197 23.6 203.6 18.2"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </G>
+          </Svg>
+
+          {/* 2. Subline: "MARINE INTELLIGENCE" */}
+          {showTagline && (
+            <View
+              style={[
+                styles.taglineContainer,
+                {
+                  paddingLeft: taglineOffsetLeft * scale,
+                },
+              ]}
+            >
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.taglineText,
+                  {
+                    color: subtextColor,
+                    fontSize: Math.max(7.2, 10.5 * scale),
+                    letterSpacing: Math.max(1.6, 2.2 * scale),
+                  },
+                ]}
+              >
+                {tagline}
+              </Text>
+            </View>
+          )}
+        </>
       )}
     </View>
   );
@@ -160,6 +183,20 @@ const styles = StyleSheet.create({
   },
   waveGlyphWrapper: {
     marginBottom: 4,
+  },
+  typographyLockup: {
+    alignItems: 'flex-start',
+  },
+  brandText: {
+    fontFamily: 'Inter_500Medium',
+    lineHeight: 22,
+    includeFontPadding: false,
+  },
+  taglineTextTypo: {
+    fontFamily: 'Inter_600SemiBold',
+    marginTop: 2,
+    lineHeight: 10,
+    opacity: 0.9,
   },
   svgWordmark: {
     overflow: 'visible',

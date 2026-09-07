@@ -111,6 +111,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#02060e',
+    ...(Platform.OS === 'web' ? ({ overflow: 'hidden', height: '100vh' } as any) : {}),
   },
   containerDaylight: {
     backgroundColor: '#EBF5FE',
@@ -123,5 +124,6 @@ const styles = StyleSheet.create({
   },
   screenWrapper: {
     flex: 1,
+    ...(Platform.OS === 'web' ? ({ overflow: 'hidden' } as any) : {}),
   },
 });

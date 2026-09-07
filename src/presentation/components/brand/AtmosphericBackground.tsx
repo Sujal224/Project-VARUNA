@@ -55,7 +55,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({
         videoEl.setAttribute('muted', 'true');
         videoEl.setAttribute('autoplay', 'true');
         videoEl.setAttribute('loop', 'true');
-      } catch (err) {}
+      } catch (err) { }
 
       const safePlay = () => {
         try {
@@ -67,7 +67,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({
               });
             }
           }
-        } catch (err) {}
+        } catch (err) { }
       };
 
       safePlay();
@@ -91,7 +91,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({
             videoEl.currentTime = 0;
             safePlay();
           }
-        } catch (err) {}
+        } catch (err) { }
       };
 
       const handleError = () => {
@@ -109,7 +109,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({
         try {
           videoEl.removeEventListener('ended', handleEnded);
           videoEl.removeEventListener('error', handleError);
-        } catch (err) {}
+        } catch (err) { }
       };
     } catch (err) {
       setVideoError(true);
@@ -138,16 +138,16 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({
   }
 
   if (mode === 'daylight') {
-    const horizonY = Math.max(height * 0.30, 240);
+    const horizonY = Math.min(Math.max(height * 0.175, 130), 162);
     const sunCenterX = width * 0.76;
-    const sunCenterY = horizonY - 14;
+    const sunCenterY = horizonY - 12;
 
     return (
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        {/* 1. Atmospheric Daylight Sky to Ocean Deep Gradient */}
+        {/* 1. Atmospheric Daylight Sky to Ocean Deep Gradient (Lifted Horizon) */}
         <LinearGradient
           colors={['#EBF5FE', '#D4EAFC', '#BCDFF8', '#7EB5DE', '#4E90C0', '#2E73A3']}
-          locations={[0, 0.22, 0.31, 0.38, 0.62, 1]}
+          locations={[0, 0.15, 0.22, 0.30, 0.55, 1]}
           style={StyleSheet.absoluteFill}
         />
 
@@ -193,6 +193,17 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({
           {/* Sun Halo and Disk right at the horizon */}
           <Circle cx={sunCenterX} cy={sunCenterY} r={65} fill="url(#sunGlowGrad)" />
           <Circle cx={sunCenterX} cy={sunCenterY} r={28} fill="#ffffff" opacity={0.88} />
+
+          {/* Celestial Compass Orbit Arc framing the left side of the sun */}
+          <Path
+            d={`M ${sunCenterX + 28} ${sunCenterY - 68} A 72 72 0 0 0 ${sunCenterX - 52} ${sunCenterY + 54}`}
+            stroke="rgba(56, 189, 248, 0.65)"
+            strokeWidth={1.4}
+            fill="none"
+          />
+          {/* Celestial Node Dot on the left of the sun */}
+          <Circle cx={sunCenterX - 72} cy={sunCenterY} r={4.0} fill="#2563EB" />
+          <Circle cx={sunCenterX - 72} cy={sunCenterY} r={1.6} fill="#ffffff" />
 
           {/* Shimmering Sun Reflection on Water Surface */}
           <Path

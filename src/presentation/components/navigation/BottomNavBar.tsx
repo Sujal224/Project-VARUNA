@@ -29,9 +29,9 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   mode = 'daylight',
 }) => {
   const { width: screenWidth } = useWindowDimensions();
-  // Aligns seamlessly with the 16px screen padding of the cards above
-  const navWidth = Math.min(screenWidth - 32, 420);
-  const navHeight = 64; // Calibrated 64px golden ratio luxury height
+  // Fluid responsive width matching the original Varuna project design
+  const navWidth = Math.min(screenWidth - 24, 430);
+  const navHeight = 66; // Sleek luxury capsule height
 
   // Center Orb touch spring controller
   const orbScaleAnim = useRef(new Animated.Value(1)).current;
@@ -281,7 +281,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
 const styles = StyleSheet.create({
   floatingWrapper: {
     position: 'absolute',
-    bottom: Platform.OS === 'ios' ? 24 : 18,
+    bottom: Platform.OS === 'ios' ? 24 : 16,
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
@@ -320,9 +320,9 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   daylightPill: {
-    width: 58,
-    height: 30,
-    borderRadius: 15,
+    width: 62,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 2,
