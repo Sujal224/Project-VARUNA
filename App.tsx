@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ActivityIndicator, Platform } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, Platform, StatusBar as RNStatusBar } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
@@ -37,6 +37,13 @@ export default function App() {
 
   const [timedOut, setTimedOut] = useState(Platform.OS === 'web');
   const [currentTab, setCurrentTab] = useState<TabType>('home');
+
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      RNStatusBar.setTranslucent(true);
+      RNStatusBar.setBackgroundColor('transparent');
+    }
+  }, []);
 
   useEffect(() => {
     // Safety fallback: Proceed after 600ms even if custom font loading is delayed
@@ -81,11 +88,16 @@ export default function App() {
     }
   };
 
-  const isDaylight = currentTab === 'home';
+  const isDaylight = currentTab === 'home' || currentTab === 'map';
 
   return (
     <SafeAreaProvider style={[styles.container, isDaylight && styles.containerDaylight]}>
       <StatusBar style={isDaylight ? 'dark' : 'light'} />
+      <RNStatusBar
+        barStyle={isDaylight ? 'dark-content' : 'light-content'}
+        translucent={true}
+        backgroundColor="transparent"
+      />
       
       {/* Persistent Atmospheric Background with Daylight / Nocturnal mode */}
       <AtmosphericBackground mode={isDaylight ? 'daylight' : 'dark'} />
@@ -110,7 +122,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#02060e',
+    backgroundColor: '#EBF5FE',
     ...(Platform.OS === 'web' ? ({ overflow: 'hidden', height: '100vh' } as any) : {}),
   },
   containerDaylight: {

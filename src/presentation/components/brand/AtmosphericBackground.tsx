@@ -21,8 +21,9 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({
 }) => {
   const windowDims = useWindowDimensions();
   const { width: winWidth, height: winHeight } = Dimensions.get('window');
-  const width = windowDims.width > 0 ? windowDims.width : (winWidth > 0 ? winWidth : 390);
-  const height = windowDims.height > 0 ? windowDims.height : (winHeight > 0 ? winHeight : 844);
+  const { width: screenWidth, height: screenHeight } = Dimensions.get('screen');
+  const width = Math.max(windowDims.width, screenWidth || 0, winWidth || 0, 390);
+  const height = Math.max(windowDims.height, screenHeight || 0, winHeight || 0, 844);
   const videoRef = useRef<any>(null);
   const [videoError, setVideoError] = useState(false);
 

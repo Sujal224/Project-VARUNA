@@ -99,14 +99,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const isCompact = height < 740;
   const isMicro = height < 580; // extreme small window fallback
 
-  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0) + (isCompact ? 2 : 4);
-  const bottomNavClearance = Platform.OS === 'ios' ? 96 : 88;
+  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0) + 4;
+  const bottomNavClearance = 88;
 
-  const cardGap = isCompact ? 10 : 12;
-  const headerGap = isCompact ? 6 : 8;
-  const greetingBottomGap = isCompact ? 16 : 24;
-  const bottomLift = isCompact ? 10 : 14;
-  const actionCardHeight = isCompact ? 96 : (height >= 800 ? 102 : 98);
+  const cardGap = isCompact ? 8 : 10;
+  const headerGap = 6;
+  const greetingBottomGap = isCompact ? 12 : 16;
+  const bottomLift = 8;
+  const actionCardHeight = isCompact ? 82 : 86;
 
   const telemetry = useLiveTelemetry();
   const [locationModalVisible, setLocationModalVisible] = useState(false);
@@ -143,10 +143,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   };
 
   return (
-    <View style={[styles.rootContainer, Platform.OS === 'web' && ({ overflow: 'hidden', maxHeight: '100vh' } as any)]}>
-      {/* Main Single-Screen Fluid Content */}
+    <View style={[styles.rootContainer, Platform.OS === 'web' && ({ height: '100%', width: '100%' } as any)]}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+
+      {/* Main Single-Screen Fluid Content - Full Screen Edge-to-Edge */}
       <ScrollView
-        style={[styles.scrollContainer, Platform.OS === 'web' && ({ overflow: 'hidden' } as any)]}
+        style={[styles.scrollContainer, Platform.OS === 'web' && ({ flex: 1, width: '100%' } as any)]}
         contentContainerStyle={[
           styles.scrollContent,
           {
@@ -155,7 +157,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           },
         ]}
         showsVerticalScrollIndicator={false}
-        scrollEnabled={isMicro}
+        scrollEnabled={true}
         bounces={false}
         overScrollMode="never"
       >
@@ -215,8 +217,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </View>
         </View>
 
-        {/* Top spacer below header */}
-        <View style={[styles.skySpacerTop, { height: isCompact ? 36 : 64 }]} />
+        {/* Top spacer below header - lowered for harmonious sun alignment */}
+        <View style={[styles.skySpacerTop, { height: isCompact ? 24 : 40 }]} />
 
         {/* 2. Morning Greeting (Lifted up alongside background sun orbit art) */}
         <View style={styles.morningSection}>
@@ -231,7 +233,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <View style={styles.heroRightCol} pointerEvents="none" />
         </View>
 
-        {/* Dynamic breathing spacer between greeting and bottom deck */}
+        {/* Dynamic spacer that lowers cards to sit just above the navbar */}
         <View style={styles.skySpacerBottom} />
 
         {/* Bottom Deck: 4 interactive cards anchored downward close to bottom nav bar */}
@@ -247,7 +249,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               style={styles.askVarunaPill}
             >
               <DaylightGlassSurface
-                borderRadius={34}
+                borderRadius={28}
                 intensity={Platform.OS === 'ios' ? 78 : 55}
                 tone="textured-liquid-glass"
                 showCaustics={true}
@@ -257,7 +259,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* Authentic Live Varuna Orb with ambient light halo */}
               <View style={styles.askOrbWrapper}>
                 <View style={styles.orbLiquidBackdrop} />
-                <VarunaOrb size={44} active={true} showGlow={true} speed="normal" />
+                <VarunaOrb size={36} active={true} showGlow={true} speed="normal" />
               </View>
 
               {/* Center Text Prompt with Smooth Questioning Carousel */}
@@ -638,17 +640,16 @@ rootContainer: {
 scrollContainer: {
   flex: 1,
 },
-scrollContent: {
-  paddingHorizontal: 16,
-  width: '100%',
-  maxWidth: 440,
-  alignSelf: 'center',
-  flexGrow: 1,
-},
+  scrollContent: {
+    paddingHorizontal: 14,
+    width: '100%',
+    flexGrow: 1,
+  },
 skySpacerTop: {
   width: '100%',
 },
 skySpacerBottom: {
+  width: '100%',
   flex: 1,
   minHeight: 14,
 },
@@ -726,7 +727,7 @@ headerBar: {
   /* 3. "Ask VARUNA" Gateway Group */
   askGroup: {
     width: '100%',
-    gap: 8,
+    gap: 6,
   },
   askVarunaPill: {
     flexDirection: 'row',
@@ -735,31 +736,31 @@ headerBar: {
     borderWidth: 1.2,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
-    borderRadius: 34,
-    height: 68,
-    paddingHorizontal: 14,
+    borderRadius: 28,
+    height: 56,
+    paddingHorizontal: 12,
     shadowColor: '#0A2540',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.09,
-    shadowRadius: 20,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 3,
     position: 'relative',
     overflow: 'hidden',
   },
   askOrbWrapper: {
-    width: 46,
-    height: 46,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: 8,
     zIndex: 2,
     position: 'relative',
   },
   orbLiquidBackdrop: {
     position: 'absolute',
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: 'rgba(56, 189, 248, 0.22)',
     transform: [{ scale: 1.15 }],
   },
@@ -769,24 +770,24 @@ headerBar: {
     zIndex: 2,
   },
   askTitle: {
-    marginBottom: 3,
+    marginBottom: 2,
   },
   askTitlePrefix: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 16,
+    fontSize: 14.5,
     color: '#0E2442',
     letterSpacing: -0.2,
   },
   askTitleBrand: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 15.5,
+    fontSize: 14,
     color: '#0E2442',
     letterSpacing: 0.6,
   },
   askArrowButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,
@@ -811,12 +812,12 @@ headerBar: {
   },
   promptChip: {
     flex: 1,
-    height: 32,
+    height: 30,
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderWidth: 1.2,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
-    borderRadius: 16,
+    borderRadius: 15,
     paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
@@ -830,16 +831,16 @@ headerBar: {
   },
   promptChipText: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 11,
+    fontSize: 10.5,
     color: '#0E1E38',
     letterSpacing: -0.1,
     zIndex: 2,
     textAlign: 'center',
   },
   promptPlusChip: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderWidth: 1.2,
     borderColor: 'rgba(255, 255, 255, 0.95)',
@@ -864,58 +865,58 @@ headerBar: {
   },
   actionCard: {
     flex: 1,
-    height: 104,
+    height: 88,
     backgroundColor: 'rgba(255, 255, 255, 0.88)',
     borderWidth: 1.2,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
-    borderRadius: 22,
-    paddingVertical: 10,
+    borderRadius: 20,
+    paddingVertical: 7,
     paddingHorizontal: 3,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
     shadowColor: '#0A2540',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.07,
-    shadowRadius: 14,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 2,
     overflow: 'hidden',
   },
   actionIconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 35,
+    height: 35,
+    borderRadius: 17.5,
     backgroundColor: 'rgba(238, 246, 255, 0.90)',
     borderWidth: 1.2,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 5,
+    marginBottom: 4,
     zIndex: 2,
     shadowColor: '#2563EB',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.10,
-    shadowRadius: 5,
+    shadowRadius: 4,
     elevation: 1,
     position: 'relative',
     overflow: 'hidden',
   },
   actionCardTitle: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 12,
-    lineHeight: 15,
+    fontSize: 11.5,
+    lineHeight: 14,
     color: '#0E1E38',
-    marginBottom: 2,
+    marginBottom: 1,
     textAlign: 'center',
     letterSpacing: -0.1,
     zIndex: 2,
   },
   actionCardSubtitle: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 9.5,
-    lineHeight: 12,
+    fontSize: 9,
+    lineHeight: 11,
     color: '#4A6785',
     textAlign: 'center',
     letterSpacing: 0,
@@ -928,15 +929,15 @@ headerBar: {
     borderWidth: 1.2,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
-    borderRadius: 24,
+    borderRadius: 22,
     paddingHorizontal: 16,
-    paddingTop: 15,
-    paddingBottom: 16,
+    paddingTop: 11,
+    paddingBottom: 11,
     shadowColor: '#0A2540',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 20,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.07,
+    shadowRadius: 16,
+    elevation: 3,
     position: 'relative',
     overflow: 'hidden',
   },
@@ -944,7 +945,7 @@ headerBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 9,
+    marginBottom: 6,
     zIndex: 2,
   },
   glanceTitle: {
@@ -961,8 +962,8 @@ headerBar: {
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.92)',
     borderRadius: 12,
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     position: 'relative',
     overflow: 'hidden',
     shadowColor: '#0A2540',
@@ -972,7 +973,7 @@ headerBar: {
   },
   locationDropdownText: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 11,
+    fontSize: 10.5,
     color: '#0E1E38',
     maxWidth: 125,
     zIndex: 2,
@@ -989,55 +990,55 @@ headerBar: {
   tempRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
-    marginBottom: 3,
+    gap: 6,
+    marginBottom: 2,
   },
   tempValue: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 38,
-    lineHeight: 42,
+    fontSize: 32,
+    lineHeight: 36,
     color: '#0E1E38',
     letterSpacing: -0.8,
   },
   weatherCondition: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 12,
-    lineHeight: 15.5,
+    fontSize: 11,
+    lineHeight: 14,
     color: '#0E1E38',
-    marginTop: 2,
-    marginBottom: 2,
+    marginTop: 1,
+    marginBottom: 1,
   },
   feelsLikeText: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 11,
+    fontSize: 10.5,
     color: '#4A6785',
   },
   glanceDivider: {
     width: 1.2,
-    height: 74,
-    marginHorizontal: 12,
+    height: 56,
+    marginHorizontal: 8,
     borderRadius: 0.6,
   },
   glanceRightCol: {
     flex: 1.35,
     paddingLeft: 2,
-    gap: 4,
+    gap: 2,
   },
   telemetryItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 2.5,
+    paddingVertical: 1.5,
   },
   telemetryLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
   },
   telemetryIconWell: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     backgroundColor: 'rgba(37, 99, 235, 0.08)',
     borderWidth: 0.8,
     borderColor: 'rgba(255, 255, 255, 0.90)',
@@ -1047,12 +1048,12 @@ headerBar: {
   },
   telemetryLabel: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 11,
+    fontSize: 10.5,
     color: '#4A6785',
   },
   telemetryValue: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 11.5,
+    fontSize: 11,
     color: '#0E1E38',
     maxWidth: 120,
   },
@@ -1072,15 +1073,14 @@ headerBar: {
     borderWidth: 1.2,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
-    borderRadius: 22,
-    marginHorizontal: -4,
-    paddingVertical: 13,
+    borderRadius: 20,
+    paddingVertical: 10,
     paddingHorizontal: 16,
     shadowColor: '#0A2540',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 2,
     position: 'relative',
     overflow: 'hidden',
   },
@@ -1092,21 +1092,21 @@ headerBar: {
     opacity: 0.8,
   },
   advisoryIconBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     backgroundColor: 'rgba(37, 99, 235, 0.10)',
     borderWidth: 1.2,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     borderTopColor: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: 8,
     zIndex: 2,
     shadowColor: '#2563EB',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.14,
-    shadowRadius: 5,
+    shadowRadius: 4,
     elevation: 2,
   },
   advisoryTextWrapper: {
@@ -1115,14 +1115,14 @@ headerBar: {
   },
   advisoryTitle: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 12.5,
+    fontSize: 12,
     color: '#0E1E38',
     marginBottom: 1,
     letterSpacing: -0.1,
   },
   advisorySubtitle: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 11,
+    fontSize: 10.5,
     color: '#4A6785',
     letterSpacing: 0,
   },

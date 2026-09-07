@@ -560,3 +560,28 @@
 {"_e":"devserver:start","_t":1788768074019,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
 {"_e":"metro:config","_t":1788768079954,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
 {"_e":"expo:dev-tools-plugin:load","_t":1788768082518,"plugins":[]}
+{"_e":"metro:instantiate","_t":1788768090024,"atlas":false,"workers":8,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1788768097885,"id":"1","platform":"android","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788768097885,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788768097888,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788768097988,"id":"1","progress":0.00598781179138322,"total":168,"current":13}
+{"_e":"metro:bundling:progress","_t":1788768098098,"id":"1","progress":0.009329803719008264,"total":176,"current":17}
+{"_e":"metro:bundling:progress","_t":1788768098198,"id":"1","progress":0.09401595260352802,"total":287,"current":88}
+{"_e":"metro:bundling:progress","_t":1788768098298,"id":"1","progress":0.25584775554353706,"total":344,"current":174}
+{"_e":"metro:bundling:progress","_t":1788768098403,"id":"1","progress":0.42315682073257826,"total":495,"current":322}
+{"_e":"metro:bundling:progress","_t":1788768098504,"id":"1","progress":0.4409171215253213,"total":503,"current":334}
+{"_e":"metro:bundling:progress","_t":1788768098604,"id":"1","progress":0.4409171215253213,"total":2073,"current":341}
+{"_e":"metro:bundling:progress","_t":1788768099095,"id":"1","progress":0.4409171215253213,"total":2073,"current":342}
+{"_e":"metro:bundling:progress","_t":1788768099194,"id":"1","progress":0.4409171215253213,"total":2117,"current":380}
+{"_e":"metro:bundling:progress","_t":1788768099297,"id":"1","progress":0.4409171215253213,"total":2165,"current":1067}
+{"_e":"metro:bundling:progress","_t":1788768099396,"id":"1","progress":0.8786402975845466,"total":2203,"current":2065}
+{"_e":"metro:bundling:progress","_t":1788768099496,"id":"1","progress":0.8786402975845466,"total":2279,"current":2129}
+{"_e":"metro:bundling:progress","_t":1788768099596,"id":"1","progress":0.9400887680897512,"total":2367,"current":2295}
+{"_e":"metro:bundling:progress","_t":1788768099696,"id":"1","progress":0.954808163265306,"total":2450,"current":2394}
+{"_e":"metro:bundling:progress","_t":1788768099807,"id":"1","progress":0.999,"total":2502,"current":2501}
+{"_e":"metro:bundling:progress","_t":1788768102540,"id":"1","progress":0.999,"total":2502,"current":2502}
+{"_e":"metro:bundling:progress","_t":1788768102646,"id":"1","progress":0.999,"total":2504,"current":2504}
+{"_e":"metro:bundling:done","_t":1788768102759,"id":"1","total":2504,"ms":4873.6087}
+{"_e":"metro:client_log","_t":1788768114664,"level":"info","data":["[LocationService] Instant last-known GPS fix:","22.7958026","86.1760657"]}
+{"_e":"metro:client_log","_t":1788768115996,"level":"info","data":["[LocationService] High-precision GPS satellite fix:","22.7958338","86.1761369","acc=23.312000274658203m"]}
+{"_e":"metro:client_log","_t":1788768260502,"level":"warn","data":["[VarunaMap] Radar fetch error:","[Error: fetch failed: java.net.ConnectException: Failed to connect to /10.19.192.22:8000]"]}

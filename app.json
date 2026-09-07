@@ -5,9 +5,18 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
+    "androidStatusBar": {
+      "barStyle": "dark-content",
+      "backgroundColor": "#00000000",
+      "translucent": true
+    },
+    "androidNavigationBar": {
+      "barStyle": "dark-content",
+      "backgroundColor": "#00000000"
+    },
     "splash": {
-      "backgroundColor": "#02060e",
+      "backgroundColor": "#EBF5FE",
       "resizeMode": "contain"
     },
     "ios": {
@@ -18,7 +27,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#02060e"
+        "backgroundColor": "#EBF5FE"
       },
       "package": "com.varuna.marineintelligence",
       "edgeToEdgeEnabled": true,

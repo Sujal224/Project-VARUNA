@@ -4,7 +4,13 @@
  */
 
 import React from 'react';
-import { VarunaMapLibreEngine, VarunaMapLibreEngineProps } from './VarunaMapLibreEngine';
+import {
+  VarunaMapLibreEngine,
+  VarunaMapLibreEngineProps,
+  MapLayerType,
+} from './VarunaMapLibreEngine';
+
+export type { MapLayerType };
 
 export interface MapMarkerLocation {
   id: string;

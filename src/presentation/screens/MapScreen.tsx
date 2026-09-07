@@ -6,48 +6,41 @@ import {
   TextInput,
   TouchableOpacity,
   Dimensions,
-  ScrollView,
+  Platform,
   StatusBar,
   Image,
-  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Search,
   SlidersHorizontal,
-  Bell,
   Crosshair,
-  Activity,
-  Waves,
+  Layers,
+  ChevronDown,
   Compass,
+  Plus,
+  Minus,
   Navigation,
-  ChevronRight,
   Fish,
-  Clock,
+  Waves,
+  Anchor,
+  Ship,
+  Globe,
+  Bell,
 } from 'lucide-react-native';
 import * as Haptics from '../../utils/haptics';
-import { Colors } from '../../theme/colors';
-import { VarunaOrb } from '../components/brand/VarunaOrb';
 import { VarunaWordmark } from '../components/brand/VarunaWordmark';
 import {
   InteractiveOceanMap,
   MapMarkerLocation,
+  MapLayerType,
 } from '../components/map/InteractiveOceanMap';
-import {
-  MapFloatingControls,
-  MapControlTab,
-} from '../components/map/MapFloatingControls';
-import { SelectedLocationSheet } from '../components/map/SelectedLocationSheet';
-import { ConditionMetricCard } from '../components/conditions/ConditionMetricCard';
 import { TabType } from '../components/navigation/BottomNavBar';
 import { useLiveTelemetry } from '../../data/hooks/useLiveTelemetry';
 import { LocationSearchModal } from '../components/common/LocationSearchModal';
 import { mapRepository } from '../../data/repositories/mapRepository';
-import { OceanMetric } from '../../domain/models/types';
 
-
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface MapScreenProps {
   onNavigateTab?: (tab: TabType) => void;
@@ -55,970 +48,909 @@ interface MapScreenProps {
 
 export const MapScreen: React.FC<MapScreenProps> = ({ onNavigateTab }) => {
   const insets = useSafeAreaInsets();
-  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0) + 6;
+  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0) + 4;
 
   const telemetry = useLiveTelemetry();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeControlTab, setActiveControlTab] = useState<MapControlTab>('layers');
+  const [activeLayer, setActiveLayer] = useState<MapLayerType>('nautical');
   const [searchModalVisible, setSearchModalVisible] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState<number>(1.0);
+  const [focusTarget, setFocusTarget] = useState<{ lat: number; lng: number } | null>(null);
 
-  const defaultLiveLocation: MapMarkerLocation = {
-    id: 'pfz-main',
-    type: 'pfz',
-    name: telemetry.locationName || 'Potential Fishing Zone',
-    region: telemetry.regionName || 'Bay of Bengal',
-    coordinates: `${telemetry.coordinates.latitude.toFixed(2)}°N, ${telemetry.coordinates.longitude.toFixed(2)}°E`,
-    lat: telemetry.coordinates.latitude,
-    lng: telemetry.coordinates.longitude,
-    condition: telemetry.risk?.level === 'LOW' ? 'Safe Conditions' : 'Advisory Active',
-    metrics: {
-      seaTemp: `${telemetry.conditions?.sea_temperature ?? 28.4} °C`,
-      tempTrend: '↑ 0.3°C',
-      waveHeight: `${telemetry.conditions?.wave_height ?? 1.2} m`,
-      waveStatus: '• Stable',
-      windSpeed: `${telemetry.conditions?.wave_speed ?? 14} km/h`,
-      windStatus: '↓ Calming',
-      chlorophyll: `${telemetry.conditions?.chlorophyll ?? 2.4} mg/m³`,
-      chloroStatus: '• High',
-    },
-    alerts: [
-      { id: 'a1', title: 'Strong Current', severity: 'Moderate', type: 'current' },
-      { id: 'a2', title: 'Small Craft Advisory', severity: 'Low Risk', type: 'advisory' },
-    ],
+  const defaultCoordinates = {
+    latitude: 22.7958,
+    longitude: 86.1761,
   };
 
-  const [selectedLocation, setSelectedLocation] = useState<MapMarkerLocation>(defaultLiveLocation);
-  const [zoomLevel, setZoomLevel] = useState<number>(1);
-  const [sheetVisible, setSheetVisible] = useState<boolean>(true);
+  const userLat = telemetry.coordinates?.latitude || defaultCoordinates.latitude;
+  const userLng = telemetry.coordinates?.longitude || defaultCoordinates.longitude;
 
-  // Synchronize location when live telemetry arrives or user selects a place
-  useEffect(() => {
-    if (telemetry.conditions) {
-      setSelectedLocation((prev) => ({
-        ...prev,
-        name: telemetry.locationName || prev.name,
-        region: telemetry.regionName || prev.region,
-        coordinates: `${telemetry.coordinates.latitude.toFixed(2)}°N, ${telemetry.coordinates.longitude.toFixed(2)}°E`,
-        lat: telemetry.coordinates.latitude,
-        lng: telemetry.coordinates.longitude,
-        metrics: {
-          ...prev.metrics,
-          seaTemp: `${telemetry.conditions?.sea_temperature} °C`,
-          waveHeight: `${telemetry.conditions?.wave_height} m`,
-          windSpeed: `${telemetry.conditions?.wave_speed} km/h`,
-        },
-      }));
-    }
-  }, [telemetry.conditions, telemetry.coordinates, telemetry.locationName]);
-
-  const handleSearchSubmit = async () => {
-    if (searchQuery.trim().length > 0) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      try {
-        const results = await mapRepository.searchLocations(searchQuery, 1);
-        if (results && results.length > 0) {
-          const match = results[0];
-          telemetry.selectLocation(
-            { latitude: match.latitude, longitude: match.longitude },
-            match.name,
-            match.region || undefined
-          );
-          setSelectedLocation({
-            id: `loc-${match.id}`,
-            type: match.is_marine_port ? 'anchor' : 'pfz',
-            name: match.name,
-            region: match.region || 'Marine Sector',
-            coordinates: match.formatted_coordinates,
-            lat: match.latitude,
-            lng: match.longitude,
-            condition: 'Live Telemetry Synced',
-            metrics: {
-              seaTemp: `${telemetry.conditions?.sea_temperature ?? 28.4} °C`,
-              tempTrend: '↑ 0.2°C',
-              waveHeight: `${telemetry.conditions?.wave_height ?? 1.2} m`,
-              waveStatus: '• Stable',
-              windSpeed: `${telemetry.conditions?.wave_speed ?? 14} km/h`,
-              windStatus: '↓ Optimal',
-              chlorophyll: `${telemetry.conditions?.chlorophyll ?? 2.4} mg/m³`,
-              chloroStatus: '• High',
-            },
-            alerts: [
-              { id: 'a1', title: 'Open-Meteo Synced', severity: 'Low Risk', type: 'advisory' },
-            ],
-          });
-          setSheetVisible(true);
-          setZoomLevel(1.15);
-          setSearchQuery('');
-          return;
-        }
-      } catch (err) {
-        console.warn('Search error:', err);
-      }
-      setSearchModalVisible(true);
-    } else {
-      setSearchModalVisible(true);
-    }
+  const pfzTarget = {
+    name: 'Thermal Front Sector Alpha',
+    coordinates: '22.8458°N, 86.2561°E',
+    lat: 22.8458,
+    lng: 86.2561,
+    matchPercent: 96,
+    distanceNm: '5.3 NM',
+    bearingDeg: '56°',
+    etaMins: 38,
+    seaTemp: '28.2°C',
+    tempStatus: 'Optimal Gradient',
+    depthM: '58 m',
+    chlorophyll: 'Chl 2.6 mg/m³',
+    targetSpecies: ['Yellowfin Tuna', 'Skipjack', 'Indian Mackerel'],
   };
-
 
   const handleLocateMe = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const lat = telemetry.coordinates.latitude;
-    const lng = telemetry.coordinates.longitude;
-    const speed = telemetry.gpsState.speedKnots;
-
-    setSelectedLocation({
-      id: 'vessel-varuna',
-      type: 'vessel',
-      name: 'Matsya Setu IV (Command)',
-      region: telemetry.locationName || telemetry.regionName || 'Live Vessel Position',
-      coordinates: `${lat.toFixed(4)}°N, ${lng.toFixed(4)}°E`,
-      lat,
-      lng,
-      condition: `Safe Navigation (${speed} kts)`,
-      metrics: {
-        seaTemp: `${telemetry.conditions?.sea_temperature ?? 28.4} °C`,
-        tempTrend: 'Live AIS',
-        waveHeight: `${telemetry.conditions?.wave_height ?? 1.1} m`,
-        waveStatus: '• Calm',
-        windSpeed: `${telemetry.conditions?.wave_speed ?? 14} km/h`,
-        windStatus: '↓ Optimal',
-        chlorophyll: `${telemetry.conditions?.chlorophyll ?? 2.4} mg/m³`,
-        chloroStatus: '• Optimal',
-      },
-      alerts: [
-        { id: 'a1', title: 'Command Vessel • Clear Nav Channel', severity: 'Low Risk', type: 'advisory' },
-        { id: 'a2', title: 'Live GPS Telemetry Synced', severity: 'Low Risk', type: 'advisory' },
-      ],
-    });
-    setSheetVisible(true);
+    setFocusTarget({ lat: userLat, lng: userLng });
     setZoomLevel(1.0);
+  };
+
+  const handleFocusPfz = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setFocusTarget({ lat: pfzTarget.lat, lng: pfzTarget.lng });
+    setZoomLevel(1.2);
   };
 
   const handleZoomIn = () => {
-    setZoomLevel((prev) => Math.min(prev + 0.15, 1.6));
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setZoomLevel((prev) => Math.min(prev + 0.15, 1.8));
   };
 
   const handleZoomOut = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setZoomLevel((prev) => Math.max(prev - 0.15, 0.7));
   };
 
-  const userLat = telemetry.coordinates.latitude;
-  const userLng = telemetry.coordinates.longitude;
-  const userSpeed = telemetry.gpsState.speedKnots || 8.4;
-
-  // Auto-request location permissions on mount
-  useEffect(() => {
-    if (telemetry.permissionStatus === 'undetermined') {
-      telemetry.requestGpsPermission();
-    }
-  }, []);
-
-  // Compute nearest PFZ dynamically from live satellite telemetry grid
-  const computedPfzZones = (telemetry.pfzZones && telemetry.pfzZones.length > 0
-    ? telemetry.pfzZones
-    : [
-        {
-          id: 'pfz-alpha',
-          name: 'Thermal Front Sector Alpha',
-          coordinates: { latitude: Number((userLat + 0.05).toFixed(4)), longitude: Number((userLng + 0.08).toFixed(4)) },
-          confidence_percent: 96,
-          probability: 'High',
-          depth_meters: 58,
-          sea_temp_c: 28.2,
-          chlorophyll_mg_m3: 2.6,
-          target_species: ['Yellowfin Tuna', 'Skipjack', 'Indian Mackerel'],
-          optimal_time_window: '05:30 – 10:00 IST',
-        },
-        {
-          id: 'pfz-beta',
-          name: 'Thermal Front Sector Beta',
-          coordinates: { latitude: Number((userLat + 0.09).toFixed(4)), longitude: Number((userLng - 0.06).toFixed(4)) },
-          confidence_percent: 91,
-          probability: 'High',
-          depth_meters: 64,
-          sea_temp_c: 28.0,
-          chlorophyll_mg_m3: 2.3,
-          target_species: ['Mahi-Mahi', 'King Mackerel', 'Seer Fish'],
-          optimal_time_window: '06:00 – 11:30 IST',
-        },
-      ]
-  ).map((zone) => {
-    const R = 3440.065; // Nautical Miles Earth Radius
-    const dLat = ((zone.coordinates.latitude - userLat) * Math.PI) / 180;
-    const dLng = ((zone.coordinates.longitude - userLng) * Math.PI) / 180;
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos((userLat * Math.PI) / 180) *
-        Math.cos((zone.coordinates.latitude * Math.PI) / 180) *
-        Math.sin(dLng / 2) *
-        Math.sin(dLng / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    const distNm = Math.round(R * c * 10) / 10;
-
-    const y = Math.sin(dLng) * Math.cos((zone.coordinates.latitude * Math.PI) / 180);
-    const x =
-      Math.cos((userLat * Math.PI) / 180) * Math.sin((zone.coordinates.latitude * Math.PI) / 180) -
-      Math.sin((userLat * Math.PI) / 180) * Math.cos((zone.coordinates.latitude * Math.PI) / 180) * Math.cos(dLng);
-    const bearingDeg = Math.round(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360);
-
-    const etaMinutes = Math.round((distNm / Math.max(userSpeed, 1)) * 60);
-
-    return {
-      ...zone,
-      distanceNm: distNm,
-      bearingDeg,
-      etaMinutes,
-    };
-  });
-
-  computedPfzZones.sort((a, b) => a.distanceNm - b.distanceNm);
-  const nearestPfz = computedPfzZones[0];
-
-  const handleFocusNearestPfz = () => {
-    if (!nearestPfz) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setSelectedLocation({
-      id: nearestPfz.id,
-      type: 'pfz',
-      name: nearestPfz.name,
-      region: 'Thermal Front Upwelling',
-      coordinates: `${nearestPfz.coordinates.latitude.toFixed(4)}°N, ${nearestPfz.coordinates.longitude.toFixed(4)}°E`,
-      lat: nearestPfz.coordinates.latitude,
-      lng: nearestPfz.coordinates.longitude,
-      condition: `Optimal Pelagic Window (${nearestPfz.optimal_time_window})`,
-      metrics: {
-        seaTemp: `${nearestPfz.sea_temp_c} °C`,
-        tempTrend: 'Thermal Front',
-        waveHeight: `${telemetry.conditions?.wave_height ?? 1.2} m`,
-        waveStatus: '• Stable',
-        windSpeed: `${telemetry.conditions?.wave_speed ?? 14} km/h`,
-        windStatus: '↓ Optimal',
-        chlorophyll: `${nearestPfz.chlorophyll_mg_m3} mg/m³`,
-        chloroStatus: '• High Bloom',
-      },
-      alerts: [
-        {
-          id: `alert-${nearestPfz.id}`,
-          title: `Target Species: ${nearestPfz.target_species.slice(0, 3).join(', ')}`,
-          severity: 'Low Risk',
-          type: 'advisory',
-        },
-      ],
-    });
-    setSheetVisible(true);
-    setZoomLevel(1.0);
+  const handleResetNorth = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    handleLocateMe();
   };
 
-  const seaTemp = telemetry.conditions?.sea_temperature ?? 28.4;
-  const waveHeight = telemetry.conditions?.wave_height ?? 1.2;
-  const windSpeed = telemetry.conditions?.wave_speed ?? 14.0;
-  const chlorophyll = telemetry.conditions?.chlorophyll ?? 2.4;
-  const swellPeriod = telemetry.conditions?.swell_period_sec ?? 9.0;
-  const windDir = telemetry.conditions?.wind_direction_deg ?? 120;
+  const handleLayerSelect = (layer: MapLayerType) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setActiveLayer(layer);
+  };
 
-  const liveMetrics: OceanMetric[] = [
-    {
-      id: 'sea_temp',
-      name: 'Sea Temp',
-      value: `${seaTemp}`,
-      unit: '°C',
-      delta: '↑ 0.3°C',
-      status: 'Optimal Front',
-      trend: 'up',
-      icon: 'thermometer',
-      sparkline: [27.8, 28.0, 28.2, 28.1, 28.3, 28.4, seaTemp],
-      colorMode: 'cyan',
-    },
-    {
-      id: 'wave_height',
-      name: 'Wave Height',
-      value: `${waveHeight}`,
-      unit: 'm',
-      delta: `${swellPeriod}s`,
-      status: waveHeight > 2.0 ? 'Elevated Swell' : 'Calm Swell',
-      trend: waveHeight > 2.0 ? 'up' : 'stable',
-      icon: 'waves',
-      sparkline: [0.9, 1.0, 1.1, 1.3, 1.2, 1.1, waveHeight],
-      colorMode: waveHeight > 2.0 ? 'amber' : 'cyan',
-    },
-    {
-      id: 'wind_speed',
-      name: 'Wind Velocity',
-      value: `${windSpeed}`,
-      unit: 'km/h',
-      delta: `${windDir}° ESE`,
-      status: 'Optimal Flow',
-      trend: 'down',
-      icon: 'wind',
-      sparkline: [16.0, 15.4, 15.0, 14.5, 14.2, 14.0, windSpeed],
-      colorMode: 'cyan',
-    },
-    {
-      id: 'chlorophyll',
-      name: 'Chlorophyll-a',
-      value: `${chlorophyll}`,
-      unit: 'mg/m³',
-      delta: '↑ High',
-      status: 'PFZ Active',
-      trend: 'up',
-      icon: 'science',
-      sparkline: [1.8, 2.0, 2.1, 2.2, 2.3, 2.4, chlorophyll],
-      colorMode: 'emerald',
-    },
-  ];
+  const cycleLayer = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    const layers: MapLayerType[] = ['nautical', 'vessels', 'satellite', 'seamarks'];
+    const nextIdx = (layers.indexOf(activeLayer) + 1) % layers.length;
+    setActiveLayer(layers[nextIdx]);
+  };
 
   return (
-    <View style={styles.rootContainer}>
-      <StatusBar barStyle="light-content" backgroundColor="#02060e" translucent />
+    <View style={styles.root}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
 
-      <View style={styles.safeContainer}>
-        {/* Top Header - Exact Brand Design with Luxury Clearance */}
-        <View style={[styles.topHeader, { paddingTop: topPadding }]}>
-          {/* Left: Brand Identity with Glowing Liquid Glass Varuna Orb & Exact Vector Wordmark */}
-          <View style={styles.brandGroup}>
-            <VarunaOrb size={32} />
-            <VarunaWordmark scale={0.62} />
-          </View>
-
-          {/* Right: GPS Locked Status Pill, Bell Notification, Captain Avatar */}
-          <View style={styles.headerRightActions}>
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                if (telemetry.permissionStatus !== 'granted') {
-                  telemetry.requestGpsPermission();
-                } else {
-                  handleLocateMe();
-                }
-              }}
-              style={[
-                styles.statusPill,
-                telemetry.permissionStatus === 'denied' && styles.statusPillDenied,
-                telemetry.permissionStatus === 'requesting' && styles.statusPillPending,
-              ]}
-            >
-              <Crosshair
-                size={11}
-                color={
-                  telemetry.isGpsLocked
-                    ? '#00e5ff'
-                    : telemetry.permissionStatus === 'requesting'
-                    ? '#f59e0b'
-                    : '#8da2be'
-                }
-              />
-              <Text
-                style={[
-                  styles.statusText,
-                  telemetry.permissionStatus === 'denied' && styles.statusTextDenied,
-                  telemetry.permissionStatus === 'requesting' && styles.statusTextPending,
-                ]}
-              >
-                {telemetry.isGpsLocked
-                  ? 'GPS Locked'
-                  : telemetry.permissionStatus === 'requesting'
-                  ? 'Acquiring GPS...'
-                  : telemetry.permissionStatus === 'denied'
-                  ? 'GPS Off (Tap)'
-                  : 'Enable GPS'}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                onNavigateTab?.('alerts');
-              }}
-              style={styles.headerIconButton}
-            >
-              <Bell size={16} color="#e2edfd" />
-              <View style={styles.notificationDot} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                onNavigateTab?.('profile');
-              }}
-              style={styles.avatarButton}
-            >
-              <Image
-                source={{
-                  uri: 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=120&auto=format&fit=crop&q=80',
-                }}
-                style={styles.avatarImage}
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Floating Search Component */}
-        <View style={styles.searchFloatingWrapper}>
-          <View style={styles.searchBar}>
-            <Search size={18} color="#8da2be" strokeWidth={1.8} style={styles.searchIcon} />
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search location, coordinates..."
-              placeholderTextColor="#8da2be"
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              onSubmitEditing={handleSearchSubmit}
-              returnKeyType="search"
-            />
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setSearchModalVisible(true);
-              }}
-              style={styles.filterButton}
-            >
-              <SlidersHorizontal size={18} color="#00e5ff" strokeWidth={1.8} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Scrollable / Interactive Canvas Area */}
-        <ScrollView
-          style={styles.scrollCanvas}
-          contentContainerStyle={styles.scrollCanvasContent}
-          showsVerticalScrollIndicator={false}
-          bounces={false}
-        >
-          {/* 3. Interactive Map Canvas Container */}
-          <View style={styles.mapViewport}>
-            <InteractiveOceanMap
-              activeLayer={activeControlTab}
-              selectedLocation={selectedLocation}
-              onSelectLocation={(loc) => {
-                setSelectedLocation(loc);
-                setSheetVisible(true);
-              }}
-              zoomLevel={zoomLevel}
-              userCoordinates={telemetry.coordinates}
-              speedKnots={telemetry.gpsState.speedKnots}
-              headingDeg={telemetry.gpsState.headingDeg}
-            />
-
-            {/* 4. Floating Map Controls (Left vertical & Right zoom/locate) */}
-            <MapFloatingControls
-              activeTab={activeControlTab}
-              onSelectTab={(tab) => setActiveControlTab(tab)}
-              onLocateMe={handleLocateMe}
-              onZoomIn={handleZoomIn}
-              onZoomOut={handleZoomOut}
-            />
-          </View>
-
-          {/* 5. Nearest Potential Fishing Zone (PFZ) Hero Card */}
-          {nearestPfz && (
-            <View style={styles.nearestPfzCard}>
-              {/* Header */}
-              <View style={styles.pfzCardHeader}>
-                <View style={styles.pfzHeaderLeft}>
-                  <View style={styles.pfzIconCircle}>
-                    <Fish size={15} color="#00e5ff" />
-                  </View>
-                  <View>
-                    <Text style={styles.pfzCardTitle}>Nearest Potential Fishing Zone</Text>
-                    <Text style={styles.pfzCardSubtitle}>Live Satellite Upwelling Front</Text>
-                  </View>
-                </View>
-
-                <View style={styles.pfzConfidenceBadge}>
-                  <Text style={styles.pfzConfidenceText}>{nearestPfz.confidence_percent}% Match</Text>
-                </View>
-              </View>
-
-              {/* Coordinates & Zone Name Banner */}
-              <View style={styles.pfzLocationBanner}>
-                <View style={styles.pfzCoordGroup}>
-                  <Text style={styles.pfzZoneName}>{nearestPfz.name}</Text>
-                  <Text style={styles.pfzCoordText}>
-                    {nearestPfz.coordinates.latitude.toFixed(4)}°N, {nearestPfz.coordinates.longitude.toFixed(4)}°E
-                  </Text>
-                </View>
-
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={handleFocusNearestPfz}
-                  style={styles.pfzFocusButton}
-                >
-                  <Navigation size={12} color="#02060e" />
-                  <Text style={styles.pfzFocusButtonText}>Focus on Map</Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* 3-Column Key Telemetry Readouts */}
-              <View style={styles.pfzStatsGrid}>
-                <View style={styles.pfzStatItem}>
-                  <Text style={styles.pfzStatLabel}>Distance / Bearing</Text>
-                  <Text style={styles.pfzStatValueHighlight}>
-                    {nearestPfz.distanceNm} NM <Text style={styles.pfzStatUnit}>({nearestPfz.bearingDeg}°)</Text>
-                  </Text>
-                  <Text style={styles.pfzStatSub}>~{nearestPfz.etaMinutes} mins ETA</Text>
-                </View>
-
-                <View style={styles.pfzStatDivider} />
-
-                <View style={styles.pfzStatItem}>
-                  <Text style={styles.pfzStatLabel}>Thermal SST Front</Text>
-                  <Text style={styles.pfzStatValue}>{nearestPfz.sea_temp_c}°C</Text>
-                  <Text style={styles.pfzStatSub}>Optimal Gradient</Text>
-                </View>
-
-                <View style={styles.pfzStatDivider} />
-
-                <View style={styles.pfzStatItem}>
-                  <Text style={styles.pfzStatLabel}>Seabed Depth</Text>
-                  <Text style={styles.pfzStatValue}>{nearestPfz.depth_meters}m</Text>
-                  <Text style={styles.pfzStatSub}>Chl {nearestPfz.chlorophyll_mg_m3} mg/m³</Text>
-                </View>
-              </View>
-
-              {/* Target Pelagic Species Tags */}
-              <View style={styles.pfzSpeciesRow}>
-                <Text style={styles.pfzSpeciesLabel}>Target Species:</Text>
-                <View style={styles.pfzSpeciesTags}>
-                  {nearestPfz.target_species.map((species, i) => (
-                    <View key={i} style={styles.speciesPill}>
-                      <Text style={styles.speciesPillText}>{species}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            </View>
-          )}
-
-          {/* 6. Live Oceanic Telemetry Cards Strip */}
-          <View style={styles.telemetrySection}>
-            <View style={styles.telemetryHeaderRow}>
-              <View style={styles.telemetryHeaderLeft}>
-                <Activity size={13} color="#00e5ff" />
-                <Text style={styles.telemetrySectionTitle}>Live Ocean Telemetry</Text>
-              </View>
-              <Text style={styles.telemetryBadge}>• NOAA Satellite Synced</Text>
-            </View>
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.telemetryCardsStrip}
-            >
-              {liveMetrics.map((metric) => (
-                <ConditionMetricCard key={metric.id} metric={metric} />
-              ))}
-            </ScrollView>
-          </View>
-
-          {/* 7. Selected Location Bottom Sheet */}
-          {sheetVisible && (
-            <View style={styles.sheetWrapper}>
-              <SelectedLocationSheet
-                location={selectedLocation}
-                onClose={() => setSheetVisible(false)}
-                onAlertsPress={() => onNavigateTab?.('alerts')}
-              />
-            </View>
-          )}
-        </ScrollView>
-
-        {/* Global Location Search & Port Selector Modal */}
-        <LocationSearchModal
-          visible={searchModalVisible}
-          onClose={() => setSearchModalVisible(false)}
-          onSelectLocation={(coords, name, region) => {
-            telemetry.selectLocation(coords, name, region);
-            setSelectedLocation({
-              id: `loc-${name.toLowerCase().replace(/\s+/g, '-')}`,
-              type: 'pfz',
-              name,
-              region: region || 'Marine Sector',
-              coordinates: `${coords.latitude.toFixed(2)}°N, ${coords.longitude.toFixed(2)}°E`,
-              lat: coords.latitude,
-              lng: coords.longitude,
-              condition: 'Live Telemetry Synced',
-              metrics: {
-                seaTemp: `${telemetry.conditions?.sea_temperature ?? 28.4} °C`,
-                tempTrend: '↑ 0.2°C',
-                waveHeight: `${telemetry.conditions?.wave_height ?? 1.2} m`,
-                waveStatus: '• Stable',
-                windSpeed: `${telemetry.conditions?.wave_speed ?? 14} km/h`,
-                windStatus: '↓ Optimal',
-                chlorophyll: `${telemetry.conditions?.chlorophyll ?? 2.4} mg/m³`,
-                chloroStatus: '• High',
-              },
-              alerts: [
-                { id: 'a1', title: 'Open-Meteo Synced', severity: 'Low Risk', type: 'advisory' },
-              ],
-            });
-            setSheetVisible(true);
-            setZoomLevel(1.15);
-          }}
-          onResetToGps={() => {
-            telemetry.resetToGps();
-            handleLocateMe();
-          }}
-          currentCoords={telemetry.coordinates}
-          currentLocationName={telemetry.locationName}
-          isCustomLocation={telemetry.isCustomLocation}
+      {/* 1. Full-Bleed Daylight Marine Map Viewport */}
+      <View style={styles.mapCanvas}>
+        <InteractiveOceanMap
+          activeLayer={activeLayer}
+          zoomLevel={zoomLevel}
+          userCoordinates={{ latitude: userLat, longitude: userLng }}
+          speedKnots={telemetry.gpsState.speedKnots}
+          headingDeg={telemetry.gpsState.headingDeg}
+          focusTarget={focusTarget}
         />
       </View>
+
+      {/* 2. Floating Top Header: Brand + GPS Status + Bell + Avatar */}
+      <View style={[styles.headerContainer, { paddingTop: topPadding }]}>
+        <View style={styles.brandLockup}>
+          <VarunaWordmark
+            variant="typography"
+            scale={0.72}
+            color="#0E1E38"
+            subtextColor="#55708E"
+            glow={false}
+            showWaveGlyph={true}
+          />
+        </View>
+
+        <View style={styles.headerRightActions}>
+          {/* GPS Locked Status Pill */}
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handleLocateMe}
+            style={styles.gpsStatusPill}
+          >
+            <Crosshair size={13} color="#0066FF" strokeWidth={2.2} />
+            <Text style={styles.gpsStatusText}>GPS Locked</Text>
+            <View style={styles.gpsGreenDot} />
+          </TouchableOpacity>
+
+          {/* Bell Notification Button */}
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => onNavigateTab?.('alerts')}
+            style={styles.circleIconButton}
+          >
+            <Bell size={17} color="#0E1E38" strokeWidth={2.0} />
+          </TouchableOpacity>
+
+          {/* User Profile Avatar */}
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => onNavigateTab?.('profile')}
+            style={styles.avatarButton}
+          >
+            <Image
+              source={{
+                uri: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=120&auto=format&fit=crop&q=80',
+              }}
+              style={styles.avatarImage}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* 3. Floating Search Bar */}
+      <View style={styles.searchBarWrapper}>
+        <View style={styles.searchBar}>
+          <Search size={18} color="#55708E" strokeWidth={2.0} style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search location, coordinates..."
+            placeholderTextColor="#64748B"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onFocus={() => setSearchModalVisible(true)}
+          />
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => setSearchModalVisible(true)}
+            style={styles.filterButton}
+          >
+            <SlidersHorizontal size={18} color="#0066FF" strokeWidth={2.2} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* 4. Sub-Header Status Pills (Coordinates & Active Layer) */}
+      <View style={styles.subPillsRow}>
+        <View style={styles.coordPill}>
+          <Crosshair size={12} color="#0066FF" strokeWidth={2.2} />
+          <Text style={styles.coordPillText}>
+            {userLat.toFixed(4)}°N, {userLng.toFixed(4)}°E
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={cycleLayer}
+          style={styles.layerPill}
+        >
+          <Layers size={13} color="#0066FF" strokeWidth={2.2} />
+          <Text style={styles.layerPillText}>
+            {activeLayer === 'nautical'
+              ? 'Nautical'
+              : activeLayer === 'vessels'
+              ? 'AIS Fleet'
+              : activeLayer === 'satellite'
+              ? 'Satellite'
+              : 'Seamarks'}
+          </Text>
+          <ChevronDown size={14} color="#64748B" strokeWidth={2.0} />
+        </TouchableOpacity>
+      </View>
+
+      {/* 5. Left Floating Quick Layer Dock (4 Squircles) */}
+      <View style={styles.leftQuickDock}>
+        {/* Button 1: Nautical */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => handleLayerSelect('nautical')}
+          style={[styles.dockButton, activeLayer === 'nautical' && styles.dockButtonActive]}
+        >
+          {activeLayer === 'nautical' && <View style={styles.dockActiveDot} />}
+          <Compass
+            size={20}
+            color={activeLayer === 'nautical' ? '#0066FF' : '#475569'}
+            strokeWidth={2.2}
+          />
+          <Text
+            style={[styles.dockText, activeLayer === 'nautical' && styles.dockTextActive]}
+            numberOfLines={1}
+          >
+            Nautical
+          </Text>
+        </TouchableOpacity>
+
+        {/* Button 2: AIS Fleet */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => handleLayerSelect('vessels')}
+          style={[styles.dockButton, activeLayer === 'vessels' && styles.dockButtonActive]}
+        >
+          {activeLayer === 'vessels' && <View style={styles.dockActiveDot} />}
+          <Ship
+            size={19}
+            color={activeLayer === 'vessels' ? '#0066FF' : '#475569'}
+            strokeWidth={2.0}
+          />
+          <Text
+            style={[styles.dockText, activeLayer === 'vessels' && styles.dockTextActive]}
+            numberOfLines={1}
+          >
+            AIS Fleet
+          </Text>
+        </TouchableOpacity>
+
+        {/* Button 3: Satellite */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => handleLayerSelect('satellite')}
+          style={[styles.dockButton, activeLayer === 'satellite' && styles.dockButtonActive]}
+        >
+          {activeLayer === 'satellite' && <View style={styles.dockActiveDot} />}
+          <Globe
+            size={19}
+            color={activeLayer === 'satellite' ? '#0066FF' : '#475569'}
+            strokeWidth={2.0}
+          />
+          <Text
+            style={[styles.dockText, activeLayer === 'satellite' && styles.dockTextActive]}
+            numberOfLines={1}
+          >
+            Satellite
+          </Text>
+        </TouchableOpacity>
+
+        {/* Button 4: Seamarks */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => handleLayerSelect('seamarks')}
+          style={[styles.dockButton, activeLayer === 'seamarks' && styles.dockButtonActive]}
+        >
+          {activeLayer === 'seamarks' && <View style={styles.dockActiveDot} />}
+          <Anchor
+            size={19}
+            color={activeLayer === 'seamarks' ? '#0066FF' : '#475569'}
+            strokeWidth={2.0}
+          />
+          <Text
+            style={[styles.dockText, activeLayer === 'seamarks' && styles.dockTextActive]}
+            numberOfLines={1}
+          >
+            Seamarks
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 6. Right Floating Map Controls (Crosshair, Zoom +/-, Compass Rose) */}
+      <View style={styles.rightControlsCol}>
+        {/* Recenter / Locate Button */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={handleLocateMe}
+          style={styles.circleControlButton}
+        >
+          <Crosshair size={20} color="#0E1E38" strokeWidth={2.0} />
+        </TouchableOpacity>
+
+        {/* Zoom In / Out Vertical Capsule */}
+        <View style={styles.zoomPill}>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={handleZoomIn}
+            style={styles.zoomButtonHalf}
+          >
+            <Plus size={19} color="#0E1E38" strokeWidth={2.2} />
+          </TouchableOpacity>
+          <View style={styles.zoomDivider} />
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={handleZoomOut}
+            style={styles.zoomButtonHalf}
+          >
+            <Minus size={19} color="#0E1E38" strokeWidth={2.2} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Compass Rose Button */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={handleResetNorth}
+          style={styles.compassRoseButton}
+        >
+          <Text style={styles.compassNLabel}>N</Text>
+          <Navigation size={18} color="#0066FF" strokeWidth={2.2} />
+        </TouchableOpacity>
+      </View>
+
+      {/* 7. Bottom Floating Nearest Potential Fishing Zone (PFZ) Sheet */}
+      <View style={styles.bottomSheetContainer}>
+        {/* Drag Pill Handle */}
+        <View style={styles.dragHandle} />
+
+        {/* Header Row */}
+        <View style={styles.sheetHeaderRow}>
+          <View style={styles.sheetHeaderLeft}>
+            <View style={styles.fishIconCircle}>
+              <Fish size={21} color="#0284C7" strokeWidth={2.0} />
+            </View>
+            <View style={styles.headerTextCol}>
+              <Text style={styles.sheetTitle}>Nearest Potential Fishing Zone</Text>
+              <Text style={styles.sheetSubtitle}>Live Satellite Upwelling Front</Text>
+            </View>
+          </View>
+
+          <View style={styles.matchBadge}>
+            <Text style={styles.matchBadgeText}>{pfzTarget.matchPercent}% Match</Text>
+          </View>
+        </View>
+
+        {/* Inner Thermal Front Card */}
+        <View style={styles.thermalCard}>
+          {/* Title & Focus on Map Row */}
+          <View style={styles.thermalCardTopRow}>
+            <View>
+              <Text style={styles.thermalTitle}>{pfzTarget.name}</Text>
+              <Text style={styles.thermalCoords}>{pfzTarget.coordinates}</Text>
+            </View>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={handleFocusPfz}
+              style={styles.focusButton}
+            >
+              <Navigation size={13} color="#1D4ED8" strokeWidth={2.3} />
+              <Text style={styles.focusButtonText}>Focus on Map</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* 3-Column Metrics Readout */}
+          <View style={styles.metricsRow}>
+            {/* Col 1: Distance / Bearing */}
+            <View style={styles.metricItem}>
+              <View style={styles.metricLabelRow}>
+                <Navigation size={11} color="#2563EB" strokeWidth={2.2} style={{ transform: [{ rotate: '45deg' }] }} />
+                <Text style={styles.metricLabelText}>Distance / Bearing</Text>
+              </View>
+              <Text style={styles.metricMainValue}>
+                {pfzTarget.distanceNm} <Text style={styles.metricUnitValue}>({pfzTarget.bearingDeg})</Text>
+              </Text>
+              <Text style={styles.metricSubValue}>~{pfzTarget.etaMins} mins ETA</Text>
+            </View>
+
+            <View style={styles.metricDivider} />
+
+            {/* Col 2: Thermal SST Front */}
+            <View style={styles.metricItem}>
+              <View style={styles.metricLabelRow}>
+                <Waves size={11} color="#2563EB" strokeWidth={2.2} />
+                <Text style={styles.metricLabelText}>Thermal SST Front</Text>
+              </View>
+              <Text style={styles.metricMainValue}>{pfzTarget.seaTemp}</Text>
+              <Text style={styles.metricSubValue}>{pfzTarget.tempStatus}</Text>
+            </View>
+
+            <View style={styles.metricDivider} />
+
+            {/* Col 3: Seabed Depth */}
+            <View style={styles.metricItem}>
+              <View style={styles.metricLabelRow}>
+                <Anchor size={11} color="#2563EB" strokeWidth={2.2} />
+                <Text style={styles.metricLabelText}>Seabed Depth</Text>
+              </View>
+              <Text style={styles.metricMainValue}>{pfzTarget.depthM}</Text>
+              <Text style={styles.metricSubValue}>{pfzTarget.chlorophyll}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Target Species Pills Row */}
+        <View style={styles.speciesRow}>
+          <Text style={styles.speciesLabel}>Target Species:</Text>
+          <View style={styles.speciesChipsList}>
+            {pfzTarget.targetSpecies.map((species, idx) => (
+              <View key={idx} style={styles.speciesChip}>
+                <Text style={styles.speciesChipText}>{species}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </View>
+
+      {/* Location Search Modal */}
+      <LocationSearchModal
+        visible={searchModalVisible}
+        onClose={() => setSearchModalVisible(false)}
+        onSelectLocation={(loc) => {
+          setSearchModalVisible(false);
+          setFocusTarget({ lat: loc.latitude, lng: loc.longitude });
+          setZoomLevel(1.15);
+        }}
+        onResetToGps={handleLocateMe}
+      />
     </View>
   );
 };
 
-
 const styles = StyleSheet.create({
-  rootContainer: {
+  root: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: '#E2EFF9',
   },
-  safeContainer: {
-    flex: 1,
+  mapCanvas: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
-  topHeader: {
+  headerContainer: {
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 10,
-    zIndex: 50,
+    zIndex: 100,
   },
-  brandGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  brandLockup: {
+    paddingTop: 2,
   },
   headerRightActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
-  statusPill: {
+  gpsStatusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3.5,
-    backgroundColor: 'rgba(0, 229, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 229, 255, 0.25)',
-    paddingHorizontal: 7.5,
-    paddingVertical: 4.5,
+    gap: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
     borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  statusPillDenied: {
-    backgroundColor: 'rgba(141, 162, 190, 0.08)',
-    borderColor: 'rgba(141, 162, 190, 0.25)',
-  },
-  statusPillPending: {
-    backgroundColor: 'rgba(245, 158, 11, 0.1)',
-    borderColor: 'rgba(245, 158, 11, 0.35)',
-  },
-  statusText: {
+  gpsStatusText: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 8.5,
-    color: '#00e5ff',
-    letterSpacing: 0.2,
+    fontSize: 11.5,
+    color: '#0E2442',
   },
-  statusTextDenied: {
-    color: '#8da2be',
+  gpsGreenDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#10B981',
   },
-  statusTextPending: {
-    color: '#f59e0b',
-  },
-  headerIconButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(8, 20, 38, 0.72)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+  circleIconButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
-  },
-  notificationDot: {
-    position: 'absolute',
-    top: 6,
-    right: 7,
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#00e5ff',
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
   },
   avatarButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: '#FFFFFF',
     overflow: 'hidden',
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
   },
   avatarImage: {
     width: '100%',
     height: '100%',
   },
-  searchFloatingWrapper: {
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 8,
-    zIndex: 50,
+
+  /* Search Bar */
+  searchBarWrapper: {
+    marginTop: 10,
+    marginHorizontal: 14,
+    zIndex: 90,
   },
   searchBar: {
+    height: 48,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    borderRadius: 24,
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(8, 20, 36, 0.85)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderTopColor: 'rgba(255, 255, 255, 0.15)',
-    borderRadius: 22,
     paddingHorizontal: 14,
-    height: 48,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.09,
+    shadowRadius: 10,
+    elevation: 3,
   },
   searchIcon: {
-    marginRight: 8,
+    marginRight: 6,
   },
   searchInput: {
     flex: 1,
     fontFamily: 'Inter_400Regular',
     fontSize: 13.5,
-    color: '#ffffff',
-    paddingVertical: 0,
+    color: '#0E2442',
   },
   filterButton: {
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 4,
+    padding: 4,
   },
-  scrollCanvas: {
-    flex: 1,
-  },
-  scrollCanvasContent: {
-    paddingBottom: 110,
-  },
-  mapViewport: {
-    position: 'relative',
-    width: '100%',
-  },
-  sheetWrapper: {
+
+  /* Sub-Header Pills */
+  subPillsRow: {
     marginTop: 10,
-    zIndex: 35,
-  },
-  telemetrySection: {
-    marginTop: 8,
-    gap: 8,
-  },
-  telemetryHeaderRow: {
+    marginHorizontal: 14,
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    alignItems: 'center',
+    zIndex: 80,
   },
-  telemetryHeaderLeft: {
+  coordPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-  },
-  telemetrySectionTitle: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 12.5,
-    color: '#ffffff',
-    letterSpacing: -0.1,
-  },
-  telemetryBadge: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 9.5,
-    color: '#00e5ff',
-  },
-  telemetryCardsStrip: {
-    paddingHorizontal: 16,
-    gap: 10,
-    paddingBottom: 4,
-  },
-  nearestPfzCard: {
-    marginHorizontal: 16,
-    marginTop: 10,
-    marginBottom: 4,
-    backgroundColor: 'rgba(7, 22, 44, 0.88)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 229, 255, 0.28)',
-    borderTopColor: 'rgba(0, 229, 255, 0.45)',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
     borderRadius: 18,
-    padding: 14,
-    gap: 12,
-    shadowColor: '#00e5ff',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 4,
+    height: 34,
+    paddingHorizontal: 12,
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 2,
   },
-  pfzCardHeader: {
+  coordPillText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11.5,
+    color: '#0E2442',
+  },
+  layerPill: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
+    borderRadius: 18,
+    height: 34,
+    paddingHorizontal: 12,
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  layerPillText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11.5,
+    color: '#0E2442',
+  },
+
+  /* Left Floating Quick Layer Dock */
+  leftQuickDock: {
+    position: 'absolute',
+    left: 14,
+    top: 200,
+    gap: 10,
+    zIndex: 70,
+  },
+  dockButton: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  dockButtonActive: {
+    backgroundColor: '#EDF5FE',
+    borderColor: '#3B82F6',
+    borderWidth: 1.5,
+  },
+  dockActiveDot: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#2563EB',
+  },
+  dockText: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 9.5,
+    color: '#475569',
+    marginTop: 2,
+  },
+  dockTextActive: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#2563EB',
+  },
+
+  /* Right Floating Controls */
+  rightControlsCol: {
+    position: 'absolute',
+    right: 14,
+    top: 250,
+    gap: 12,
+    alignItems: 'center',
+    zIndex: 70,
+  },
+  circleControlButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.09,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  zoomPill: {
+    width: 44,
+    height: 86,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'space-between',
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.09,
+    shadowRadius: 8,
+    elevation: 3,
   },
-  pfzHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  pfzIconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(0, 229, 255, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 229, 255, 0.35)',
+  zoomButtonHalf: {
+    flex: 1,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pfzCardTitle: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 13,
-    color: '#ffffff',
+  zoomDivider: {
+    width: 26,
+    height: 1,
+    backgroundColor: 'rgba(203, 213, 225, 0.7)',
   },
-  pfzCardSubtitle: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 10,
-    color: '#8da2be',
-  },
-  pfzConfidenceBadge: {
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.35)',
-    paddingHorizontal: 8,
-    paddingVertical: 3.5,
-    borderRadius: 12,
-  },
-  pfzConfidenceText: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 10,
-    color: '#00e676',
-  },
-  pfzLocationBanner: {
-    flexDirection: 'row',
+  compassRoseButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: 'rgba(4, 14, 28, 0.65)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    justifyContent: 'center',
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.09,
+    shadowRadius: 8,
+    elevation: 3,
   },
-  pfzCoordGroup: {
-    flex: 1,
-    gap: 2,
-  },
-  pfzZoneName: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 12,
-    color: '#e2edfd',
-  },
-  pfzCoordText: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 10.5,
-    color: '#00e5ff',
-    letterSpacing: 0.3,
-  },
-  pfzFocusButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#00e5ff',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 12,
-  },
-  pfzFocusButtonText: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 10.5,
-    color: '#02060e',
-  },
-  pfzStatsGrid: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: 'rgba(4, 14, 28, 0.45)',
-    borderRadius: 12,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-  },
-  pfzStatItem: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 2,
-  },
-  pfzStatLabel: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 9.5,
-    color: '#8da2be',
-  },
-  pfzStatValue: {
+  compassNLabel: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 13,
-    color: '#ffffff',
-  },
-  pfzStatValueHighlight: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 13,
-    color: '#00e5ff',
-  },
-  pfzStatUnit: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 10,
-    color: '#8da2be',
-  },
-  pfzStatSub: {
-    fontFamily: 'Inter_400Regular',
     fontSize: 9,
-    color: '#94a3b8',
+    color: '#0E2442',
+    marginBottom: -2,
   },
-  pfzStatDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+
+  /* Bottom Floating PFZ Sheet */
+  bottomSheetContainer: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: Platform.OS === 'ios' ? 98 : 88,
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    borderRadius: 28,
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 12,
+    shadowColor: '#0E2442',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    elevation: 6,
+    zIndex: 85,
   },
-  pfzSpeciesRow: {
+  dragHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#CBD5E1',
+    alignSelf: 'center',
+    marginBottom: 8,
+  },
+  sheetHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 6,
+    justifyContent: 'space-between',
+    marginBottom: 10,
   },
-  pfzSpeciesLabel: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 10,
-    color: '#8da2be',
-  },
-  pfzSpeciesTags: {
+  sheetHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 5,
+    gap: 10,
+    flex: 1,
   },
-  speciesPill: {
-    backgroundColor: 'rgba(0, 229, 255, 0.08)',
+  fishIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#E0F2FE',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTextCol: {
+    flex: 1,
+  },
+  sheetTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 14.5,
+    color: '#0E1E38',
+  },
+  sheetSubtitle: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 11,
+    color: '#64748B',
+    marginTop: 1,
+  },
+  matchBadge: {
+    backgroundColor: '#DCFCE7',
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  matchBadgeText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11,
+    color: '#15803D',
+  },
+
+  /* Inner Thermal Card */
+  thermalCard: {
+    backgroundColor: 'rgba(240, 248, 255, 0.70)',
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(0, 229, 255, 0.2)',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 6,
+    borderColor: '#DCEBFA',
+    padding: 12,
   },
-  speciesPillText: {
+  thermalCardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  thermalTitle: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 14,
+    color: '#0E1E38',
+  },
+  thermalCoords: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 9.5,
-    color: '#38bdf8',
+    fontSize: 11,
+    color: '#2563EB',
+    marginTop: 2,
+  },
+  focusButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#D6EBFE',
+    borderRadius: 14,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+  },
+  focusButtonText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11.5,
+    color: '#1D4ED8',
+  },
+
+  /* 3-Column Metrics */
+  metricsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(219, 234, 254, 0.8)',
+  },
+  metricItem: {
+    flex: 1,
+  },
+  metricLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 2,
+  },
+  metricLabelText: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 10,
+    color: '#64748B',
+  },
+  metricMainValue: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 14,
+    color: '#0E1E38',
+  },
+  metricUnitValue: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 10.5,
+    color: '#64748B',
+  },
+  metricSubValue: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 10,
+    color: '#64748B',
+    marginTop: 1,
+  },
+  metricDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: '#E2E8F0',
+    marginHorizontal: 8,
+  },
+
+  /* Target Species */
+  speciesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 10,
+  },
+  speciesLabel: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 11,
+    color: '#475569',
+  },
+  speciesChipsList: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexWrap: 'wrap',
+  },
+  speciesChip: {
+    backgroundColor: '#E0F2FE',
+    borderRadius: 12,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+  },
+  speciesChipText: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 10.5,
+    color: '#0369A1',
   },
 });
