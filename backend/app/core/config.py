@@ -2,7 +2,7 @@
 Core Application Configuration.
 Manages application settings loaded from environment variables with sensible defaults.
 """
-from typing import List, Union
+from typing import List, Optional, Union
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -56,10 +56,30 @@ class Settings(BaseSettings):
     # Logging Configuration
     LOG_LEVEL: str = "INFO"
 
+    # Firebase & Firestore Configuration
+    # NOTE: The Firebase project display name is "VARUNA Marine Intelligence".
+    # The actual Project ID must be supplied through configuration once verified.
+    # Do NOT invent or hardcode a guessed project ID.
+    FIREBASE_PROJECT_ID: Optional[str] = None
+    FIRESTORE_DATABASE_ID: str = "(default)"
+    FIREBASE_CREDENTIALS_PATH: Optional[str] = None
+    FIRESTORE_EMULATOR_HOST: Optional[str] = None
+
     @property
     def is_development(self) -> bool:
         """Returns True if running in development mode."""
         return self.ENVIRONMENT.lower() == "development"
+
+    @property
+    def is_production(self) -> bool:
+        """Returns True if running in production mode."""
+        return self.ENVIRONMENT.lower() == "production"
+
+    @property
+    def is_testing(self) -> bool:
+        """Returns True if running in test mode."""
+        return self.ENVIRONMENT.lower() == "testing"
+
 
 
 settings = Settings()

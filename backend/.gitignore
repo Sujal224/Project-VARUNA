@@ -11,3 +11,9 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Service Account / Firebase Credentials (Defense-in-depth)
+*service-account*.json
+*firebase*.json
+credentials.json
+*.service_account.json

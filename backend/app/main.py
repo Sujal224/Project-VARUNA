@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from app.api.v1 import v1_router
 from app.core.config import settings
 from app.core.logging import logger
+from app.core.firebase import firebase_manager
 
 
 @asynccontextmanager
@@ -19,8 +20,15 @@ async def lifespan(app: FastAPI):
         f"Starting {settings.PROJECT_NAME} v{settings.VERSION} "
         f"[{settings.ENVIRONMENT}] on {settings.HOST}:{settings.PORT}"
     )
+    # Initialize Firebase Admin & Firestore AsyncClient singleton
+    await firebase_manager.initialize()
+
     yield
+
+    # Gracefully close Firestore AsyncClient
+    await firebase_manager.close()
     logger.info(f"Shutting down {settings.PROJECT_NAME}")
+
 
 
 # Initialize FastAPI application
