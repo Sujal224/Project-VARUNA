@@ -34,6 +34,16 @@ class MarineProviderResponseError(MarineProviderError):
         super().__init__(message, provider=provider)
 
 
+class MarineProviderConfigurationError(MarineProviderError):
+    """Raised when an external marine provider is missing required credentials or configuration."""
+    def __init__(
+        self,
+        message: str = "Marine provider is not configured or credentials are missing",
+        provider: str = "imd",
+    ) -> None:
+        super().__init__(message, provider=provider)
+
+
 class BaseMarineProvider(ABC):
     """
     Abstract interface for external marine data providers.

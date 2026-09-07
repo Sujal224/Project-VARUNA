@@ -65,6 +65,19 @@ class Settings(BaseSettings):
     FIREBASE_CREDENTIALS_PATH: Optional[str] = None
     FIRESTORE_EMULATOR_HOST: Optional[str] = None
 
+    # India Meteorological Department (IMD) Marine Warning Configuration
+    # Official API Gateway: https://api.imd.gov.in/api/v1
+    # Requires two-part authentication (API Key + Bearer JWT Token)
+    IMD_BASE_URL: str = "https://api.imd.gov.in/api/v1"
+    IMD_API_KEY: Optional[str] = None
+    IMD_API_TOKEN: Optional[str] = None
+    IMD_TIMEOUT_SECONDS: float = 10.0
+
+    @property
+    def is_imd_configured(self) -> bool:
+        """Returns True if both IMD API Key and Bearer Token are configured and non-empty."""
+        return bool(self.IMD_API_KEY and self.IMD_API_KEY.strip() and self.IMD_API_TOKEN and self.IMD_API_TOKEN.strip())
+
     @property
     def is_development(self) -> bool:
         """Returns True if running in development mode."""
