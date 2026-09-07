@@ -5,6 +5,7 @@ import Svg, {
   LinearGradient,
   Stop,
   Text as SvgText,
+  TSpan,
   Mask,
   Rect,
   G,
@@ -14,6 +15,8 @@ const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 interface ShinyTextProps {
   text?: string;
+  accentText?: string;
+  accentTextColor?: string;
   fontSize?: number;
   fontFamily?: string;
   baseColor?: string;
@@ -32,6 +35,8 @@ interface ShinyTextProps {
  */
 export const ShinyText: React.FC<ShinyTextProps> = ({
   text = 'Your AI partner for the ocean.',
+  accentText,
+  accentTextColor,
   fontSize = 13.5,
   fontFamily = 'Inter_500Medium',
   baseColor = '#8da2be',
@@ -43,10 +48,14 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
   style,
 }) => {
   const shimmerAnim = useRef(new Animated.Value(0)).current;
+  const instanceId = useRef(`st_${Math.random().toString(36).substring(2, 8)}`).current;
+  const glowId = `specularGlow_${instanceId}`;
+  const maskId = `shinyMask_${instanceId}`;
 
   // Calculate layout dimensions based on text length with optical breathing room
+  const fullText = accentText ? `${text} ${accentText}` : (text || '');
   const approxCharWidth = fontSize * 0.58 + letterSpacing;
-  const textWidth = Math.ceil(text.length * approxCharWidth + 24);
+  const textWidth = Math.ceil(fullText.length * approxCharWidth + 24);
   const textHeight = Math.ceil(fontSize * 1.6);
   // Wide, smoothly feathered specular band
   const bandWidth = Math.max(140, Math.floor(textWidth * 0.6));
@@ -84,7 +93,7 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
       >
         <Defs>
           {/* Feathered Specular Liquid-Glass Gradient */}
-          <LinearGradient id="specularGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+          <LinearGradient id={glowId} x1="0%" y1="0%" x2="100%" y2="0%">
             <Stop offset="0%" stopColor={shinyColor} stopOpacity="0" />
             <Stop offset="18%" stopColor={accentColor} stopOpacity="0.1" />
             <Stop offset="36%" stopColor={accentColor} stopOpacity="0.45" />
@@ -95,7 +104,7 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
           </LinearGradient>
 
           {/* SVG Letterform Mask strictly bounding the shine to typography */}
-          <Mask id="shinyTextMask">
+          <Mask id={maskId}>
             <SvgText
               x="0"
               y={fontSize + 1}
@@ -105,11 +114,16 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
               letterSpacing={letterSpacing}
             >
               {text}
+              {accentText ? (
+                <TSpan fill="#ffffff" fontFamily={fontFamily} fontSize={fontSize}>
+                  {` ${accentText}`}
+                </TSpan>
+              ) : null}
             </SvgText>
           </Mask>
         </Defs>
 
-        {/* 1. Base Resting Typography in Cool Metallic Slate */}
+        {/* 1. Base Resting Typography in Cool Metallic Slate or Dual Tone */}
         <SvgText
           x="0"
           y={fontSize + 1}
@@ -119,16 +133,25 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
           letterSpacing={letterSpacing}
         >
           {text}
+          {accentText ? (
+            <TSpan
+              fill={accentTextColor || accentColor}
+              fontFamily={fontFamily}
+              fontSize={fontSize}
+            >
+              {` ${accentText}`}
+            </TSpan>
+          ) : null}
         </SvgText>
 
         {/* 2. Seamless Specular Beam Sweeping Across Letterforms */}
-        <G mask="url(#shinyTextMask)">
+        <G mask={`url(#${maskId})`}>
           <AnimatedRect
             x={shimmerX}
             y="0"
             width={bandWidth}
             height={textHeight}
-            fill="url(#specularGlow)"
+            fill={`url(#${glowId})`}
           />
         </G>
       </Svg>

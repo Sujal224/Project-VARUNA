@@ -16,6 +16,7 @@ export interface SoftSkeuoTabButtonProps {
   isActive: boolean;
   onPress: () => void;
   renderIcon: (color: string, strokeWidth: number) => React.ReactNode;
+  showBadge?: boolean;
 }
 
 const PAD_HEIGHT = 52;
@@ -37,6 +38,7 @@ export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = ({
   isActive,
   onPress,
   renderIcon,
+  showBadge,
 }) => {
   // Tactile touch compression controller (0.92 on press, 1.0 on release)
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -127,6 +129,7 @@ export const SoftSkeuoTabButton: React.FC<SoftSkeuoTabButtonProps> = ({
         <View style={styles.contentContainer} pointerEvents="none">
           <View style={styles.iconWrapper}>
             {renderIcon(iconColor, iconStrokeWidth)}
+            {showBadge && <View style={styles.badgeDot} />}
           </View>
           <Text
             style={[
@@ -198,6 +201,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 2,
+    position: 'relative',
+  },
+  badgeDot: {
+    position: 'absolute',
+    top: -1,
+    right: -3,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#00D4FF',
+    borderWidth: 1,
+    borderColor: '#FFFFFF',
   },
   label: {
     fontSize: 11,

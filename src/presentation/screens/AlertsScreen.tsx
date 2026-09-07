@@ -125,8 +125,8 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = ({ onNavigateTab }) => 
                   isAdvisory
                     ? styles.severityBadgeAdvisory
                     : isCritical
-                    ? styles.severityBadgeCritical
-                    : styles.severityBadgeInfo,
+                      ? styles.severityBadgeCritical
+                      : styles.severityBadgeInfo,
                 ]}
               >
                 <Text
@@ -135,8 +135,8 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = ({ onNavigateTab }) => 
                     isAdvisory
                       ? styles.severityTextAdvisory
                       : isCritical
-                      ? styles.severityTextCritical
-                      : styles.severityTextInfo,
+                        ? styles.severityTextCritical
+                        : styles.severityTextInfo,
                   ]}
                 >
                   {isAdvisory ? 'ADVISORY' : isCritical ? 'CRITICAL' : 'INFO'}
@@ -245,7 +245,7 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = ({ onNavigateTab }) => 
             <Search size={17} color="#6B7F9E" />
             <TextInput
               style={styles.searchInput}
-              placeholder="Search alerts, regions, or keywords..."
+              placeholder="Search alerts or regions..."
               placeholderTextColor="#7B8FA8"
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -316,18 +316,21 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = ({ onNavigateTab }) => 
           </View>
         </View>
 
-        {/* 5. Section Header: Specular Shiny "LIVE ALERTS" & "All Regions ⌄" */}
+        {/* 5. Section Header: Specular Shiny "Live Alerts" & "All Regions ⌄" */}
         <View style={styles.sectionHeaderRow}>
           <ShinyText
-            text="LIVE ALERTS"
-            fontSize={11.5}
-            fontFamily="Inter_700Bold"
-            letterSpacing={1.4}
-            baseColor="#557297"
+            text="Live"
+            accentText="Alerts"
+            fontSize={16}
+            fontFamily="Inter_400Regular"
+            letterSpacing={-0.4}
+            baseColor="#0E1E38"
+            accentTextColor="#0E1E38"
             shinyColor="#FFFFFF"
             accentColor="#38BDF8"
             duration={3200}
             pauseDuration={1600}
+            style={styles.sectionShinyText}
           />
 
           <TouchableOpacity
@@ -433,8 +436,8 @@ const styles = StyleSheet.create({
     elevation: 2,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 2px 8px rgba(26, 64, 112, 0.08), 0 1px 2px rgba(255, 255, 255, 0.9)',
-        } as any)
+        boxShadow: '0 2px 8px rgba(26, 64, 112, 0.08), 0 1px 2px rgba(255, 255, 255, 0.9)',
+      } as any)
       : {}),
   },
 
@@ -481,8 +484,8 @@ const styles = StyleSheet.create({
     elevation: 2,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 2px 10px rgba(26, 64, 112, 0.06), 0 1px 2px rgba(255, 255, 255, 0.95)',
-        } as any)
+        boxShadow: '0 2px 10px rgba(26, 64, 112, 0.06), 0 1px 2px rgba(255, 255, 255, 0.95)',
+      } as any)
       : {}),
   },
   searchInput: {
@@ -510,8 +513,8 @@ const styles = StyleSheet.create({
     elevation: 3,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 4px 12px rgba(37, 99, 235, 0.30)',
-        } as any)
+        boxShadow: '0 4px 12px rgba(37, 99, 235, 0.30)',
+      } as any)
       : {}),
   },
   discoverButtonText: {
@@ -539,8 +542,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 2px 10px rgba(26, 64, 112, 0.06), 0 1px 2px rgba(255, 255, 255, 0.95)',
-        } as any)
+        boxShadow: '0 2px 10px rgba(26, 64, 112, 0.06), 0 1px 2px rgba(255, 255, 255, 0.95)',
+      } as any)
       : {}),
   },
   statItem: {
@@ -592,6 +595,9 @@ const styles = StyleSheet.create({
     marginTop: 6,
     marginBottom: 10,
   },
+  sectionShinyText: {
+    marginLeft: 6,
+  },
   sectionTitleText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 11.5,
@@ -615,8 +621,8 @@ const styles = StyleSheet.create({
     elevation: 1,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 1px 4px rgba(26, 64, 112, 0.05)',
-        } as any)
+        boxShadow: '0 1px 4px rgba(26, 64, 112, 0.05)',
+      } as any)
       : {}),
   },
   regionFilterText: {
@@ -642,8 +648,8 @@ const styles = StyleSheet.create({
     elevation: 2,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 3px 12px rgba(26, 64, 112, 0.06), 0 1px 2px rgba(255, 255, 255, 0.95)',
-        } as any)
+        boxShadow: '0 3px 12px rgba(26, 64, 112, 0.06), 0 1px 2px rgba(255, 255, 255, 0.95)',
+      } as any)
       : {}),
   },
   cardTopRow: {
@@ -800,8 +806,8 @@ const styles = StyleSheet.create({
     elevation: 3,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 4px 14px rgba(23, 72, 124, 0.20)',
-        } as any)
+        boxShadow: '0 4px 14px rgba(23, 72, 124, 0.20)',
+      } as any)
       : {}),
   },
   bannerArtPositioner: {

@@ -88,7 +88,7 @@ export default function App() {
     }
   };
 
-  const isDaylight = currentTab === 'home' || currentTab === 'map' || currentTab === 'alerts';
+  const isDaylight = currentTab === 'home' || currentTab === 'map' || currentTab === 'alerts' || currentTab === 'ai';
 
   return (
     <SafeAreaProvider style={[styles.container, isDaylight && styles.containerDaylight]}>

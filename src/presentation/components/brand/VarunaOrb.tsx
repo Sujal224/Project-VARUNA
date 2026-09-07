@@ -53,6 +53,9 @@ export const VarunaOrb: React.FC<VarunaOrbProps> = ({
   style,
   onPress,
 }) => {
+  // Unique instance ID to prevent SVG gradient definition collisions across multiple orbs
+  const idPrefix = useRef(`orb_${Math.random().toString(36).substring(2, 8)}`).current;
+
   // Native Driver Animation Controllers
   const flowAnim = useRef(new Animated.Value(0)).current;
   const secondaryFlowAnim = useRef(new Animated.Value(0)).current;
@@ -70,6 +73,9 @@ export const VarunaOrb: React.FC<VarunaOrbProps> = ({
       pulseAnim.setValue(0.5);
       return;
     }
+
+    flowAnim.setValue(0);
+    secondaryFlowAnim.setValue(0);
 
     // 1. Primary continuous flowing wave (smooth linear loop)
     const primaryFlowLoop = Animated.loop(
@@ -226,7 +232,7 @@ export const VarunaOrb: React.FC<VarunaOrbProps> = ({
           <Svg width={glowSize} height={glowSize} viewBox="0 0 100 100">
             <Defs>
               <RadialGradient
-                id="orbCoronaGrad"
+                id={`orbCoronaGrad_${idPrefix}`}
                 cx="50%"
                 cy="50%"
                 r="50%"
@@ -239,7 +245,7 @@ export const VarunaOrb: React.FC<VarunaOrbProps> = ({
                 <Stop offset="100%" stopColor="#000000" stopOpacity="0" />
               </RadialGradient>
             </Defs>
-            <Circle cx="50" cy="50" r="50" fill="url(#orbCoronaGrad)" />
+            <Circle cx="50" cy="50" r="50" fill={`url(#orbCoronaGrad_${idPrefix})`} />
           </Svg>
         </Animated.View>
       )}
@@ -259,7 +265,7 @@ export const VarunaOrb: React.FC<VarunaOrbProps> = ({
         <Svg width={size} height={size} viewBox="0 0 200 200">
           <Defs>
             <RadialGradient
-              id="sphereVoidGrad"
+              id={`sphereVoidGrad_${idPrefix}`}
               cx="50%"
               cy="45%"
               r="60%"
@@ -274,7 +280,7 @@ export const VarunaOrb: React.FC<VarunaOrbProps> = ({
 
             {/* Top Studio Specular Crescent Glaze */}
             <SvgLinearGradient
-              id="crescentSpecularGrad"
+              id={`crescentSpecularGrad_${idPrefix}`}
               x1="0%"
               y1="0%"
               x2="0%"
@@ -288,7 +294,7 @@ export const VarunaOrb: React.FC<VarunaOrbProps> = ({
 
             {/* Bottom Subtle Reflection Arc */}
             <SvgLinearGradient
-              id="bottomBounceGrad"
+              id={`bottomBounceGrad_${idPrefix}`}
               x1="0%"
               y1="100%"
               x2="0%"
@@ -301,7 +307,7 @@ export const VarunaOrb: React.FC<VarunaOrbProps> = ({
           </Defs>
 
           {/* Deep Dark Obsidian Body */}
-          <Circle cx="100" cy="100" r="97" fill="url(#sphereVoidGrad)" />
+          <Circle cx="100" cy="100" r="97" fill={`url(#sphereVoidGrad_${idPrefix})`} />
         </Svg>
 
         {/* 3. Primary Flowing Bioluminescent Plasma Wave */}
@@ -412,7 +418,7 @@ export const VarunaOrb: React.FC<VarunaOrbProps> = ({
             {/* Top Softbox Specular Highlight Crescent */}
             <Path
               d="M 32 46 A 93 93 0 0 1 168 46 C 145 60, 55 60, 32 46 Z"
-              fill="url(#crescentSpecularGrad)"
+              fill={`url(#crescentSpecularGrad_${idPrefix})`}
             />
 
             {/* Top Apex Razor Reflection Arc */}
@@ -428,7 +434,7 @@ export const VarunaOrb: React.FC<VarunaOrbProps> = ({
             {/* Bottom Ambient Ground Glow Arc */}
             <Path
               d="M 46 166 A 94 94 0 0 0 154 166 C 138 156, 62 156, 46 166 Z"
-              fill="url(#bottomBounceGrad)"
+              fill={`url(#bottomBounceGrad_${idPrefix})`}
             />
 
             {/* Outer Razor Cyan Fresnel Rim Stroke */}

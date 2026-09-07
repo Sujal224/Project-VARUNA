@@ -127,21 +127,24 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
               <Animated.View
                 style={[
                   styles.orbTouchContainer,
-                  {
-                    transform: [
-                      { scale: orbScaleAnim },
-                      { scale: orbGlowPulse },
-                    ],
-                  },
+                  { transform: [{ scale: orbScaleAnim }] },
                 ]}
               >
-                <VarunaOrb
-                  size={46}
-                  active={true}
-                  speed={currentTab === 'ai' ? 'fast' : 'normal'}
-                  intensity={currentTab === 'ai' ? 1.35 : 1.0}
-                  showGlow={true}
-                />
+                <Animated.View
+                  style={[
+                    styles.orbInnerScaleWrapper,
+                    { transform: [{ scale: orbGlowPulse }] },
+                  ]}
+                >
+                  <View style={styles.navbarOrbBackdrop} />
+                  <VarunaOrb
+                    size={46}
+                    active={true}
+                    speed="normal"
+                    intensity={1.0}
+                    showGlow={true}
+                  />
+                </Animated.View>
               </Animated.View>
             </TouchableWithoutFeedback>
           </View>
@@ -152,6 +155,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
             label="Alerts"
             isActive={currentTab === 'alerts'}
             onPress={() => handleTabPress('alerts')}
+            showBadge={true}
             renderIcon={(color, strokeWidth) => (
               <Bell
                 size={20}
@@ -217,21 +221,24 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
             <Animated.View
               style={[
                 styles.orbTouchContainer,
-                {
-                  transform: [
-                    { scale: orbScaleAnim },
-                    { scale: orbGlowPulse },
-                  ],
-                },
+                { transform: [{ scale: orbScaleAnim }] },
               ]}
             >
-              <VarunaOrb
-                size={48}
-                active={true}
-                speed={currentTab === 'ai' ? 'fast' : 'normal'}
-                intensity={currentTab === 'ai' ? 1.35 : 1.0}
-                showGlow={true}
-              />
+              <Animated.View
+                style={[
+                  styles.orbInnerScaleWrapper,
+                  { transform: [{ scale: orbGlowPulse }] },
+                ]}
+              >
+                <View style={styles.navbarOrbBackdrop} />
+                <VarunaOrb
+                  size={48}
+                  active={true}
+                  speed="normal"
+                  intensity={1.0}
+                  showGlow={true}
+                />
+              </Animated.View>
             </Animated.View>
           </TouchableWithoutFeedback>
         </View>
@@ -295,5 +302,20 @@ const styles = StyleSheet.create({
     height: 48,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  orbInnerScaleWrapper: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  navbarOrbBackdrop: {
+    position: 'absolute',
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: 'rgba(56, 189, 248, 0.22)',
+    transform: [{ scale: 1.15 }],
   },
 });

@@ -928,3 +928,59 @@
 {"_e":"metro:bundling:progress","_t":1788773494984,"id":"th","progress":0.999,"total":2527,"current":2527}
 {"_e":"metro:bundling:progress","_t":1788773495319,"id":"th","progress":0.999,"total":2527,"current":2527}
 {"_e":"metro:bundling:done","_t":1788773495497,"id":"th","total":2527,"ms":31292.5751}
+{"_e":"metro:bundling:started","_t":1788774665251,"id":"ti","platform":"android","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788774665251,"id":"ti","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1788774665379,"id":"ti","total":1,"ms":127.0765}
+{"_e":"metro:client_log","_t":1788774677007,"level":"info","data":["[LocationService] Instant last-known GPS fix:","22.7956708","86.1759981"]}
+{"_e":"metro:client_log","_t":1788774678750,"level":"info","data":["[LocationService] High-precision GPS satellite fix:","22.7956924","86.1760265","acc=21.386999130249023m"]}
+{"_e":"metro:bundling:started","_t":1788775882733,"id":"16m","platform":"android","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788775882733,"id":"16m","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1788775882812,"id":"16m","total":1,"ms":78.6137}
+{"_e":"metro:client_log","_t":1788775898516,"level":"info","data":["[LocationService] Instant last-known GPS fix:","22.7956924","86.1760265"]}
+{"_e":"metro:client_log","_t":1788775900012,"level":"info","data":["[LocationService] High-precision GPS satellite fix:","22.7954936","86.1758531","acc=51.54600143432617m"]}
+{"_e":"metro:client_log","_t":1788776137292,"level":"error","data":["[ReferenceError: Property 'Paperclip' doesn't exist]"]}
+{"_e":"metro:client_log","_t":1788776143329,"level":"error","data":["[VARUNA Error Boundary Caught Exception]:","[ReferenceError: Property 'Paperclip' doesn't exist]","\n\n\u001b[1mCode: VarunaAiScreen.tsx\u001b[22m\n\u001b[0m \u001b[90m 109 |\u001b[39m }\n \u001b[90m 110 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 111 |\u001b[39m \u001b[36mexport\u001b[39m \u001b[36mconst\u001b[39m \u001b[33mVarunaAiScreen\u001b[39m\u001b[33m:\u001b[39m \u001b[33mReact\u001b[39m\u001b[33m.\u001b[39m\u001b[33mFC\u001b[39m\u001b[33m<\u001b[39m\u001b[33mVarunaAiScreenProps\u001b[39m\u001b[33m>\u001b[39m \u001b[33m=\u001b[39m ({ onNavigateTab }) \u001b[33m=>\u001b[39m {\n \u001b[90m     |\u001b[39m                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 112 |\u001b[39m   \u001b[36mconst\u001b[39m insets \u001b[33m=\u001b[39m useSafeAreaInsets()\u001b[33m;\u001b[39m\n \u001b[90m 113 |\u001b[39m   \u001b[36mconst\u001b[39m topPadding \u001b[33m=\u001b[39m \u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmax(insets\u001b[33m.\u001b[39mtop\u001b[33m,\u001b[39m \u001b[33mPlatform\u001b[39m\u001b[33m.\u001b[39m\u001b[33mOS\u001b[39m \u001b[33m===\u001b[39m \u001b[32m'android'\u001b[39m \u001b[33m?\u001b[39m (\u001b[33mRNStatusBar\u001b[39m\u001b[33m.\u001b[39mcurrentHeight \u001b[33m?\u001b[39m\u001b[33m?\u001b[39m \u001b[35m24\u001b[39m) \u001b[33m:\u001b[39m \u001b[35m0\u001b[39m) \u001b[33m+\u001b[39m \u001b[35m6\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 114 |\u001b[39m\u001b[0m\n\u001b[1mCall Stack\u001b[22m\n\u001b[90m  VarunaAiScreen (src\\presentation\\screens\\VarunaAiScreen.tsx:111:62)\u001b[39m\n\u001b[90m  <global> (src\\presentation\\components\\common\\ScreenErrorBoundary.tsx:1)\u001b[39m\n\u001b[90m  App (App.tsx:28:44)\u001b[39m"]}
+{"_e":"metro:client_log","_t":1788776153422,"level":"error","data":["[ReferenceError: Property 'Paperclip' doesn't exist]"]}
+{"_e":"metro:client_log","_t":1788776154353,"level":"error","data":["[VARUNA Error Boundary Caught Exception]:","[ReferenceError: Property 'Paperclip' doesn't exist]","\n\n\u001b[1mCode: VarunaAiScreen.tsx\u001b[22m\n\u001b[0m \u001b[90m 109 |\u001b[39m }\n \u001b[90m 110 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 111 |\u001b[39m \u001b[36mexport\u001b[39m \u001b[36mconst\u001b[39m \u001b[33mVarunaAiScreen\u001b[39m\u001b[33m:\u001b[39m \u001b[33mReact\u001b[39m\u001b[33m.\u001b[39m\u001b[33mFC\u001b[39m\u001b[33m<\u001b[39m\u001b[33mVarunaAiScreenProps\u001b[39m\u001b[33m>\u001b[39m \u001b[33m=\u001b[39m ({ onNavigateTab }) \u001b[33m=>\u001b[39m {\n \u001b[90m     |\u001b[39m                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 112 |\u001b[39m   \u001b[36mconst\u001b[39m insets \u001b[33m=\u001b[39m useSafeAreaInsets()\u001b[33m;\u001b[39m\n \u001b[90m 113 |\u001b[39m   \u001b[36mconst\u001b[39m topPadding \u001b[33m=\u001b[39m \u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmax(insets\u001b[33m.\u001b[39mtop\u001b[33m,\u001b[39m \u001b[33mPlatform\u001b[39m\u001b[33m.\u001b[39m\u001b[33mOS\u001b[39m \u001b[33m===\u001b[39m \u001b[32m'android'\u001b[39m \u001b[33m?\u001b[39m (\u001b[33mRNStatusBar\u001b[39m\u001b[33m.\u001b[39mcurrentHeight \u001b[33m?\u001b[39m\u001b[33m?\u001b[39m \u001b[35m24\u001b[39m) \u001b[33m:\u001b[39m \u001b[35m0\u001b[39m) \u001b[33m+\u001b[39m \u001b[35m6\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 114 |\u001b[39m\u001b[0m\n\u001b[1mCall Stack\u001b[22m\n\u001b[90m  VarunaAiScreen (src\\presentation\\screens\\VarunaAiScreen.tsx:111:62)\u001b[39m\n\u001b[90m  <global> (src\\presentation\\components\\common\\ScreenErrorBoundary.tsx:1)\u001b[39m\n\u001b[90m  App (App.tsx:28:44)\u001b[39m"]}
+{"_e":"metro:bundling:started","_t":1788776947419,"id":"1eg","platform":"android","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788776947419,"id":"1eg","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788776947423,"id":"1eg","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788776947532,"id":"1eg","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1788776947658,"id":"1eg","total":1,"ms":238.3809}
+{"_e":"metro:client_log","_t":1788776960150,"level":"info","data":["[LocationService] Instant last-known GPS fix:","22.7954936","86.1758531"]}
+{"_e":"metro:client_log","_t":1788776962249,"level":"info","data":["[LocationService] High-precision GPS satellite fix:","22.7957591","86.1760758","acc=26.32699966430664m"]}
+{"_e":"root:init","_t":1788777412994,"format":"v0-jsonl","version":"57.0.22"}
+{"_e":"env:mode","_t":1788777413011,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1788777413039,"mode":"development","files":["../..\\..\\.env"],"env":{"EXPO_PUBLIC_API_BASE_URL":"http://10.19.192.22:8000","EXPO_PUBLIC_MAPTILER_KEY":"QNyvsXNdaNX1BMZUMwQB","EXPO_PUBLIC_MAP_TILE_URL":"https://api.maptiler.com/maps/ocean/256/{z}/{x}/{y}.png?key=QNyvsXNdaNX1BMZUMwQB","EXPO_PUBLIC_OPENSEAMAP_URL":"https://tiles.openseamap.org/seamap/{z}/{x}/{y}.png","EXPO_PUBLIC_USE_MOCK_FALLBACK":"true"}}
+{"_e":"devserver:start","_t":1788777420338,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1788777427340,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1788777430277,"plugins":[]}
+{"_e":"metro:instantiate","_t":1788777439879,"atlas":false,"workers":8,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1788777448200,"id":"1","platform":"android","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1788777448201,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788777448204,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788777448314,"id":"1","progress":0.028972385694884563,"total":94,"current":16}
+{"_e":"metro:bundling:progress","_t":1788777448418,"id":"1","progress":0.028972385694884563,"total":209,"current":26}
+{"_e":"metro:bundling:progress","_t":1788777448624,"id":"1","progress":0.028972385694884563,"total":209,"current":27}
+{"_e":"metro:bundling:progress","_t":1788777448724,"id":"1","progress":0.21325371684639244,"total":301,"current":139}
+{"_e":"metro:bundling:progress","_t":1788777448824,"id":"1","progress":0.31273668313487996,"total":363,"current":203}
+{"_e":"metro:bundling:progress","_t":1788777448915,"id":"1","progress":0.3158254217608087,"total":363,"current":204}
+{"_e":"metro:bundling:progress","_t":1788777449015,"id":"1","progress":0.4373048907388137,"total":496,"current":328}
+{"_e":"metro:bundling:progress","_t":1788777449131,"id":"1","progress":0.4373048907388137,"total":523,"current":344}
+{"_e":"metro:bundling:progress","_t":1788777449234,"id":"1","progress":0.4373048907388137,"total":2086,"current":357}
+{"_e":"metro:bundling:progress","_t":1788777449335,"id":"1","progress":0.4373048907388137,"total":2090,"current":359}
+{"_e":"metro:bundling:progress","_t":1788777451136,"id":"1","progress":0.4373048907388137,"total":2090,"current":360}
+{"_e":"metro:bundling:progress","_t":1788777451236,"id":"1","progress":0.4373048907388137,"total":2142,"current":431}
+{"_e":"metro:bundling:progress","_t":1788777451336,"id":"1","progress":0.4373048907388137,"total":2249,"current":1045}
+{"_e":"metro:bundling:progress","_t":1788777451436,"id":"1","progress":0.7099692151108709,"total":2249,"current":1895}
+{"_e":"metro:bundling:progress","_t":1788777451564,"id":"1","progress":0.8399437974643854,"total":2287,"current":2096}
+{"_e":"metro:bundling:progress","_t":1788777451664,"id":"1","progress":0.9214379818049103,"total":2370,"current":2275}
+{"_e":"metro:bundling:progress","_t":1788777451764,"id":"1","progress":0.9214379818049103,"total":2381,"current":2283}
+{"_e":"metro:bundling:progress","_t":1788777451867,"id":"1","progress":0.9364223133894556,"total":2445,"current":2366}
+{"_e":"metro:bundling:progress","_t":1788777451967,"id":"1","progress":0.9735004760912029,"total":2474,"current":2441}
+{"_e":"metro:bundling:progress","_t":1788777452080,"id":"1","progress":0.999,"total":2494,"current":2493}
+{"_e":"metro:bundling:progress","_t":1788777453138,"id":"1","progress":0.999,"total":2494,"current":2494}
+{"_e":"metro:bundling:progress","_t":1788777453239,"id":"1","progress":0.999,"total":2498,"current":2498}
+{"_e":"metro:bundling:done","_t":1788777453351,"id":"1","total":2498,"ms":5150.685}
+{"_e":"metro:client_log","_t":1788777466391,"level":"info","data":["[LocationService] Instant last-known GPS fix:","22.7955436","86.175676"]}
+{"_e":"metro:client_log","_t":1788777468353,"level":"info","data":["[LocationService] High-precision GPS satellite fix:","22.7958743","86.1760921","acc=36.900001525878906m"]}
