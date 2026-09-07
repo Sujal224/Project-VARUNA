@@ -8,6 +8,12 @@ from app.schemas.marine import (
     MarineConditionsResponse,
     MarineMeasurement,
 )
+from app.schemas.marine_warning import (
+    MarineWarning,
+    MarineWarningDetails,
+    MarineWarningsResponse,
+    MarineWarningType,
+)
 from app.schemas.user import (
     AuthenticatedIdentity,
     ProfileCreate,
@@ -34,6 +40,9 @@ __all__ = [
     "CurrentMarineConditions",
     "HourlyMarineForecastPoint",
     "MarineConditionsResponse",
+    "MarineWarning",
+    "MarineWarningDetails",
+    "MarineWarningsResponse",
+    "MarineWarningType",
 ]
-
 

@@ -2,7 +2,7 @@
 
 Operational marine intelligence, weather risk evaluation, PFZ detection, and navigational safety platform backend.
 
-> **Status (Phase 3A)**: Core FastAPI foundation, structured logging, configuration management, health check endpoint, Firebase Admin SDK integration, native asynchronous Google Cloud Firestore repository foundation, Firebase Authentication ID token verification, user profile onboarding/management, Role-Based Access Control (RBAC), and Open-Meteo Marine API vertical slice. External providers for Indian authoritative agencies (INCOIS, IMD) and AI modules are scheduled for subsequent implementation phases.
+> **Status (Phase 3C)**: Core FastAPI foundation, structured logging, configuration management, health check endpoint, Firebase Admin SDK integration, native asynchronous Google Cloud Firestore repository foundation, Firebase Authentication ID token verification, user profile onboarding/management, Role-Based Access Control (RBAC), Open-Meteo Marine API vertical slice, and official India Meteorological Department (IMD) Marine Warnings vertical slice.
 
 ---
 
@@ -31,7 +31,7 @@ backend/
 │   │       ├── __init__.py
 │   │       ├── auth.py                # Authentication & User Profile endpoints (/api/v1/auth)
 │   │       ├── health.py              # GET /api/v1/health
-│   │       └── marine.py              # GET /api/v1/marine/conditions
+│   │       └── marine.py              # GET /api/v1/marine/conditions, GET /api/v1/marine/warnings
 │   │
 │   ├── core/
 │   │   ├── __init__.py
@@ -42,11 +42,12 @@ backend/
 │   │
 │   ├── middleware/                    # Custom HTTP middleware (future)
 │   ├── modules/                       # Domain modules (future)
-│   ├── providers/                     # External data providers (Open-Meteo; INCOIS/IMD future)
+│   ├── providers/                     # External data providers (Open-Meteo, IMD)
 │   │   ├── __init__.py
 │   │   └── marine/
 │   │       ├── __init__.py
 │   │       ├── base.py                # BaseMarineProvider interface & custom exceptions
+│   │       ├── imd.py                 # Official IMD Marine Warning API async client
 │   │       └── open_meteo.py          # Open-Meteo Marine API async client
 │   │
 │   ├── repositories/                  # Persistence layer abstraction (VARUNA-owned data)
@@ -59,13 +60,15 @@ backend/
 │   │   ├── __init__.py
 │   │   ├── health.py                  # Health payload schema
 │   │   ├── marine.py                  # Marine measurements and conditions schemas
+│   │   ├── marine_warning.py          # Official IMD marine warnings and bulletin schemas
 │   │   ├── provenance.py              # Data provenance and integrity metadata
 │   │   ├── response.py                # Unified API response envelope
 │   │   └── user.py                    # User identity, profile, and RBAC schemas
 │   │
 │   ├── services/                      # Business logic services
 │   │   ├── __init__.py
-│   │   └── marine_service.py          # Marine data orchestration and normalization
+│   │   ├── marine_service.py          # Marine conditions orchestration and normalization
+│   │   └── marine_warning_service.py  # IMD warning orchestration and normalization
 │   │
 │   ├── __init__.py
 │   └── main.py                        # FastAPI application definition and lifecycle
@@ -77,6 +80,7 @@ backend/
 │   ├── test_firestore_repository.py   # Async Firestore repository unit tests (mocked)
 │   ├── test_health.py                 # Automated unit & integration tests for health endpoints
 │   ├── test_marine.py                 # Marine conditions endpoint & Open-Meteo provider unit tests
+│   ├── test_marine_warnings.py        # IMD marine warnings endpoint & provider unit tests
 │   └── test_rbac.py                   # Role-based access control and 401 vs 403 unit tests
 │
 ├── scripts/                           # Operational and maintenance scripts
@@ -215,6 +219,72 @@ The provider queries the following 9 variables:
 - **Important Notice**: Open-Meteo provides global numerical model forecasts (such as ECMWF, GFS, and MFWAM). It is **not** an official Indian marine or meteorological authority. Integration with official Indian oceanographic and meteorological authorities ([INCOIS](https://incois.gov.in/) and [IMD](https://mausam.imd.gov.in/)) will be implemented as separate, dedicated providers in subsequent project phases.
 
 ---
+
+## IMD Marine Warnings Architecture (Phase 3C)
+
+### 1. Request Flow
+
+```
+Client / Frontend
+    ↓
+GET /api/v1/marine/warnings?warning_type=...
+    ↓
+MarineWarningService (app/services/marine_warning_service.py)
+    ↓
+IMDMarineWarningProvider (app/providers/marine/imd.py)
+    ↓ (X-Api-Key + Authorization: Bearer <JWT>)
+Official IMD API Gateway (https://api.imd.gov.in/api/v1)
+    ├── /portwarning
+    ├── /seabulletin
+    ├── /coastalbulletin
+    └── /fishermen_warning
+```
+
+### 2. Dual-Part Authentication Model
+
+The official IMD API gateway (`api.imd.gov.in`) requires institutional credentials:
+- **`X-Api-Key`**: Institutional API key assigned by IMD.
+- **`Authorization: Bearer <JWT>`**: Ephemeral or provisioned JWT token.
+- **`Accept: application/json`**: Content negotiation header.
+
+> [!IMPORTANT]
+> **Controlled Failure When Unconfigured**: If `IMD_API_KEY` or `IMD_API_TOKEN` is not configured in the environment, the endpoint immediately returns `HTTP 503 Service Unavailable` with the controlled message:
+> `"IMD marine warning service is not configured. Institutional credentials required."`
+> Credentials are never hardcoded, never defaulted to fake values, and never leaked in logs, exceptions, or responses.
+
+### 3. Endpoints and Capabilities
+
+- **`GET /api/v1/marine/warnings`**: Retrieves active warnings across all categories or filtered by `warning_type`:
+  - `sea_bulletin`: Queries only `/seabulletin` for high-seas weather bulletins (outside 75 km of shore).
+  - `coastal_bulletin`: Queries only `/coastalbulletin` for coastal strip bulletins (within 75 km of shore).
+  - `port_warning`: Queries only `/portwarning` for cautionary signals hoisted at ports (e.g. Local Cautionary Signal No. 3).
+  - `fishermen_warning`: Queries only `/fishermen_warning` for direct advisories for artisanal and commercial fishermen.
+- **Unfiltered Controlled Aggregation**:
+  - When no `warning_type` is supplied, all four endpoints are queried concurrently via `fetch_all_warnings()`.
+  - Failures are not silently discarded: any individual category failure is tracked in `failed_categories: List[str]` in the response payload.
+  - If all upstream endpoints fail, a controlled `HTTP 502 Bad Gateway` is returned.
+
+### 4. Controlled Status Code Mapping
+
+| Scenario | HTTP Status | Response Message |
+| :--- | :--- | :--- |
+| Missing IMD API credentials | `503 Service Unavailable` | "IMD marine warning service is not configured. Institutional credentials required." |
+| Upstream IMD timeout | `502 Bad Gateway` | "Upstream IMD marine warning service timed out." |
+| Upstream IMD HTTP / transport / schema error | `502 Bad Gateway` | "Upstream IMD marine warning service error." |
+| Unexpected internal application failure | `500 Internal Server Error` | "An unexpected internal server error occurred while processing marine warnings." |
+
+### 5. Data Integrity & Non-Fabrication Rules
+
+- **Zero Mock / Synthetic Data**: The backend **never** fabricates fake marine warnings to make the API appear active.
+- **Zero Fabricated Geometries**: IMD does not publish machine-readable polygon geometries in its bulletin APIs; VARUNA preserves the official layer/port name verbatim and does not construct synthetic spatial coordinates.
+- **No Invented Severity Levels**: Port warning signals are preserved directly as `port_signal` (or within structured details); the system never converts signals into manufactured generic severity rankings.
+- **Intentional Parameter Normalization**: `MarineWarningDetails` strictly normalizes known parameters (`wind`, `weather`, `visibility`, `sea_condition`, `synoptic_situation`, `port_signal`, `port_warning`, `fishermen_advisory`) with `extra="forbid"`, preventing blind mirroring of arbitrary upstream JSON.
+- **Verbatim Text Preservation**: Original narrative descriptions of wind, weather, sea condition, visibility, and port signals are preserved exactly as issued by the IMD forecasters.
+- **Provenance**: All records are tagged with `source = "imd"` and `data_type = "official_advisory"`.
+- **Attribution**: Meteorological data provided by the India Meteorological Department (IMD), Ministry of Earth Sciences, Government of India.
+
+---
+
 
 ## Authentication & Authorization Architecture (Phase 2B)
 
