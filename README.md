@@ -2,7 +2,7 @@
 
 Operational marine intelligence, weather risk evaluation, PFZ detection, and navigational safety platform backend.
 
-> **Status (Phase 2B)**: Core FastAPI foundation, structured logging, configuration management, health check endpoint, Firebase Admin SDK integration, native asynchronous Google Cloud Firestore repository foundation, Firebase Authentication ID token verification, user profile onboarding/management, and Role-Based Access Control (RBAC). External providers (Open-Meteo, INCOIS) and AI modules are scheduled for subsequent implementation phases.
+> **Status (Phase 3A)**: Core FastAPI foundation, structured logging, configuration management, health check endpoint, Firebase Admin SDK integration, native asynchronous Google Cloud Firestore repository foundation, Firebase Authentication ID token verification, user profile onboarding/management, Role-Based Access Control (RBAC), and Open-Meteo Marine API vertical slice. External providers for Indian authoritative agencies (INCOIS, IMD) and AI modules are scheduled for subsequent implementation phases.
 
 ---
 
@@ -12,7 +12,7 @@ Operational marine intelligence, weather risk evaluation, PFZ detection, and nav
 - **Framework**: [FastAPI](https://fastapi.tiangolo.com/) (v0.115+)
 - **Validation & Settings**: [Pydantic v2](https://docs.pydantic.dev/) & [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/)
 - **ASGI Server**: [Uvicorn](https://www.uvicorn.org/)
-- **HTTP Client**: [HTTPX](https://www.python-httpx.org/)
+- **HTTP Client**: [HTTPX](https://www.python-httpx.org/) (async requests with bounded timeouts)
 - **Authentication**: [Firebase Admin SDK](https://firebase.google.com/docs/auth/admin/verify-id-tokens) (ID token verification)
 - **Cloud Persistence**: [Google Cloud Firestore AsyncClient](https://cloud.google.com/python/docs/reference/firestore/latest)
 - **Testing**: [Pytest](https://docs.pytest.org/) & [AnyIO](https://anyio.readthedocs.io/)
@@ -30,7 +30,8 @@ backend/
 │   │   └── v1/
 │   │       ├── __init__.py
 │   │       ├── auth.py                # Authentication & User Profile endpoints (/api/v1/auth)
-│   │       └── health.py              # GET /api/v1/health
+│   │       ├── health.py              # GET /api/v1/health
+│   │       └── marine.py              # GET /api/v1/marine/conditions
 │   │
 │   ├── core/
 │   │   ├── __init__.py
@@ -41,8 +42,14 @@ backend/
 │   │
 │   ├── middleware/                    # Custom HTTP middleware (future)
 │   ├── modules/                       # Domain modules (future)
-│   ├── providers/                     # External data providers (INCOIS, IMD, Open-Meteo)
-│   ├── repositories/                  # Persistence layer abstraction
+│   ├── providers/                     # External data providers (Open-Meteo; INCOIS/IMD future)
+│   │   ├── __init__.py
+│   │   └── marine/
+│   │       ├── __init__.py
+│   │       ├── base.py                # BaseMarineProvider interface & custom exceptions
+│   │       └── open_meteo.py          # Open-Meteo Marine API async client
+│   │
+│   ├── repositories/                  # Persistence layer abstraction (VARUNA-owned data)
 │   │   ├── __init__.py
 │   │   ├── base.py                    # Abstract BaseRepository[T] contract
 │   │   ├── firestore_base.py          # Generic async FirestoreBaseRepository[T]
@@ -51,11 +58,15 @@ backend/
 │   ├── schemas/                       # Shared Pydantic data schemas
 │   │   ├── __init__.py
 │   │   ├── health.py                  # Health payload schema
+│   │   ├── marine.py                  # Marine measurements and conditions schemas
 │   │   ├── provenance.py              # Data provenance and integrity metadata
 │   │   ├── response.py                # Unified API response envelope
 │   │   └── user.py                    # User identity, profile, and RBAC schemas
 │   │
-│   ├── services/                      # Business logic services (future)
+│   ├── services/                      # Business logic services
+│   │   ├── __init__.py
+│   │   └── marine_service.py          # Marine data orchestration and normalization
+│   │
 │   ├── __init__.py
 │   └── main.py                        # FastAPI application definition and lifecycle
 │
@@ -65,6 +76,7 @@ backend/
 │   ├── test_firebase.py               # Firebase initialization and lifecycle unit tests
 │   ├── test_firestore_repository.py   # Async Firestore repository unit tests (mocked)
 │   ├── test_health.py                 # Automated unit & integration tests for health endpoints
+│   ├── test_marine.py                 # Marine conditions endpoint & Open-Meteo provider unit tests
 │   └── test_rbac.py                   # Role-based access control and 401 vs 403 unit tests
 │
 ├── scripts/                           # Operational and maintenance scripts
@@ -139,6 +151,68 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 - **Interactive API Documentation (Swagger UI)**: [http://localhost:8000/docs](http://localhost:8000/docs)
 - **Alternative Documentation (ReDoc)**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
 - **OpenAPI JSON Specification**: [http://localhost:8000/openapi.json](http://localhost:8000/openapi.json)
+
+---
+
+## Marine Intelligence & Open-Meteo Provider (Phase 3A)
+
+### 1. Architecture Flow
+
+```
+GET /api/v1/marine/conditions (FastAPI Route)
+    ↓
+MarineService (Business Logic & Normalization)
+    ↓
+OpenMeteoMarineProvider (BaseMarineProvider Async HTTP Client)
+    ↓
+Official Open-Meteo Marine API (https://api.open-meteo.com/v1/marine)
+```
+
+### 2. Endpoint Specification
+
+**`GET /api/v1/marine/conditions`** (Public Endpoint)
+
+| Parameter | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `latitude` | `float` | Yes | Target geographical latitude in decimal degrees | `-90.0` to `90.0` |
+| `longitude` | `float` | Yes | Target geographical longitude in decimal degrees | `-180.0` to `180.0` |
+| `forecast_hours` | `int` | No | Forecast time series window (default `24`) | `1` to `168` (max 7 days) |
+
+Example:
+```http
+GET /api/v1/marine/conditions?latitude=22.80&longitude=87.92&forecast_hours=24
+```
+
+### 3. Open-Meteo Marine Variables
+
+The provider queries the following 9 variables:
+
+- `wave_height` (Significant wave height, meters)
+- `wave_direction` (Dominant wave direction, degrees)
+- `wave_period` (Dominant wave period, seconds)
+- `swell_wave_height` (Swell wave height, meters)
+- `swell_wave_direction` (Swell wave direction, degrees)
+- `swell_wave_period` (Swell wave period, seconds)
+- `sea_surface_temperature` (Sea surface temperature, °C)
+- `ocean_current_velocity` (Ocean current speed, m/s)
+- `ocean_current_direction` (Ocean current direction, degrees)
+
+### 4. Data Provenance & Integrity
+
+- **Provenance Semantics**:
+  - `source = "open-meteo"`
+  - `data_type = "forecast"` (for hourly forecast steps)
+  - `data_type = "forecast_current"` (for current conditions)
+- **Strict Data Integrity**:
+  - Missing or `null` values returned by upstream models (e.g., near shorelines outside ocean model domains) are strictly preserved as `null`.
+  - The system **never** substitutes `0.0`, fabricates fallback data, or estimates missing values.
+  - If upstream fails, the API returns `HTTP 502 Bad Gateway`.
+- **Zero Database Persistence**: Marine data in Phase 3A is processed in-flight through the provider/service layer without persistence to Firestore.
+
+### 5. Attribution and Authority Notice
+
+- **Attribution**: Marine and weather data by [Open-Meteo.com](https://open-meteo.com/) under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+- **Important Notice**: Open-Meteo provides global numerical model forecasts (such as ECMWF, GFS, and MFWAM). It is **not** an official Indian marine or meteorological authority. Integration with official Indian oceanographic and meteorological authorities ([INCOIS](https://incois.gov.in/) and [IMD](https://mausam.imd.gov.in/)) will be implemented as separate, dedicated providers in subsequent project phases.
 
 ---
 
@@ -235,10 +309,10 @@ The backend strictly distinguishes authentication failures from authorization fa
    FastAPI Route -> Async Service -> Async Repository -> Firestore AsyncClient
    ```
 2. **Provider / Repository Separation**:
-   - `app/providers/` handle ingestion from external services (INCOIS, IMD, Open-Meteo). Providers never query Firestore.
+   - `app/providers/` handle ingestion from external services (Open-Meteo, and future INCOIS, IMD). Providers never query Firestore.
    - `app/repositories/` handle VARUNA-owned persistence. Repositories return strongly typed Pydantic models.
 3. **Data Integrity & Provenance**:
-   - `ProvenanceMetadata` records source provider, observation time, ingestion timestamp, validity window, data type, and confidence score.
+   - `ProvenanceMetadata` and `MarineMeasurement` record source provider, observation time, ingestion timestamp, validity window, data type, and units.
 
 ---
 
@@ -250,4 +324,4 @@ Execute the automated test suite with `pytest`:
 pytest tests/ -v
 ```
 
-All unit tests use mock clients to guarantee **zero network traffic to production Google Cloud / Firebase services**. Tests run completely offline and require no credentials or emulator.
+All unit tests use mock clients to guarantee **zero network traffic to external services or production Google Cloud / Firebase**. Tests run completely offline and require no credentials or emulator.
