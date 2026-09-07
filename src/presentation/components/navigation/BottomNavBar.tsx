@@ -13,7 +13,7 @@ import { VarunaOrb } from '../brand/VarunaOrb';
 import { NavContourBackdrop } from './NavContourBackdrop';
 import { SoftSkeuoTabButton } from './SoftSkeuoTabButton';
 
-export type TabType = 'home' | 'map' | 'ai' | 'alerts' | 'profile';
+export type TabType = 'home' | 'map' | 'ai' | 'alerts' | 'profile' | 'discovery';
 
 interface BottomNavBarProps {
   currentTab: TabType;

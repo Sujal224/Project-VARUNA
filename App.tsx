@@ -21,6 +21,7 @@ import { MapScreen } from './src/presentation/screens/MapScreen';
 import { VarunaAiScreen } from './src/presentation/screens/VarunaAiScreen';
 import { AlertsScreen } from './src/presentation/screens/AlertsScreen';
 import { ProfileScreen } from './src/presentation/screens/ProfileScreen';
+import { DiscoveryScreen } from './src/presentation/screens/DiscoveryScreen';
 import { ScreenErrorBoundary } from './src/presentation/components/common/ScreenErrorBoundary';
 
 export default function App() {
@@ -44,19 +45,30 @@ export default function App() {
     ai: false,
     alerts: false,
     profile: false,
+    discovery: false,
   });
 
+  const prevTabRef = useRef<TabType>('home');
+
   // ── Ref-stable tab switch handler ──
-  // Uses functional setState to avoid depending on currentTab in the closure.
-  // This keeps the callback reference 100% stable, preventing BottomNavBar
-  // from ever receiving a new onSelectTab prop → preventing cascade re-renders.
   const handleSelectTab = useCallback((tab: TabType) => {
+    setCurrentTab((curr) => {
+      if (curr !== tab && curr !== 'discovery') {
+        prevTabRef.current = curr;
+      }
+      return tab;
+    });
     setMountedTabs(prev => prev[tab] ? prev : { ...prev, [tab]: true });
-    setCurrentTab(tab);
   }, []);
 
+  const handleGoBackFromDiscovery = useCallback(() => {
+    handleSelectTab(prevTabRef.current || 'home');
+  }, [handleSelectTab]);
+
   // Memoized callback for HomeScreen's "Ask AI" action
-  const handleAskAi = useCallback(() => handleSelectTab('ai'), [handleSelectTab]);
+  const handleAskAi = useCallback((prompt?: string) => {
+    handleSelectTab('ai');
+  }, [handleSelectTab]);
 
   useEffect(() => {
     if (Platform.OS === 'android') {
@@ -146,7 +158,7 @@ export default function App() {
               ]}
               pointerEvents={currentTab === 'alerts' ? 'auto' : 'none'}
             >
-              <AlertsScreen />
+              <AlertsScreen onNavigateTab={handleSelectTab} />
             </View>
           )}
 
@@ -160,6 +172,23 @@ export default function App() {
               pointerEvents={currentTab === 'profile' ? 'auto' : 'none'}
             >
               <ProfileScreen />
+            </View>
+          )}
+
+          {/* Discovery Screen */}
+          {mountedTabs.discovery && (
+            <View
+              style={[
+                styles.tabScreenPane,
+                currentTab === 'discovery' ? styles.tabScreenVisible : styles.tabScreenHidden,
+              ]}
+              pointerEvents={currentTab === 'discovery' ? 'auto' : 'none'}
+            >
+              <DiscoveryScreen
+                onNavigateTab={handleSelectTab}
+                onAskAi={handleAskAi}
+                onGoBack={handleGoBackFromDiscovery}
+              />
             </View>
           )}
 

@@ -26,6 +26,7 @@ import {
   Eye,
   Gauge,
   Shield,
+  Radio,
 } from 'lucide-react-native';
 import Svg, {
   Path,
@@ -175,6 +176,26 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
           </View>
 
           <View style={styles.headerRightCol}>
+            {/* Frosted Discovery Hub Button */}
+            <TouchableOpacity
+              accessibilityLabel="Discovery & Weather News"
+              activeOpacity={0.7}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                onNavigateTab('discovery');
+              }}
+              style={styles.frostedIconButton}
+            >
+              <DaylightGlassSurface
+                borderRadius={19}
+                intensity={Platform.OS === 'ios' ? 70 : 50}
+                tone="chip"
+                showSpecular={true}
+                showCaustics={false}
+              />
+              <Compass size={18} color="#0066FF" strokeWidth={2.2} />
+            </TouchableOpacity>
+
             {/* Frosted Bell Notification Pill */}
             <TouchableOpacity
               accessibilityLabel="Notifications"
@@ -639,6 +660,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                 />
               </Svg>
             </View>
+
+            {/* Discovery & Live Weather News Hub Trigger */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                onNavigateTab('discovery');
+              }}
+              style={styles.glanceDiscoveryRow}
+            >
+              <View style={styles.glanceDiscoveryLeft}>
+                <Radio size={13} color="#0066FF" strokeWidth={2.4} />
+                <Text style={styles.glanceDiscoveryText}>Explore Live Weather News & Discovery Hub</Text>
+              </View>
+              <ChevronRight size={13} color="#0066FF" strokeWidth={2.4} />
+            </TouchableOpacity>
           </View>
 
           {/* 6. Safety Advisory Banner */}
@@ -1073,6 +1110,28 @@ headerBar: {
     elevation: 3,
     position: 'relative',
     overflow: 'hidden',
+  },
+  glanceDiscoveryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: 'rgba(0, 102, 255, 0.06)',
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 102, 255, 0.16)',
+  },
+  glanceDiscoveryLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  glanceDiscoveryText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11.5,
+    color: '#0066FF',
   },
   glanceHeader: {
     flexDirection: 'row',

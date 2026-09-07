@@ -32,6 +32,7 @@ import { VarunaWordmark } from '../components/brand/VarunaWordmark';
 import { ShinyText } from '../components/common/ShinyText';
 import { telemetryService } from '../../data/services/telemetryService';
 import { MarineAlert } from '../../domain/models/types';
+import { TabType } from '../components/navigation/BottomNavBar';
 
 /**
  * Procedural Vector Manta Ray Silhouette for Ocean Banner
@@ -63,7 +64,7 @@ const ALERT_THUMBNAILS: Record<string, string> = {
 };
 
 interface AlertsScreenProps {
-  onNavigateTab?: (tab: string) => void;
+  onNavigateTab?: (tab: TabType) => void;
 }
 
 export const AlertsScreen: React.FC<AlertsScreenProps> = React.memo(({ onNavigateTab }) => {
@@ -223,7 +224,10 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = React.memo(({ onNavigat
             <TouchableOpacity
               style={styles.headerIconButton}
               activeOpacity={0.75}
-              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                onNavigateTab?.('profile');
+              }}
             >
               <User size={19} color="#0E1E38" strokeWidth={1.9} />
             </TouchableOpacity>
@@ -263,7 +267,10 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = React.memo(({ onNavigat
           <TouchableOpacity
             style={styles.discoverButton}
             activeOpacity={0.82}
-            onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              onNavigateTab?.('discovery');
+            }}
           >
             <Compass size={16} color="#FFFFFF" strokeWidth={2.0} />
             <Text style={styles.discoverButtonText}>Discover</Text>
@@ -350,7 +357,14 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = React.memo(({ onNavigat
         </View>
 
         {/* 7. Ocean Discovery Banner ("Explore the Ocean") */}
-        <View style={styles.discoveryBannerWrapper}>
+        <TouchableOpacity
+          style={styles.discoveryBannerWrapper}
+          activeOpacity={0.92}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            onNavigateTab?.('discovery');
+          }}
+        >
           <LinearGradient
             colors={['#17487C', '#0E6092', '#037FA6']}
             start={{ x: 0.0, y: 0.0 }}
@@ -382,13 +396,16 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = React.memo(({ onNavigat
             <TouchableOpacity
               style={styles.bannerPillButton}
               activeOpacity={0.85}
-              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                onNavigateTab?.('discovery');
+              }}
             >
               <Text style={styles.bannerPillText}>Discover</Text>
               <ChevronRight size={12} color="#1D64EC" strokeWidth={2.6} />
             </TouchableOpacity>
           </View>
-        </View>
+        </TouchableOpacity>
       </ScrollView>
     </View>
   );

@@ -5,6 +5,7 @@
  */
 
 export * from './mapIntelligence';
+export * from './discovery';
 
 // ==========================================
 // 1. User & Authentication Models
