@@ -14,9 +14,14 @@ from app.providers.marine.base import (
     MarineProviderError,
     MarineProviderResponseError,
     MarineProviderTimeoutError,
+    ProviderHealthTracker,
 )
+from app.schemas.health import ComponentHealth
 
 OPEN_METEO_BASE_URL = "https://api.open-meteo.com/v1/marine"
+
+# Singleton tracker shared across provider instances to capture metrics for /health
+open_meteo_health_tracker = ProviderHealthTracker("open-meteo", is_configured=True)
 
 # Exactly the 9 documented marine variables required for Phase 3A
 OPEN_METEO_MARINE_VARIABLES: List[str] = [
@@ -61,14 +66,20 @@ class OpenMeteoMarineProvider(BaseMarineProvider):
         base_url: str = OPEN_METEO_BASE_URL,
         timeout: Optional[httpx.Timeout] = None,
         client: Optional[httpx.AsyncClient] = None,
+        health_tracker: Optional[ProviderHealthTracker] = None,
     ) -> None:
         self.base_url = base_url
         self.timeout = timeout or httpx.Timeout(10.0, connect=5.0)
         self._client = client
+        self.health_tracker = health_tracker or open_meteo_health_tracker
 
     @property
     def provider_name(self) -> str:
         return "open-meteo"
+
+    def get_health_status(self) -> ComponentHealth:
+        """Returns passive health status without live network queries."""
+        return self.health_tracker.get_status()
 
     def _build_params(self, latitude: float, longitude: float) -> Dict[str, Any]:
         """Constructs canonical query parameters for Open-Meteo Marine API."""
@@ -85,19 +96,24 @@ class OpenMeteoMarineProvider(BaseMarineProvider):
     async def fetch_marine_data(self, latitude: float, longitude: float) -> OpenMeteoMarineRaw:
         """
         Executes HTTP GET against Open-Meteo Marine API and returns validated raw data.
+        Passively records operational health metrics upon success or failure.
         """
         params = self._build_params(latitude, longitude)
 
         try:
             if self._client is not None:
                 response = await self._client.get(self.base_url, params=params, timeout=self.timeout)
-                return self._process_response(response)
+                raw_data = self._process_response(response)
             else:
                 async with httpx.AsyncClient(timeout=self.timeout) as client:
                     response = await client.get(self.base_url, params=params)
-                    return self._process_response(response)
+                    raw_data = self._process_response(response)
+
+            self.health_tracker.record_success()
+            return raw_data
 
         except httpx.TimeoutException as exc:
+            self.health_tracker.record_failure(f"Upstream timeout: {exc}")
             logger.error(
                 f"[{self.provider_name}] Upstream request timed out for lat={latitude}, lon={longitude}: {exc}"
             )
@@ -108,6 +124,7 @@ class OpenMeteoMarineProvider(BaseMarineProvider):
 
         except httpx.HTTPStatusError as exc:
             status_code = exc.response.status_code
+            self.health_tracker.record_failure(f"Upstream HTTP error {status_code}")
             logger.error(
                 f"[{self.provider_name}] Upstream HTTP status error: status={status_code} for lat={latitude}, lon={longitude}"
             )
@@ -118,6 +135,7 @@ class OpenMeteoMarineProvider(BaseMarineProvider):
             ) from exc
 
         except httpx.RequestError as exc:
+            self.health_tracker.record_failure(f"Network transport error: {type(exc).__name__}")
             logger.error(
                 f"[{self.provider_name}] Network transport error for lat={latitude}, lon={longitude}: {exc}"
             )
@@ -125,6 +143,10 @@ class OpenMeteoMarineProvider(BaseMarineProvider):
                 message="Upstream marine service network transport error.",
                 provider=self.provider_name,
             ) from exc
+
+        except Exception as exc:
+            self.health_tracker.record_failure(f"Unexpected error: {type(exc).__name__}")
+            raise
 
     def _process_response(self, response: httpx.Response) -> OpenMeteoMarineRaw:
         """Processes and validates raw HTTP response into OpenMeteoMarineRaw."""

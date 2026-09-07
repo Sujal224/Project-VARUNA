@@ -1,6 +1,6 @@
 """Schemas package initialization."""
 from app.schemas.response import ApiResponse
-from app.schemas.health import HealthData
+from app.schemas.health import ComponentHealth, HealthData, ProviderHealthStatus
 from app.schemas.provenance import DataType, ProvenanceMetadata
 from app.schemas.marine import (
     CurrentMarineConditions,
@@ -27,6 +27,8 @@ from app.schemas.user import (
 __all__ = [
     "ApiResponse",
     "HealthData",
+    "ComponentHealth",
+    "ProviderHealthStatus",
     "DataType",
     "ProvenanceMetadata",
     "AuthenticatedIdentity",

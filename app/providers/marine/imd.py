@@ -19,7 +19,12 @@ from app.providers.marine.base import (
     MarineProviderError,
     MarineProviderResponseError,
     MarineProviderTimeoutError,
+    ProviderHealthTracker,
 )
+from app.schemas.health import ComponentHealth
+
+# Singleton tracker shared across provider instances to capture metrics for /health
+imd_health_tracker = ProviderHealthTracker("imd", is_configured=settings.is_imd_configured)
 
 # Documented official IMD marine endpoints
 PORT_WARNING_ENDPOINT = "/portwarning"
@@ -157,6 +162,7 @@ class IMDMarineWarningProvider:
         api_token: Optional[str] = None,
         timeout: Optional[httpx.Timeout] = None,
         client: Optional[httpx.AsyncClient] = None,
+        health_tracker: Optional[ProviderHealthTracker] = None,
     ) -> None:
         self.base_url = (base_url or settings.IMD_BASE_URL).rstrip("/")
         self.api_key = api_key if api_key is not None else settings.IMD_API_KEY
@@ -164,10 +170,16 @@ class IMDMarineWarningProvider:
         timeout_seconds = settings.IMD_TIMEOUT_SECONDS
         self.timeout = timeout or httpx.Timeout(timeout_seconds, connect=5.0)
         self._client = client
+        self.health_tracker = health_tracker or imd_health_tracker
 
     @property
     def provider_name(self) -> str:
         return "imd"
+
+    def get_health_status(self) -> ComponentHealth:
+        """Returns passive health status of IMD provider without live network queries."""
+        is_configured = bool(self.api_key and self.api_key.strip() and self.api_token and self.api_token.strip())
+        return self.health_tracker.get_status(is_configured=is_configured)
 
     def __repr__(self) -> str:
         """Sanitized representation preventing secret leakage."""
@@ -201,6 +213,7 @@ class IMDMarineWarningProvider:
         """
         Executes an authenticated HTTP GET against an IMD endpoint with bounded timeout and robust error mapping.
         Never exposes raw credentials or internal tracebacks in error messages.
+        Passively records operational health metrics upon success or failure.
         """
         headers = self._build_auth_headers()
         url = f"{self.base_url}{endpoint}"
@@ -208,13 +221,17 @@ class IMDMarineWarningProvider:
         try:
             if self._client is not None:
                 response = await self._client.get(url, params=params, headers=headers, timeout=self.timeout)
-                return self._decode_json_response(response, endpoint)
+                result = self._decode_json_response(response, endpoint)
             else:
                 async with httpx.AsyncClient(timeout=self.timeout) as client:
                     response = await client.get(url, params=params, headers=headers)
-                    return self._decode_json_response(response, endpoint)
+                    result = self._decode_json_response(response, endpoint)
+
+            self.health_tracker.record_success()
+            return result
 
         except httpx.TimeoutException as exc:
+            self.health_tracker.record_failure(f"Upstream timeout for {endpoint}")
             logger.error(f"[{self.provider_name}] Upstream request timed out for endpoint '{endpoint}'")
             raise MarineProviderTimeoutError(
                 message=f"Upstream IMD service timed out for endpoint '{endpoint}'.",
@@ -223,6 +240,7 @@ class IMDMarineWarningProvider:
 
         except httpx.HTTPStatusError as exc:
             status_code = exc.response.status_code
+            self.health_tracker.record_failure(f"Upstream HTTP error {status_code} for {endpoint}")
             logger.error(f"[{self.provider_name}] Upstream HTTP status error {status_code} for endpoint '{endpoint}'")
             raise MarineProviderResponseError(
                 message=f"Upstream IMD service returned HTTP error {status_code}.",
@@ -231,11 +249,16 @@ class IMDMarineWarningProvider:
             ) from exc
 
         except httpx.RequestError as exc:
+            self.health_tracker.record_failure(f"Network transport error for {endpoint}")
             logger.error(f"[{self.provider_name}] Network transport error for endpoint '{endpoint}': {type(exc).__name__}")
             raise MarineProviderError(
                 message="Upstream IMD service network transport error.",
                 provider=self.provider_name,
             ) from exc
+
+        except Exception as exc:
+            self.health_tracker.record_failure(f"Unexpected error: {type(exc).__name__}")
+            raise
 
     def _decode_json_response(self, response: httpx.Response, endpoint: str) -> Any:
         """Validates HTTP status and decodes JSON payload."""
