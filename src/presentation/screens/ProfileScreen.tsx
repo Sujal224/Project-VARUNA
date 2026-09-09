@@ -83,7 +83,11 @@ const SettingsItem: React.FC<SettingsItemProps> = ({
   </View>
 );
 
-export const ProfileScreen: React.FC = React.memo(() => {
+interface ProfileScreenProps {
+  onLogout?: () => void;
+}
+
+export const ProfileScreen: React.FC<ProfileScreenProps> = React.memo(({ onLogout }) => {
   const insets = useSafeAreaInsets();
   const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? 24) : 0) + 6;
 
@@ -360,7 +364,10 @@ export const ProfileScreen: React.FC = React.memo(() => {
         <TouchableOpacity
           style={styles.logoutButton}
           activeOpacity={0.82}
-          onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            if (onLogout) onLogout();
+          }}
         >
           <View style={styles.logoutLeftGroup}>
             <LogOut size={18} color="#EF4444" strokeWidth={2.2} />

@@ -22,6 +22,8 @@ import { VarunaAiScreen } from './src/presentation/screens/VarunaAiScreen';
 import { AlertsScreen } from './src/presentation/screens/AlertsScreen';
 import { ProfileScreen } from './src/presentation/screens/ProfileScreen';
 import { DiscoveryScreen } from './src/presentation/screens/DiscoveryScreen';
+import { LoginScreen } from './src/presentation/screens/LoginScreen';
+import { SignUpScreen } from './src/presentation/screens/SignUpScreen';
 import { ScreenErrorBoundary } from './src/presentation/components/common/ScreenErrorBoundary';
 
 export default function App() {
@@ -36,6 +38,8 @@ export default function App() {
   });
 
   const [timedOut, setTimedOut] = useState(Platform.OS === 'web');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authScreen, setAuthScreen] = useState<'login' | 'signup'>('login');
   const [currentTab, setCurrentTab] = useState<TabType>('home');
 
   // Lazy-mount registry: screens are mounted on first visit and persist forever
@@ -102,105 +106,133 @@ export default function App() {
         backgroundColor="transparent"
       />
 
-      {/* Persistent Atmospheric Background */}
-      <AtmosphericBackground mode="daylight" />
+      {!isAuthenticated ? (
+        authScreen === 'signup' ? (
+          <SignUpScreen
+            onSignUpSuccess={() => setIsAuthenticated(true)}
+            onNavigateLogin={() => setAuthScreen('login')}
+            onGoBack={() => setIsAuthenticated(true)}
+          />
+        ) : (
+          <LoginScreen
+            onLoginSuccess={() => setIsAuthenticated(true)}
+            onNavigateSignUp={() => setAuthScreen('signup')}
+            onForgotPassword={() => {}}
+            onGoBack={() => setIsAuthenticated(true)}
+          />
+        )
+      ) : (
+        <>
+          {/* Persistent Atmospheric Background */}
+          <AtmosphericBackground mode="daylight" />
 
-      {/* Persistent Tab Panes — screens stay mounted, hidden via display: 'none' */}
-      <View style={styles.screenWrapper}>
-        <ScreenErrorBoundary fallbackTitle="VARUNA Interface Shield Active">
+          {/* Persistent Tab Panes — screens stay mounted, hidden via display: 'none' */}
+          <View style={styles.screenWrapper}>
+            <ScreenErrorBoundary fallbackTitle="VARUNA Interface Shield Active">
 
-          {/* Home Screen (always mounted) */}
-          <View
-            style={[
-              styles.tabScreenPane,
-              currentTab === 'home' ? styles.tabScreenVisible : styles.tabScreenHidden,
-            ]}
-            pointerEvents={currentTab === 'home' ? 'auto' : 'none'}
-          >
-            <HomeScreen
-              onNavigateTab={handleSelectTab}
-              onAskAi={handleAskAi}
-            />
+              {/* Home Screen (always mounted) */}
+              <View
+                style={[
+                  styles.tabScreenPane,
+                  currentTab === 'home' ? styles.tabScreenVisible : styles.tabScreenHidden,
+                  { pointerEvents: currentTab === 'home' ? 'auto' : 'none' },
+                ]}
+              >
+                <HomeScreen
+                  onNavigateTab={handleSelectTab}
+                  onAskAi={handleAskAi}
+                  onOpenLogin={() => {
+                    setAuthScreen('login');
+                    setIsAuthenticated(false);
+                  }}
+                />
+              </View>
+
+              {/* Map Screen */}
+              {mountedTabs.map && (
+                <View
+                  style={[
+                    styles.tabScreenPane,
+                    currentTab === 'map' ? styles.tabScreenVisible : styles.tabScreenHidden,
+                    { pointerEvents: currentTab === 'map' ? 'auto' : 'none' },
+                  ]}
+                >
+                  <MapScreen onNavigateTab={handleSelectTab} />
+                </View>
+              )}
+
+              {/* AI Screen */}
+              {mountedTabs.ai && (
+                <View
+                  style={[
+                    styles.tabScreenPane,
+                    currentTab === 'ai' ? styles.tabScreenVisible : styles.tabScreenHidden,
+                    { pointerEvents: currentTab === 'ai' ? 'auto' : 'none' },
+                  ]}
+                >
+                  <VarunaAiScreen />
+                </View>
+              )}
+
+              {/* Alerts Screen */}
+              {mountedTabs.alerts && (
+                <View
+                  style={[
+                    styles.tabScreenPane,
+                    currentTab === 'alerts' ? styles.tabScreenVisible : styles.tabScreenHidden,
+                    { pointerEvents: currentTab === 'alerts' ? 'auto' : 'none' },
+                  ]}
+                >
+                  <AlertsScreen onNavigateTab={handleSelectTab} />
+                </View>
+              )}
+
+              {/* Profile Screen */}
+              {mountedTabs.profile && (
+                <View
+                  style={[
+                    styles.tabScreenPane,
+                    currentTab === 'profile' ? styles.tabScreenVisible : styles.tabScreenHidden,
+                    { pointerEvents: currentTab === 'profile' ? 'auto' : 'none' },
+                  ]}
+                >
+                  <ProfileScreen
+                    onLogout={() => {
+                      setAuthScreen('login');
+                      setIsAuthenticated(false);
+                    }}
+                  />
+                </View>
+              )}
+
+              {/* Discovery Screen */}
+              {mountedTabs.discovery && (
+                <View
+                  style={[
+                    styles.tabScreenPane,
+                    currentTab === 'discovery' ? styles.tabScreenVisible : styles.tabScreenHidden,
+                    { pointerEvents: currentTab === 'discovery' ? 'auto' : 'none' },
+                  ]}
+                >
+                  <DiscoveryScreen
+                    onNavigateTab={handleSelectTab}
+                    onAskAi={handleAskAi}
+                    onGoBack={handleGoBackFromDiscovery}
+                  />
+                </View>
+              )}
+
+            </ScreenErrorBoundary>
           </View>
 
-          {/* Map Screen */}
-          {mountedTabs.map && (
-            <View
-              style={[
-                styles.tabScreenPane,
-                currentTab === 'map' ? styles.tabScreenVisible : styles.tabScreenHidden,
-              ]}
-              pointerEvents={currentTab === 'map' ? 'auto' : 'none'}
-            >
-              <MapScreen onNavigateTab={handleSelectTab} />
-            </View>
-          )}
-
-          {/* AI Screen */}
-          {mountedTabs.ai && (
-            <View
-              style={[
-                styles.tabScreenPane,
-                currentTab === 'ai' ? styles.tabScreenVisible : styles.tabScreenHidden,
-              ]}
-              pointerEvents={currentTab === 'ai' ? 'auto' : 'none'}
-            >
-              <VarunaAiScreen />
-            </View>
-          )}
-
-          {/* Alerts Screen */}
-          {mountedTabs.alerts && (
-            <View
-              style={[
-                styles.tabScreenPane,
-                currentTab === 'alerts' ? styles.tabScreenVisible : styles.tabScreenHidden,
-              ]}
-              pointerEvents={currentTab === 'alerts' ? 'auto' : 'none'}
-            >
-              <AlertsScreen onNavigateTab={handleSelectTab} />
-            </View>
-          )}
-
-          {/* Profile Screen */}
-          {mountedTabs.profile && (
-            <View
-              style={[
-                styles.tabScreenPane,
-                currentTab === 'profile' ? styles.tabScreenVisible : styles.tabScreenHidden,
-              ]}
-              pointerEvents={currentTab === 'profile' ? 'auto' : 'none'}
-            >
-              <ProfileScreen />
-            </View>
-          )}
-
-          {/* Discovery Screen */}
-          {mountedTabs.discovery && (
-            <View
-              style={[
-                styles.tabScreenPane,
-                currentTab === 'discovery' ? styles.tabScreenVisible : styles.tabScreenHidden,
-              ]}
-              pointerEvents={currentTab === 'discovery' ? 'auto' : 'none'}
-            >
-              <DiscoveryScreen
-                onNavigateTab={handleSelectTab}
-                onAskAi={handleAskAi}
-                onGoBack={handleGoBackFromDiscovery}
-              />
-            </View>
-          )}
-
-        </ScreenErrorBoundary>
-      </View>
-
-      {/* Floating Glass Bottom Navigation */}
-      <BottomNavBar
-        currentTab={currentTab}
-        onSelectTab={handleSelectTab}
-        mode="daylight"
-      />
+          {/* Floating Glass Bottom Navigation */}
+          <BottomNavBar
+            currentTab={currentTab}
+            onSelectTab={handleSelectTab}
+            mode="daylight"
+          />
+        </>
+      )}
     </SafeAreaProvider>
   );
 }

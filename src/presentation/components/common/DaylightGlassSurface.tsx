@@ -9,7 +9,14 @@ import Svg, {
   Stop as SvgStop,
 } from 'react-native-svg';
 
-export type GlassTone = 'default' | 'card' | 'chip' | 'liquid-glass' | 'textured-liquid-glass';
+export type GlassTone =
+  | 'default'
+  | 'card'
+  | 'chip'
+  | 'liquid-glass'
+  | 'textured-liquid-glass'
+  | 'translucent-glass'
+  | 'frosted-marine';
 
 interface DaylightGlassSurfaceProps {
   borderRadius?: number;
@@ -18,12 +25,13 @@ interface DaylightGlassSurfaceProps {
   showCaustics?: boolean;
   style?: StyleProp<ViewStyle>;
   tone?: GlassTone;
+  backgroundOpacity?: number;
 }
 
 /**
  * Ultra-Premium Apple iOS Textured Liquid Glass Surface for Daylight UI
  * Features:
- * - High-opacity frosted volume body ensuring cards never become transparent blue
+ * - High-opacity or translucent frosted volume body ensuring cards refract light naturally
  * - Native BlurView frosted optical refraction + Web backdrop-filter
  * - Apple iOS specular edge bevel with razor-sharp top highlight
  * - Diagonal caustic light refraction capturing optical glass thickness
@@ -36,12 +44,23 @@ export const DaylightGlassSurface: React.FC<DaylightGlassSurfaceProps> = ({
   showCaustics = true,
   style,
   tone = 'textured-liquid-glass',
+  backgroundOpacity,
 }) => {
-  const isTextured = tone === 'textured-liquid-glass' || tone === 'liquid-glass';
+  const isTranslucent = tone === 'translucent-glass' || tone === 'frosted-marine';
+  const isTextured =
+    tone === 'textured-liquid-glass' ||
+    tone === 'liquid-glass' ||
+    isTranslucent;
 
-  // Luminous, high-opacity frosted glass volume colors
+  // Luminous, frosted glass volume colors
   const gradientColors =
-    tone === 'textured-liquid-glass'
+    isTranslucent
+      ? [
+          'rgba(255, 255, 255, 0.62)',
+          'rgba(238, 248, 255, 0.42)',
+          'rgba(215, 238, 255, 0.28)',
+        ]
+      : tone === 'textured-liquid-glass'
       ? [
           'rgba(255, 255, 255, 0.94)',
           'rgba(244, 250, 255, 0.88)',
@@ -70,6 +89,15 @@ export const DaylightGlassSurface: React.FC<DaylightGlassSurfaceProps> = ({
           'rgba(228, 244, 255, 0.90)',
         ];
 
+  const defaultBg = isTranslucent
+    ? 'rgba(255, 255, 255, 0.45)'
+    : 'rgba(255, 255, 255, 0.90)';
+
+  const surfaceBgColor =
+    backgroundOpacity !== undefined
+      ? `rgba(255, 255, 255, ${backgroundOpacity})`
+      : defaultBg;
+
   return (
     <View
       style={[
@@ -77,7 +105,7 @@ export const DaylightGlassSurface: React.FC<DaylightGlassSurfaceProps> = ({
         {
           borderRadius,
           overflow: 'hidden',
-          backgroundColor: 'rgba(255, 255, 255, 0.90)',
+          backgroundColor: surfaceBgColor,
           ...(Platform.OS === 'web'
             ? ({
                 backdropFilter: 'blur(28px) saturate(190%) contrast(102%)',
@@ -107,12 +135,21 @@ export const DaylightGlassSurface: React.FC<DaylightGlassSurfaceProps> = ({
       {/* 3. Diagonal Caustic Light Gleam for Liquid Glass Thickness */}
       {isTextured && (
         <LinearGradient
-          colors={[
-            'rgba(255, 255, 255, 0.70)',
-            'rgba(255, 255, 255, 0.18)',
-            'rgba(186, 230, 253, 0.24)',
-            'transparent',
-          ]}
+          colors={
+            isTranslucent
+              ? [
+                  'rgba(255, 255, 255, 0.45)',
+                  'rgba(255, 255, 255, 0.12)',
+                  'rgba(186, 230, 253, 0.16)',
+                  'transparent',
+                ]
+              : [
+                  'rgba(255, 255, 255, 0.70)',
+                  'rgba(255, 255, 255, 0.18)',
+                  'rgba(186, 230, 253, 0.24)',
+                  'transparent',
+                ]
+          }
           start={{ x: 0, y: 0 }}
           end={{ x: 0.9, y: 0.95 }}
           style={StyleSheet.absoluteFill}
@@ -122,12 +159,21 @@ export const DaylightGlassSurface: React.FC<DaylightGlassSurfaceProps> = ({
       {/* 4. Apple iOS Top Specular Glass Reflection Sheen */}
       {showSpecular && (
         <LinearGradient
-          colors={[
-            'rgba(255, 255, 255, 0.98)',
-            'rgba(255, 255, 255, 0.40)',
-            'rgba(255, 255, 255, 0.05)',
-            'transparent',
-          ]}
+          colors={
+            isTranslucent
+              ? [
+                  'rgba(255, 255, 255, 0.85)',
+                  'rgba(255, 255, 255, 0.28)',
+                  'rgba(255, 255, 255, 0.04)',
+                  'transparent',
+                ]
+              : [
+                  'rgba(255, 255, 255, 0.98)',
+                  'rgba(255, 255, 255, 0.40)',
+                  'rgba(255, 255, 255, 0.05)',
+                  'transparent',
+                ]
+          }
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 0.55 }}
           style={StyleSheet.absoluteFill}
@@ -144,11 +190,11 @@ export const DaylightGlassSurface: React.FC<DaylightGlassSurfaceProps> = ({
               {
                 borderRadius,
                 borderWidth: 1.2,
-                borderColor: 'rgba(255, 255, 255, 0.95)',
+                borderColor: isTranslucent ? 'rgba(255, 255, 255, 0.82)' : 'rgba(255, 255, 255, 0.95)',
                 borderTopColor: '#FFFFFF',
-                borderLeftColor: 'rgba(255, 255, 255, 0.96)',
-                borderRightColor: 'rgba(255, 255, 255, 0.80)',
-                borderBottomColor: 'rgba(255, 255, 255, 0.65)',
+                borderLeftColor: isTranslucent ? 'rgba(255, 255, 255, 0.90)' : 'rgba(255, 255, 255, 0.96)',
+                borderRightColor: isTranslucent ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 255, 255, 0.80)',
+                borderBottomColor: isTranslucent ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.65)',
               },
             ]}
           />

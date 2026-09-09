@@ -27,6 +27,7 @@ import {
   Gauge,
   Shield,
   Radio,
+  LogIn,
 } from 'lucide-react-native';
 import Svg, {
   Path,
@@ -88,11 +89,13 @@ const WeatherSunCloud: React.FC<{ size?: number }> = ({ size = 36 }) => {
 interface HomeScreenProps {
   onNavigateTab: (tab: TabType) => void;
   onAskAi: (query?: string) => void;
+  onOpenLogin?: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
   onNavigateTab,
   onAskAi,
+  onOpenLogin,
 }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -234,6 +237,26 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                 showCaustics={false}
               />
               <User size={18} color="#0E1E38" strokeWidth={2.0} />
+            </TouchableOpacity>
+
+            {/* Frosted Login Screen Preview Button */}
+            <TouchableOpacity
+              accessibilityLabel="Login Page"
+              activeOpacity={0.7}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (onOpenLogin) onOpenLogin();
+              }}
+              style={styles.frostedIconButton}
+            >
+              <DaylightGlassSurface
+                borderRadius={19}
+                intensity={Platform.OS === 'ios' ? 70 : 50}
+                tone="chip"
+                showSpecular={true}
+                showCaustics={false}
+              />
+              <LogIn size={17} color="#2563EB" strokeWidth={2.1} />
             </TouchableOpacity>
           </View>
         </View>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Animated, Easing, StyleProp, ViewStyle } from 'react-native';
+import { View, StyleSheet, Animated, Easing, StyleProp, ViewStyle, Platform } from 'react-native';
 import Svg, {
   Defs,
   LinearGradient,
@@ -145,15 +145,17 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
         </SvgText>
 
         {/* 2. Seamless Specular Beam Sweeping Across Letterforms */}
-        <G mask={`url(#${maskId})`}>
-          <AnimatedRect
-            x={shimmerX}
-            y="0"
-            width={bandWidth}
-            height={textHeight}
-            fill={`url(#${glowId})`}
-          />
-        </G>
+        {Platform.OS !== 'web' ? (
+          <G mask={`url(#${maskId})`}>
+            <AnimatedRect
+              x={shimmerX}
+              y="0"
+              width={bandWidth}
+              height={textHeight}
+              fill={`url(#${glowId})`}
+            />
+          </G>
+        ) : null}
       </Svg>
     </View>
   );
