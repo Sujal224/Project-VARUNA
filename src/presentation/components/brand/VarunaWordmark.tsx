@@ -77,8 +77,8 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
               styles.brandText,
               {
                 color,
-                fontSize: 17 * scale,
-                letterSpacing: 7.2 * scale,
+                fontSize: Math.max(13, 18.5 * scale),
+                letterSpacing: Math.max(4.5, 7.2 * scale),
               },
             ]}
           >
@@ -90,8 +90,9 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
                 styles.taglineTextTypo,
                 {
                   color: subtextColor,
-                  fontSize: 7.5 * scale,
-                  letterSpacing: 3.0 * scale,
+                  fontSize: Math.max(8.5, 12 * scale),
+                  letterSpacing: Math.max(2.0, 3.2 * scale),
+                  lineHeight: Math.max(11, 14 * scale),
                 },
               ]}
             >
@@ -161,8 +162,9 @@ export const VarunaWordmark: React.FC<VarunaWordmarkProps> = ({
                   styles.taglineText,
                   {
                     color: subtextColor,
-                    fontSize: Math.max(7.2, 10.5 * scale),
-                    letterSpacing: Math.max(1.6, 2.2 * scale),
+                    fontSize: Math.max(8.5, 12 * scale),
+                    letterSpacing: Math.max(2.0, 2.8 * scale),
+                    lineHeight: Math.max(11, 14 * scale),
                   },
                 ]}
               >
@@ -194,9 +196,9 @@ const styles = StyleSheet.create({
   },
   taglineTextTypo: {
     fontFamily: 'Inter_600SemiBold',
-    marginTop: 2,
-    lineHeight: 10,
-    opacity: 0.9,
+    marginTop: 2.5,
+    lineHeight: 12,
+    opacity: 0.95,
   },
   svgWordmark: {
     overflow: 'visible',

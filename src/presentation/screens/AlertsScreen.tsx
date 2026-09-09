@@ -263,7 +263,7 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = React.memo(({ onNavigat
             </TouchableOpacity>
           </View>
 
-          {/* Discover Pill Button */}
+          {/* Discover Pill Button (Frosted Daylight Marine Glass) */}
           <TouchableOpacity
             style={styles.discoverButton}
             activeOpacity={0.82}
@@ -272,9 +272,18 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = React.memo(({ onNavigat
               onNavigateTab?.('discovery');
             }}
           >
-            <Compass size={16} color="#FFFFFF" strokeWidth={2.0} />
-            <Text style={styles.discoverButtonText}>Discover</Text>
-            <ChevronRight size={14} color="#FFFFFF" strokeWidth={2.4} />
+            <LinearGradient
+              colors={['rgba(255, 255, 255, 0.96)', 'rgba(224, 242, 254, 0.88)']}
+              start={{ x: 0.0, y: 0.0 }}
+              end={{ x: 1.0, y: 1.0 }}
+              style={styles.discoverGlassGradient}
+            >
+              <View style={styles.discoverIconCircle}>
+                <Compass size={14} color="#0066FF" strokeWidth={2.3} />
+              </View>
+              <Text style={styles.discoverButtonText}>Discover</Text>
+              <ChevronRight size={13} color="#0066FF" strokeWidth={2.4} />
+            </LinearGradient>
           </TouchableOpacity>
         </View>
 
@@ -392,7 +401,7 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = React.memo(({ onNavigat
               </Text>
             </View>
 
-            {/* White Pill Button */}
+            {/* Frosted Glass Pill Button */}
             <TouchableOpacity
               style={styles.bannerPillButton}
               activeOpacity={0.85}
@@ -402,7 +411,7 @@ export const AlertsScreen: React.FC<AlertsScreenProps> = React.memo(({ onNavigat
               }}
             >
               <Text style={styles.bannerPillText}>Discover</Text>
-              <ChevronRight size={12} color="#1D64EC" strokeWidth={2.6} />
+              <ChevronRight size={12} color="#0066FF" strokeWidth={2.6} />
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
@@ -517,27 +526,42 @@ const styles = StyleSheet.create({
   },
   discoverButton: {
     height: 44,
-    paddingHorizontal: 14,
     borderRadius: 22,
-    backgroundColor: '#2563EB',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    shadowColor: '#2563EB',
+    borderWidth: 1.2,
+    borderColor: '#FFFFFF',
+    overflow: 'hidden',
+    shadowColor: '#0E2442',
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.32,
-    shadowRadius: 8,
+    shadowOpacity: 0.09,
+    shadowRadius: 10,
     elevation: 3,
     ...(Platform.OS === 'web'
       ? ({
-        boxShadow: '0 4px 12px rgba(37, 99, 235, 0.30)',
+        boxShadow: '0 3px 12px rgba(0, 102, 255, 0.12), 0 1px 2px rgba(255, 255, 255, 0.95)',
       } as any)
       : {}),
+  },
+  discoverGlassGradient: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 11,
+    gap: 6,
+  },
+  discoverIconCircle: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: 'rgba(0, 102, 255, 0.09)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 102, 255, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   discoverButtonText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 12.5,
-    color: '#FFFFFF',
+    color: '#0E2442',
   },
 
   /* 4. 4-Column Stat Summary Card */
@@ -873,22 +897,24 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.9)',
   },
   bannerPillButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderRadius: 16,
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.95)',
     paddingVertical: 6,
     paddingHorizontal: 11,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    shadowColor: '#000',
+    gap: 4,
+    shadowColor: '#0E2442',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOpacity: 0.14,
+    shadowRadius: 6,
+    elevation: 3,
   },
   bannerPillText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 11,
-    color: '#1D64EC',
+    color: '#0066FF',
   },
 });

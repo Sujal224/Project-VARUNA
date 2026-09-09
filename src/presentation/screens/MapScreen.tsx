@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,11 @@ import {
   Platform,
   StatusBar,
   Image,
+  Animated,
+  PanResponder,
+  LayoutAnimation,
+  UIManager,
+  ScrollView,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,6 +23,7 @@ import {
   Crosshair,
   Layers,
   ChevronDown,
+  ChevronUp,
   Compass,
   Plus,
   Minus,
@@ -28,7 +34,12 @@ import {
   Ship,
   Globe,
   Bell,
+  RefreshCw,
 } from 'lucide-react-native';
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 import * as Haptics from '../../utils/haptics';
 import { VarunaWordmark } from '../components/brand/VarunaWordmark';
 import {
@@ -83,11 +94,97 @@ export const MapScreen: React.FC<MapScreenProps> = React.memo(({ onNavigateTab }
     targetSpecies: ['Yellowfin Tuna', 'Skipjack', 'Indian Mackerel'],
   };
 
+  // ── GPS Refresh State & Animation ──
+  const [isRefreshingGps, setIsRefreshingGps] = useState(false);
+  const spinAnim = useRef(new Animated.Value(0)).current;
+
+  // ── Lower Toggle Bar (PFZ Sheet) Collapse & Gestures ──
+  const [isSheetCollapsed, setIsSheetCollapsed] = useState(false);
+  const chevronAnim = useRef(new Animated.Value(0)).current;
+
+  const toggleSheet = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    const willCollapse = !isSheetCollapsed;
+    setIsSheetCollapsed(willCollapse);
+    Animated.timing(chevronAnim, {
+      toValue: willCollapse ? 1 : 0,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const collapseSheet = () => {
+    if (!isSheetCollapsed) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setIsSheetCollapsed(true);
+      Animated.timing(chevronAnim, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
+
+  const expandSheet = () => {
+    if (isSheetCollapsed) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setIsSheetCollapsed(false);
+      Animated.timing(chevronAnim, {
+        toValue: 0,
+        duration: 220,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
+
+  const chevronRotate = chevronAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '180deg'],
+  });
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 10,
+      onPanResponderRelease: (_, gesture) => {
+        if (gesture.dy > 20) {
+          collapseSheet();
+        } else if (gesture.dy < -20) {
+          expandSheet();
+        }
+      },
+    })
+  ).current;
+
   const handleLocateMe = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setFocusTarget({ lat: userLat, lng: userLng });
     setZoomLevel(1.0);
   };
+
+  const handleRefreshGps = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setIsRefreshingGps(true);
+    spinAnim.setValue(0);
+    Animated.timing(spinAnim, {
+      toValue: 1,
+      duration: 650,
+      useNativeDriver: true,
+    }).start(() => setIsRefreshingGps(false));
+
+    // Re-lock to GPS hardware telemetry & refocus
+    telemetry.resetToGps();
+    telemetry.refresh();
+    handleLocateMe();
+  };
+
+  const spinInterpolate = spinAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
 
   const handleFocusPfz = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -159,15 +256,17 @@ export const MapScreen: React.FC<MapScreenProps> = React.memo(({ onNavigateTab }
           </View>
 
           <View style={styles.headerRightActions}>
-            {/* GPS Locked Status Pill */}
+            {/* Live GPS Refresh Action Pill */}
             <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={handleLocateMe}
+              accessibilityLabel="Refresh GPS"
+              activeOpacity={0.75}
+              onPress={handleRefreshGps}
               style={styles.gpsStatusPill}
             >
-              <Crosshair size={13} color="#0066FF" strokeWidth={2.2} />
-              <Text style={styles.gpsStatusText}>GPS Locked</Text>
-              <View style={styles.gpsGreenDot} />
+              <Animated.View style={{ transform: [{ rotate: spinInterpolate }] }}>
+                <RefreshCw size={12.5} color="#0066FF" strokeWidth={2.4} />
+              </Animated.View>
+              <Text style={styles.gpsStatusText}>Refresh</Text>
             </TouchableOpacity>
 
             {/* Bell Notification Button */}
@@ -370,98 +469,134 @@ export const MapScreen: React.FC<MapScreenProps> = React.memo(({ onNavigateTab }
         </TouchableOpacity>
       </View>
 
-      {/* 7. Bottom Floating Nearest Potential Fishing Zone (PFZ) Sheet */}
+      {/* 7. Bottom Floating Nearest Potential Fishing Zone (PFZ) Sheet (Scrolldownable & Collapsible) */}
       <View style={styles.bottomSheetContainer}>
-        {/* Drag Pill Handle */}
-        <View style={styles.dragHandle} />
+        {/* Drag Pill Handle Area */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={toggleSheet}
+          style={styles.dragHandleTouchArea}
+          {...panResponder.panHandlers}
+        >
+          <View style={styles.dragHandle} />
+        </TouchableOpacity>
 
-        {/* Header Row */}
-        <View style={styles.sheetHeaderRow}>
+        {/* Header Row (Tappable + Gestures to scroll down / collapse or toggle) */}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={toggleSheet}
+          style={styles.sheetHeaderRow}
+          {...panResponder.panHandlers}
+        >
           <View style={styles.sheetHeaderLeft}>
             <View style={styles.fishIconCircle}>
-              <Fish size={21} color="#0284C7" strokeWidth={2.0} />
+              <Fish size={20} color="#0284C7" strokeWidth={2.0} />
             </View>
             <View style={styles.headerTextCol}>
-              <Text style={styles.sheetTitle}>Nearest Potential Fishing Zone</Text>
-              <Text style={styles.sheetSubtitle}>Live Satellite Upwelling Front</Text>
+              <Text style={styles.sheetTitle} numberOfLines={1}>Nearest Potential Fishing Zone</Text>
+              <Text style={styles.sheetSubtitle} numberOfLines={1}>Live Satellite Upwelling Front</Text>
             </View>
           </View>
 
-          <View style={styles.matchBadge}>
-            <Text style={styles.matchBadgeText}>{pfzTarget.matchPercent}% Match</Text>
-          </View>
-        </View>
-
-        {/* Inner Thermal Front Card */}
-        <View style={styles.thermalCard}>
-          {/* Title & Focus on Map Row */}
-          <View style={styles.thermalCardTopRow}>
-            <View>
-              <Text style={styles.thermalTitle}>{pfzTarget.name}</Text>
-              <Text style={styles.thermalCoords}>{pfzTarget.coordinates}</Text>
+          <View style={styles.sheetHeaderRight}>
+            <View style={styles.matchBadge}>
+              <Text style={styles.matchBadgeText}>{pfzTarget.matchPercent}% Match</Text>
             </View>
-
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={handleFocusPfz}
-              style={styles.focusButton}
-            >
-              <Navigation size={13} color="#1D4ED8" strokeWidth={2.3} />
-              <Text style={styles.focusButtonText}>Focus on Map</Text>
-            </TouchableOpacity>
+            <View style={styles.sheetChevronWell}>
+              <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
+                <ChevronDown size={16} color="#0284C7" strokeWidth={2.4} />
+              </Animated.View>
+            </View>
           </View>
+        </TouchableOpacity>
 
-          {/* 3-Column Metrics Readout */}
-          <View style={styles.metricsRow}>
-            {/* Col 1: Distance / Bearing */}
-            <View style={styles.metricItem}>
-              <View style={styles.metricLabelRow}>
-                <Navigation size={11} color="#2563EB" strokeWidth={2.2} style={{ transform: [{ rotate: '45deg' }] }} />
-                <Text style={styles.metricLabelText}>Distance / Bearing</Text>
+        {/* Collapsible Body Content: Thermal Card & Species Row (Scrollable on small screens) */}
+        {!isSheetCollapsed && (
+          <ScrollView
+            style={styles.sheetScrollBody}
+            contentContainerStyle={styles.sheetScrollContent}
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+            nestedScrollEnabled={true}
+          >
+            {/* Inner Thermal Front Card */}
+            <View style={styles.thermalCard}>
+              {/* Title & Focus on Map Row */}
+              <View style={styles.thermalCardTopRow}>
+                <View>
+                  <Text style={styles.thermalTitle}>{pfzTarget.name}</Text>
+                  <Text style={styles.thermalCoords}>{pfzTarget.coordinates}</Text>
+                </View>
+
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={handleFocusPfz}
+                  style={styles.focusButton}
+                >
+                  <Navigation size={13} color="#1D4ED8" strokeWidth={2.3} />
+                  <Text style={styles.focusButtonText}>Focus on Map</Text>
+                </TouchableOpacity>
               </View>
-              <Text style={styles.metricMainValue}>
-                {pfzTarget.distanceNm} <Text style={styles.metricUnitValue}>({pfzTarget.bearingDeg})</Text>
-              </Text>
-              <Text style={styles.metricSubValue}>~{pfzTarget.etaMins} mins ETA</Text>
+
+              {/* 3-Column Metrics Readout */}
+              <View style={styles.metricsRow}>
+                {/* Col 1: Distance / Bearing (Premium Nautical Compass) */}
+                <View style={styles.metricItem}>
+                  <View style={styles.metricLabelRow}>
+                    <View style={styles.metricIconPill}>
+                      <Compass size={11} color="#0066FF" strokeWidth={2.3} />
+                    </View>
+                    <Text style={styles.metricLabelText}>Distance / Bearing</Text>
+                  </View>
+                  <Text style={styles.metricMainValue}>
+                    {pfzTarget.distanceNm} <Text style={styles.metricUnitValue}>({pfzTarget.bearingDeg})</Text>
+                  </Text>
+                  <Text style={styles.metricSubValue}>~{pfzTarget.etaMins} mins ETA</Text>
+                </View>
+
+                <View style={styles.metricDivider} />
+
+                {/* Col 2: Thermal SST Front */}
+                <View style={styles.metricItem}>
+                  <View style={styles.metricLabelRow}>
+                    <View style={styles.metricIconPill}>
+                      <Waves size={11} color="#0066FF" strokeWidth={2.2} />
+                    </View>
+                    <Text style={styles.metricLabelText}>Thermal SST Front</Text>
+                  </View>
+                  <Text style={styles.metricMainValue}>{pfzTarget.seaTemp}</Text>
+                  <Text style={styles.metricSubValue}>{pfzTarget.tempStatus}</Text>
+                </View>
+
+                <View style={styles.metricDivider} />
+
+                {/* Col 3: Seabed Depth */}
+                <View style={styles.metricItem}>
+                  <View style={styles.metricLabelRow}>
+                    <View style={styles.metricIconPill}>
+                      <Anchor size={11} color="#0066FF" strokeWidth={2.2} />
+                    </View>
+                    <Text style={styles.metricLabelText}>Seabed Depth</Text>
+                  </View>
+                  <Text style={styles.metricMainValue}>{pfzTarget.depthM}</Text>
+                  <Text style={styles.metricSubValue}>{pfzTarget.chlorophyll}</Text>
+                </View>
+              </View>
             </View>
 
-            <View style={styles.metricDivider} />
-
-            {/* Col 2: Thermal SST Front */}
-            <View style={styles.metricItem}>
-              <View style={styles.metricLabelRow}>
-                <Waves size={11} color="#2563EB" strokeWidth={2.2} />
-                <Text style={styles.metricLabelText}>Thermal SST Front</Text>
+            {/* Target Species Pills Row */}
+            <View style={styles.speciesRow}>
+              <Text style={styles.speciesLabel}>Target Species:</Text>
+              <View style={styles.speciesChipsList}>
+                {pfzTarget.targetSpecies.map((species, idx) => (
+                  <View key={idx} style={styles.speciesChip}>
+                    <Text style={styles.speciesChipText}>{species}</Text>
+                  </View>
+                ))}
               </View>
-              <Text style={styles.metricMainValue}>{pfzTarget.seaTemp}</Text>
-              <Text style={styles.metricSubValue}>{pfzTarget.tempStatus}</Text>
             </View>
-
-            <View style={styles.metricDivider} />
-
-            {/* Col 3: Seabed Depth */}
-            <View style={styles.metricItem}>
-              <View style={styles.metricLabelRow}>
-                <Anchor size={11} color="#2563EB" strokeWidth={2.2} />
-                <Text style={styles.metricLabelText}>Seabed Depth</Text>
-              </View>
-              <Text style={styles.metricMainValue}>{pfzTarget.depthM}</Text>
-              <Text style={styles.metricSubValue}>{pfzTarget.chlorophyll}</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Target Species Pills Row */}
-        <View style={styles.speciesRow}>
-          <Text style={styles.speciesLabel}>Target Species:</Text>
-          <View style={styles.speciesChipsList}>
-            {pfzTarget.targetSpecies.map((species, idx) => (
-              <View key={idx} style={styles.speciesChip}>
-                <Text style={styles.speciesChipText}>{species}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
+          </ScrollView>
+        )}
       </View>
 
       {/* Location Search Modal */}
@@ -524,7 +659,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.2,
     borderColor: '#FFFFFF',
     borderRadius: 20,
-    paddingHorizontal: 12,
+    paddingHorizontal: 13,
     paddingVertical: 7,
     shadowColor: '#0E2442',
     shadowOffset: { width: 0, height: 2 },
@@ -536,12 +671,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     fontSize: 11.5,
     color: '#0E2442',
-  },
-  gpsGreenDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#10B981',
   },
   circleIconButton: {
     width: 38,
@@ -790,44 +919,50 @@ const styles = StyleSheet.create({
     left: 12,
     right: 12,
     bottom: Platform.OS === 'ios' ? 98 : 88,
-    backgroundColor: 'rgba(255, 255, 255, 0.96)',
-    borderRadius: 28,
+    backgroundColor: 'rgba(255, 255, 255, 0.97)',
+    borderRadius: 24,
     borderWidth: 1.2,
     borderColor: '#FFFFFF',
     paddingHorizontal: 14,
-    paddingTop: 10,
-    paddingBottom: 12,
+    paddingTop: 8,
+    paddingBottom: 10,
     shadowColor: '#0E2442',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.12,
     shadowRadius: 18,
     elevation: 6,
     zIndex: 85,
+    overflow: 'hidden',
+  },
+  dragHandleTouchArea: {
+    width: '100%',
+    paddingVertical: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dragHandle: {
     width: 36,
     height: 4,
     borderRadius: 2,
     backgroundColor: '#CBD5E1',
-    alignSelf: 'center',
-    marginBottom: 8,
   },
   sheetHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    paddingVertical: 2,
   },
   sheetHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 9,
     flex: 1,
+    marginRight: 8,
   },
   fishIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: '#E0F2FE',
     alignItems: 'center',
     justifyContent: 'center',
@@ -837,25 +972,47 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 14.5,
+    fontSize: 13.5,
     color: '#0E1E38',
   },
   sheetSubtitle: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 11,
+    fontSize: 10.5,
     color: '#64748B',
     marginTop: 1,
+  },
+  sheetHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  sheetChevronWell: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#F0F7FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E0F2FE',
   },
   matchBadge: {
     backgroundColor: '#DCFCE7',
     borderRadius: 12,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 4,
   },
   matchBadgeText: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 11,
+    fontSize: 10.5,
     color: '#15803D',
+  },
+  sheetScrollBody: {
+    maxHeight: 280,
+    marginTop: 8,
+  },
+  sheetScrollContent: {
+    paddingBottom: 2,
   },
 
   /* Inner Thermal Card */
@@ -913,12 +1070,20 @@ const styles = StyleSheet.create({
   metricLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginBottom: 2,
+    gap: 4.5,
+    marginBottom: 3,
+  },
+  metricIconPill: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#EFF6FF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   metricLabelText: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 10,
+    fontFamily: 'Inter_500Medium',
+    fontSize: 9.5,
     color: '#64748B',
   },
   metricMainValue: {

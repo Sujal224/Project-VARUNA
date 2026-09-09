@@ -313,20 +313,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
             </View>
           </View>
 
-          {/* Bottom Button: View detailed marine forecast */}
+          {/* Bottom Button: View detailed marine forecast (Seamless Frosted Daylight Glass Pill) */}
           <TouchableOpacity
-            activeOpacity={0.8}
+            activeOpacity={0.82}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               onNavigateTab('map');
             }}
             style={styles.detailedForecastButton}
           >
-            <View style={styles.detailedForecastLeft}>
-              <Radio size={14} color="#0066FF" strokeWidth={2.4} />
-              <Text style={styles.detailedForecastText}>View detailed marine forecast</Text>
-            </View>
-            <ChevronRight size={14} color="#0066FF" strokeWidth={2.4} />
+            <LinearGradient
+              colors={['rgba(255, 255, 255, 0.96)', 'rgba(224, 242, 254, 0.88)']}
+              start={{ x: 0.0, y: 0.0 }}
+              end={{ x: 1.0, y: 1.0 }}
+              style={styles.detailedForecastGradient}
+            >
+              <View style={styles.detailedForecastLeft}>
+                <Radio size={14} color="#0066FF" strokeWidth={2.4} />
+                <Text style={styles.detailedForecastText}>View detailed marine forecast</Text>
+              </View>
+              <ChevronRight size={14} color="#0066FF" strokeWidth={2.4} />
+            </LinearGradient>
           </TouchableOpacity>
         </View>
 
@@ -745,26 +752,42 @@ const styles = StyleSheet.create({
     color: '#0E1E38',
   },
   detailedForecastButton: {
+    borderRadius: 18,
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.95)',
+    borderTopColor: '#FFFFFF',
+    overflow: 'hidden',
+    shadowColor: '#0066FF',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    ...(Platform.OS === 'web'
+      ? ({
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
+        boxShadow: '0 2px 10px rgba(0, 102, 255, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.95)',
+      } as any)
+      : {}),
+  },
+  detailedForecastGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0, 102, 255, 0.05)',
-    borderRadius: 16,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 102, 255, 0.12)',
-    zIndex: 2,
+    width: '100%',
   },
   detailedForecastLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
+    backgroundColor: 'transparent',
   },
   detailedForecastText: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 12,
+    fontSize: 12.5,
     color: '#0066FF',
+    backgroundColor: 'transparent',
   },
 
   /* 4. Ask VARUNA Intelligence Capsule */

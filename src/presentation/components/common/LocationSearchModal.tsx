@@ -1,5 +1,6 @@
 /**
  * VARUNA Location Search & Port Selector Modal
+ * Styled in the signature VARUNA Daylight Marine Glass discipline.
  * Powered by Open-Meteo Geocoding, Indian Maritime Port Directory, and Live GPS Sync.
  */
 
@@ -20,18 +21,18 @@ import {
 import {
   Search,
   X,
-  MapPin,
   Anchor,
   Compass,
-  Navigation,
+  Crosshair,
   Check,
   Globe,
-  Radio,
+  ChevronRight,
 } from 'lucide-react-native';
 import * as Haptics from '../../../utils/haptics';
 import { LocationSearchResult } from '../../../domain/models/location';
 import { mapRepository } from '../../../data/repositories/mapRepository';
 import { Coordinates } from '../../../domain/models/mapIntelligence';
+import { DaylightGlassSurface } from './DaylightGlassSurface';
 
 interface LocationSearchModalProps {
   visible: boolean;
@@ -140,6 +141,13 @@ export const LocationSearchModal: React.FC<LocationSearchModalProps> = ({
         </TouchableWithoutFeedback>
 
         <View style={styles.modalSheet}>
+          <DaylightGlassSurface
+            borderRadius={28}
+            intensity={Platform.OS === 'ios' ? 85 : 65}
+            tone="textured-liquid-glass"
+            showSpecular={true}
+          />
+
           {/* Handle Drag Bar */}
           <View style={styles.dragHandleContainer}>
             <View style={styles.dragHandle} />
@@ -158,30 +166,30 @@ export const LocationSearchModal: React.FC<LocationSearchModalProps> = ({
               onPress={onClose}
               style={styles.closeButton}
             >
-              <X size={18} color="#8da2be" />
+              <X size={17} color="#0E1E38" strokeWidth={2.2} />
             </TouchableOpacity>
           </View>
 
           {/* Search Input Bar */}
           <View style={styles.searchBar}>
-            <Search size={18} color="#00e5ff" style={styles.searchIcon} />
+            <Search size={18} color="#0066FF" strokeWidth={2.2} style={styles.searchIcon} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search port, city, or '17.38, 83.25'..."
-              placeholderTextColor="#8da2be"
+              placeholderTextColor="#8EA4BF"
               value={query}
               onChangeText={handleQueryChange}
               autoFocus
               returnKeyType="search"
             />
             {isLoading ? (
-              <ActivityIndicator size="small" color="#00e5ff" style={styles.clearButton} />
+              <ActivityIndicator size="small" color="#0066FF" style={styles.clearButton} />
             ) : query.length > 0 ? (
               <TouchableOpacity
                 onPress={() => handleQueryChange('')}
                 style={styles.clearButton}
               >
-                <X size={16} color="#8da2be" />
+                <X size={16} color="#64748B" strokeWidth={2.2} />
               </TouchableOpacity>
             ) : null}
           </View>
@@ -213,7 +221,8 @@ export const LocationSearchModal: React.FC<LocationSearchModalProps> = ({
                   >
                     <Anchor
                       size={12}
-                      color={isSelected ? '#00e5ff' : '#8da2be'}
+                      color={isSelected ? '#0066FF' : '#55708E'}
+                      strokeWidth={isSelected ? 2.4 : 1.9}
                     />
                     <Text
                       style={[
@@ -238,34 +247,40 @@ export const LocationSearchModal: React.FC<LocationSearchModalProps> = ({
               !isCustomLocation && styles.gpsOptionCardActive,
             ]}
           >
-            <View style={styles.gpsOptionLeft}>
-              <View
-                style={[
-                  styles.gpsIconCircle,
-                  !isCustomLocation && styles.gpsIconCircleActive,
-                ]}
-              >
-                <Navigation
-                  size={15}
-                  color={!isCustomLocation ? '#00e5ff' : '#8da2be'}
-                  style={{ transform: [{ rotate: '45deg' }] }}
-                />
-              </View>
-              <View>
-                <View style={styles.gpsTitleRow}>
-                  <Text style={styles.gpsTitle}>Use Live Vessel GPS</Text>
-                  {!isCustomLocation && (
-                    <View style={styles.activeTag}>
-                      <Text style={styles.activeTagText}>ACTIVE</Text>
-                    </View>
-                  )}
-                </View>
-                <Text style={styles.gpsSubtitle}>
-                  Streams continuous real-time coordinates from onboard hardware
-                </Text>
-              </View>
+            <View
+              style={[
+                styles.gpsIconCircle,
+                !isCustomLocation && styles.gpsIconCircleActive,
+              ]}
+            >
+              <Crosshair
+                size={18}
+                color={!isCustomLocation ? '#0066FF' : '#55708E'}
+                strokeWidth={2.2}
+              />
             </View>
-            {!isCustomLocation && <Check size={18} color="#00e5ff" />}
+
+            <View style={styles.gpsTextCol}>
+              <Text numberOfLines={1} style={styles.gpsTitle}>
+                Use Live Vessel GPS
+              </Text>
+              <Text numberOfLines={1} style={styles.gpsSubtitle}>
+                Streams continuous real-time coordinates from onboard hardware
+              </Text>
+            </View>
+
+            <View
+              style={[
+                styles.gpsCheckBadge,
+                !isCustomLocation && styles.gpsCheckBadgeActive,
+              ]}
+            >
+              {!isCustomLocation ? (
+                <Check size={14} color="#0066FF" strokeWidth={2.6} />
+              ) : (
+                <ChevronRight size={14} color="#64748B" strokeWidth={2.2} />
+              )}
+            </View>
           </TouchableOpacity>
 
           {/* Search Results List */}
@@ -303,9 +318,9 @@ export const LocationSearchModal: React.FC<LocationSearchModalProps> = ({
                         ]}
                       >
                         {item.is_marine_port ? (
-                          <Anchor size={16} color="#00e5ff" />
+                          <Anchor size={16} color="#0066FF" strokeWidth={2.2} />
                         ) : (
-                          <Globe size={16} color="#38bdf8" />
+                          <Globe size={16} color="#2563EB" strokeWidth={2.0} />
                         )}
                       </View>
                       <View style={styles.resultTextGroup}>
@@ -327,7 +342,7 @@ export const LocationSearchModal: React.FC<LocationSearchModalProps> = ({
                       <Text style={styles.resultCoords}>
                         {item.formatted_coordinates}
                       </Text>
-                      {isSelected && <Check size={16} color="#00e5ff" />}
+                      {isSelected && <Check size={16} color="#0066FF" strokeWidth={2.4} />}
                     </View>
                   </TouchableOpacity>
                 );
@@ -335,7 +350,7 @@ export const LocationSearchModal: React.FC<LocationSearchModalProps> = ({
               ListEmptyComponent={
                 !isLoading ? (
                   <View style={styles.emptyContainer}>
-                    <Compass size={32} color="rgba(141, 162, 190, 0.4)" />
+                    <Compass size={36} color="rgba(100, 116, 139, 0.35)" strokeWidth={1.8} />
                     <Text style={styles.emptyText}>No matching locations found</Text>
                     <Text style={styles.emptySubtext}>
                       Try searching city names or exact GPS like 17.38, 83.25
@@ -354,81 +369,92 @@ export const LocationSearchModal: React.FC<LocationSearchModalProps> = ({
 const styles = StyleSheet.create({
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(1, 4, 10, 0.82)',
+    backgroundColor: 'rgba(14, 30, 56, 0.45)',
     justifyContent: 'flex-end',
   },
   backdropTouchArea: {
     flex: 1,
   },
   modalSheet: {
-    backgroundColor: '#040d1a',
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.2)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.98)',
     borderBottomWidth: 0,
     paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingTop: 10,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
     maxHeight: '88%',
-    shadowColor: '#00e5ff',
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: -8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
     elevation: 20,
+    position: 'relative',
+    overflow: 'hidden',
   },
   dragHandleContainer: {
     alignItems: 'center',
     paddingBottom: 10,
+    zIndex: 2,
   },
   dragHandle: {
     width: 38,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: 'rgba(14, 30, 56, 0.18)',
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 14,
+    zIndex: 2,
   },
   headerTitle: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'Inter_700Bold',
     fontSize: 18,
-    color: '#ffffff',
+    color: '#0E1E38',
+    letterSpacing: -0.3,
   },
   headerSubtitle: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 11.5,
-    color: '#8da2be',
+    fontSize: 12,
+    color: '#64748B',
     marginTop: 2,
   },
   closeButton: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(8, 20, 38, 0.8)',
+    backgroundColor: 'rgba(240, 246, 253, 0.9)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: 'rgba(215, 230, 245, 0.85)',
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    elevation: 1,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(8, 24, 48, 0.92)',
+    backgroundColor: 'rgba(245, 250, 255, 0.95)',
     borderWidth: 1.2,
-    borderColor: 'rgba(0, 229, 255, 0.35)',
+    borderColor: 'rgba(37, 99, 235, 0.22)',
     borderRadius: 16,
     paddingHorizontal: 12,
     height: 48,
-    marginBottom: 12,
-    shadowColor: '#00e5ff',
+    marginBottom: 14,
+    shadowColor: '#2563EB',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.05,
     shadowRadius: 6,
-    elevation: 3,
+    elevation: 2,
+    zIndex: 2,
   },
   searchIcon: {
     marginRight: 8,
@@ -437,22 +463,23 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: 'Inter_400Regular',
     fontSize: 13.5,
-    color: '#ffffff',
+    color: '#0E1E38',
     paddingVertical: 0,
   },
   clearButton: {
     padding: 6,
   },
   presetSection: {
-    marginBottom: 12,
+    marginBottom: 14,
+    zIndex: 2,
   },
   presetLabel: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 11,
-    color: '#8da2be',
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 10.5,
+    color: '#4A6785',
     marginBottom: 7,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.8,
   },
   presetList: {
     gap: 7,
@@ -460,98 +487,111 @@ const styles = StyleSheet.create({
   presetChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(8, 20, 38, 0.75)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    paddingHorizontal: 11,
-    paddingVertical: 6,
+    gap: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(215, 230, 245, 0.9)',
+    borderTopColor: '#ffffff',
+    paddingHorizontal: 12,
+    paddingVertical: 6.5,
     borderRadius: 9999,
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 1,
   },
   presetChipSelected: {
-    backgroundColor: 'rgba(0, 229, 255, 0.14)',
-    borderColor: '#00e5ff',
+    backgroundColor: 'rgba(0, 102, 255, 0.10)',
+    borderColor: '#0066FF',
   },
   presetChipText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 11.5,
-    color: '#8da2be',
+    color: '#4A6785',
   },
   presetChipTextSelected: {
-    color: '#00e5ff',
+    color: '#0066FF',
     fontFamily: 'Inter_600SemiBold',
   },
   gpsOptionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: 'rgba(8, 20, 38, 0.65)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 14,
-    padding: 11,
-    marginBottom: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.90)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(215, 230, 245, 0.9)',
+    borderTopColor: '#ffffff',
+    borderRadius: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    marginBottom: 14,
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+    zIndex: 2,
   },
   gpsOptionCardActive: {
-    backgroundColor: 'rgba(0, 229, 255, 0.08)',
-    borderColor: 'rgba(0, 229, 255, 0.35)',
-  },
-  gpsOptionLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flex: 1,
+    backgroundColor: 'rgba(240, 247, 255, 0.98)',
+    borderColor: 'rgba(0, 102, 255, 0.35)',
+    shadowColor: '#0066FF',
+    shadowOpacity: 0.08,
   },
   gpsIconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(141, 162, 190, 0.12)',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(0, 102, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
+    marginRight: 10,
   },
   gpsIconCircleActive: {
-    backgroundColor: 'rgba(0, 229, 255, 0.2)',
+    backgroundColor: 'rgba(0, 102, 255, 0.14)',
   },
-  gpsTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+  gpsTextCol: {
+    flex: 1,
+    justifyContent: 'center',
+    marginRight: 8,
   },
   gpsTitle: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 12.5,
-    color: '#ffffff',
-  },
-  activeTag: {
-    backgroundColor: 'rgba(0, 229, 255, 0.2)',
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 4,
-  },
-  activeTagText: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 8,
-    color: '#00e5ff',
-    letterSpacing: 0.3,
+    fontSize: 13.5,
+    color: '#0E1E38',
+    marginBottom: 2,
   },
   gpsSubtitle: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 10.5,
-    color: '#8da2be',
-    marginTop: 1,
+    fontSize: 11,
+    lineHeight: 15,
+    color: '#64748B',
+  },
+  gpsCheckBadge: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: 'rgba(0, 102, 255, 0.05)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  gpsCheckBadgeActive: {
+    backgroundColor: 'rgba(0, 102, 255, 0.12)',
   },
   resultsContainer: {
     flex: 1,
     maxHeight: 280,
+    zIndex: 2,
   },
   resultsHeading: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 11,
-    color: '#8da2be',
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 10.5,
+    color: '#4A6785',
     marginBottom: 8,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.8,
   },
   resultsList: {
     gap: 8,
@@ -561,15 +601,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(8, 20, 38, 0.72)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-    borderRadius: 14,
-    padding: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(230, 240, 250, 0.95)',
+    borderTopColor: '#ffffff',
+    borderRadius: 16,
+    padding: 11,
+    shadowColor: '#0A2540',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   resultCardSelected: {
-    backgroundColor: 'rgba(0, 229, 255, 0.1)',
-    borderColor: 'rgba(0, 229, 255, 0.4)',
+    backgroundColor: 'rgba(0, 102, 255, 0.08)',
+    borderColor: '#0066FF',
   },
   resultLeft: {
     flexDirection: 'row',
@@ -579,15 +625,15 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   resultIconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    backgroundColor: 'rgba(0, 102, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   resultIconBoxPort: {
-    backgroundColor: 'rgba(0, 229, 255, 0.15)',
+    backgroundColor: 'rgba(0, 102, 255, 0.12)',
   },
   resultTextGroup: {
     flex: 1,
@@ -599,25 +645,27 @@ const styles = StyleSheet.create({
   },
   resultName: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 13,
-    color: '#ffffff',
+    fontSize: 13.5,
+    color: '#0E1E38',
   },
   portBadge: {
-    backgroundColor: 'rgba(0, 229, 255, 0.18)',
-    paddingHorizontal: 4.5,
+    backgroundColor: 'rgba(0, 102, 255, 0.10)',
+    borderWidth: 0.8,
+    borderColor: 'rgba(0, 102, 255, 0.25)',
+    paddingHorizontal: 5,
     paddingVertical: 1,
     borderRadius: 4,
   },
   portBadgeText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 7.5,
-    color: '#00e5ff',
-    letterSpacing: 0.4,
+    color: '#0066FF',
+    letterSpacing: 0.5,
   },
   resultRegion: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 11,
-    color: '#8da2be',
+    fontSize: 11.5,
+    color: '#64748B',
     marginTop: 1,
   },
   resultRight: {
@@ -627,7 +675,7 @@ const styles = StyleSheet.create({
   resultCoords: {
     fontFamily: 'Inter_500Medium',
     fontSize: 10.5,
-    color: '#38bdf8',
+    color: '#0066FF',
   },
   emptyContainer: {
     alignItems: 'center',
@@ -636,14 +684,14 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   emptyText: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 13.5,
-    color: '#ffffff',
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 14,
+    color: '#0E1E38',
   },
   emptySubtext: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 11.5,
-    color: '#8da2be',
+    fontSize: 12,
+    color: '#64748B',
     textAlign: 'center',
     maxWidth: 240,
   },
