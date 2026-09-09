@@ -22,6 +22,7 @@ import { VarunaAiScreen } from './src/presentation/screens/VarunaAiScreen';
 import { AlertsScreen } from './src/presentation/screens/AlertsScreen';
 import { ProfileScreen } from './src/presentation/screens/ProfileScreen';
 import { DiscoveryScreen } from './src/presentation/screens/DiscoveryScreen';
+import { WelcomeScreen } from './src/presentation/screens/WelcomeScreen';
 import { LoginScreen } from './src/presentation/screens/LoginScreen';
 import { SignUpScreen } from './src/presentation/screens/SignUpScreen';
 import { ScreenErrorBoundary } from './src/presentation/components/common/ScreenErrorBoundary';
@@ -39,7 +40,8 @@ export default function App() {
 
   const [timedOut, setTimedOut] = useState(Platform.OS === 'web');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [authScreen, setAuthScreen] = useState<'login' | 'signup'>('login');
+  const [authScreen, setAuthScreen] = useState<'welcome' | 'login' | 'signup'>('welcome');
+  const [userMissionTask, setUserMissionTask] = useState<string>('Fishing');
   const [currentTab, setCurrentTab] = useState<TabType>('home');
 
   // Lazy-mount registry: screens are mounted on first visit and persist forever
@@ -110,18 +112,26 @@ export default function App() {
       <AtmosphericBackground mode="daylight" animatedWaves={!isAuthenticated} />
 
       {!isAuthenticated ? (
-        authScreen === 'signup' ? (
+        authScreen === 'welcome' ? (
+          <WelcomeScreen
+            onNext={(task) => {
+              setUserMissionTask(task);
+              setAuthScreen('login');
+            }}
+            onSkip={() => setAuthScreen('login')}
+          />
+        ) : authScreen === 'signup' ? (
           <SignUpScreen
             onSignUpSuccess={() => setIsAuthenticated(true)}
             onNavigateLogin={() => setAuthScreen('login')}
-            onGoBack={() => setIsAuthenticated(true)}
           />
         ) : (
           <LoginScreen
             onLoginSuccess={() => setIsAuthenticated(true)}
             onNavigateSignUp={() => setAuthScreen('signup')}
             onForgotPassword={() => {}}
-            onGoBack={() => setIsAuthenticated(true)}
+            onGoBack={() => setAuthScreen('welcome')}
+            goBackLabel="Change Task"
           />
         )
       ) : (
@@ -145,6 +155,8 @@ export default function App() {
                     setAuthScreen('login');
                     setIsAuthenticated(false);
                   }}
+                  activeTask={userMissionTask as any}
+                  onChangeTask={(task) => setUserMissionTask(task)}
                 />
               </View>
 

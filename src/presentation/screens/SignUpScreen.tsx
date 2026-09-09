@@ -207,37 +207,6 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                 showWaveGlyph={true}
               />
             </View>
-
-            {/* Right: Return Button */}
-            {onGoBack ? (
-              <TouchableOpacity
-                style={styles.returnButtonPill}
-                activeOpacity={0.75}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  onGoBack();
-                }}
-              >
-                <DaylightGlassSurface
-                  borderRadius={16}
-                  intensity={Platform.OS === 'ios' ? 70 : 45}
-                  tone="chip"
-                  showSpecular={true}
-                  showCaustics={false}
-                />
-                <ChevronLeft size={15} color="#1D64F2" strokeWidth={2.4} style={styles.returnButtonIcon} />
-                <Text style={styles.returnButtonText}>Back to App</Text>
-              </TouchableOpacity>
-            ) : (
-              <View style={styles.taglineBadge}>
-                <View style={styles.taglineTextCol}>
-                  <Text style={styles.taglineWord}>SAFER SEAS</Text>
-                  <Text style={styles.taglineWord}>BRIGHTER</Text>
-                  <Text style={styles.taglineWord}>TOMORROWS</Text>
-                </View>
-                <View style={styles.taglineTrailLine} />
-              </View>
-            )}
           </View>
 
           {/* Hero Welcome Headline */}

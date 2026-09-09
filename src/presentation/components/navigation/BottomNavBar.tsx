@@ -8,6 +8,9 @@ import {
   Animated,
 } from 'react-native';
 import { Home, Map as MapIcon, Compass, Bell, User } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from '../../../utils/haptics';
 import { VarunaOrb } from '../brand/VarunaOrb';
 import { NavContourBackdrop } from './NavContourBackdrop';
@@ -29,6 +32,10 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   const { width: screenWidth } = useWindowDimensions();
   const navWidth = Math.min(screenWidth - 24, 430);
   const navHeight = 68;
+
+  const insets = useSafeAreaInsets();
+  const navBottomOffset = Platform.OS === 'ios' ? 24 : 16;
+  const ambientShelfHeight = navBottomOffset + navHeight + Math.max(insets.bottom, 16);
 
   // ── Ref-based guard: keeps callbacks 100% stable across re-renders ──
   const currentTabRef = useRef(currentTab);
@@ -119,82 +126,139 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   }, []);
 
   return (
-    <View style={[styles.floatingWrapper, { width: navWidth, height: navHeight }]}>
-      {/* 1. Frosted Liquid Glass Capsule Backdrop */}
-      <NavContourBackdrop width={navWidth} height={navHeight} mode="daylight" />
-
-      {/* 2. Soft Skeuomorphic Tactile Tab Buttons */}
-      <View style={[styles.tabContentBar, { width: navWidth, height: navHeight, paddingHorizontal: 8 }]}>
-        <SoftSkeuoTabButton
-          id="home"
-          label="Home"
-          isActive={currentTab === 'home'}
-          onPress={onHomePress}
-          renderIcon={renderHomeIcon}
+    <>
+      {/* 1. Ambient Frosted Blur Shelf (Softly blurs the extra space & gaps around the floating navbar) */}
+      <View
+        style={[
+          styles.ambientBlurShelf,
+          { height: ambientShelfHeight },
+          Platform.OS === 'web'
+            ? ({
+                backdropFilter: 'blur(22px) saturate(180%)',
+                WebkitBackdropFilter: 'blur(22px) saturate(180%)',
+                maskImage:
+                  'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 28%, rgba(0, 0, 0, 0.90) 65%, black 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 28%, rgba(0, 0, 0, 0.90) 65%, black 100%)',
+              } as any)
+            : {},
+        ]}
+        pointerEvents="none"
+      >
+        <BlurView
+          intensity={Platform.OS === 'ios' ? 55 : 40}
+          tint={mode === 'daylight' ? 'light' : 'dark'}
+          style={StyleSheet.absoluteFill}
         />
-
-        <SoftSkeuoTabButton
-          id="map"
-          label="Map"
-          isActive={currentTab === 'map'}
-          onPress={onMapPress}
-          renderIcon={renderMapIcon}
+        <LinearGradient
+          colors={
+            mode === 'daylight'
+              ? [
+                  'rgba(235, 245, 254, 0)',
+                  'rgba(235, 245, 254, 0.38)',
+                  'rgba(235, 245, 254, 0.80)',
+                  'rgba(235, 245, 254, 0.95)',
+                ]
+              : [
+                  'rgba(8, 20, 38, 0)',
+                  'rgba(8, 20, 38, 0.38)',
+                  'rgba(8, 20, 38, 0.82)',
+                  'rgba(8, 20, 38, 0.96)',
+                ]
+          }
+          locations={[0, 0.28, 0.65, 1]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={StyleSheet.absoluteFill}
         />
+      </View>
 
-        {/* Center Signature VARUNA Orb */}
-        <View style={styles.centerOrbAnchor}>
-          <TouchableWithoutFeedback
-            onPressIn={handleOrbPressIn}
-            onPressOut={handleOrbPressOut}
-            onPress={handleOrbPress}
-          >
-            <Animated.View
-              style={[
-                styles.orbTouchContainer,
-                { transform: [{ scale: orbScaleAnim }] },
-              ]}
+      {/* 2. Floating Circular Capsule Navigation Bar (100% Preserved) */}
+      <View style={[styles.floatingWrapper, { width: navWidth, height: navHeight }]}>
+        {/* 1. Frosted Liquid Glass Capsule Backdrop */}
+        <NavContourBackdrop width={navWidth} height={navHeight} mode="daylight" />
+
+        {/* 2. Soft Skeuomorphic Tactile Tab Buttons */}
+        <View style={[styles.tabContentBar, { width: navWidth, height: navHeight, paddingHorizontal: 8 }]}>
+          <SoftSkeuoTabButton
+            id="home"
+            label="Home"
+            isActive={currentTab === 'home'}
+            onPress={onHomePress}
+            renderIcon={renderHomeIcon}
+          />
+
+          <SoftSkeuoTabButton
+            id="map"
+            label="Map"
+            isActive={currentTab === 'map'}
+            onPress={onMapPress}
+            renderIcon={renderMapIcon}
+          />
+
+          {/* Center Signature VARUNA Orb */}
+          <View style={styles.centerOrbAnchor}>
+            <TouchableWithoutFeedback
+              onPressIn={handleOrbPressIn}
+              onPressOut={handleOrbPressOut}
+              onPress={handleOrbPress}
             >
               <Animated.View
                 style={[
-                  styles.orbInnerScaleWrapper,
-                  { transform: [{ scale: orbGlowPulse }] },
+                  styles.orbTouchContainer,
+                  { transform: [{ scale: orbScaleAnim }] },
                 ]}
               >
-                <View style={styles.navbarOrbBackdrop} />
-                <VarunaOrb
-                  size={46}
-                  active={true}
-                  speed="normal"
-                  intensity={1.0}
-                  showGlow={true}
-                />
+                <Animated.View
+                  style={[
+                    styles.orbInnerScaleWrapper,
+                    { transform: [{ scale: orbGlowPulse }] },
+                  ]}
+                >
+                  <View style={styles.navbarOrbBackdrop} />
+                  <VarunaOrb
+                    size={46}
+                    active={true}
+                    speed="normal"
+                    intensity={1.0}
+                    showGlow={true}
+                  />
+                </Animated.View>
               </Animated.View>
-            </Animated.View>
-          </TouchableWithoutFeedback>
+            </TouchableWithoutFeedback>
+          </View>
+
+          <SoftSkeuoTabButton
+            id="alerts"
+            label="Alerts"
+            isActive={currentTab === 'alerts'}
+            onPress={onAlertsPress}
+            showBadge={true}
+            renderIcon={renderAlertsIcon}
+          />
+
+          <SoftSkeuoTabButton
+            id="profile"
+            label="Profile"
+            isActive={currentTab === 'profile'}
+            onPress={onProfilePress}
+            renderIcon={renderProfileIcon}
+          />
         </View>
-
-        <SoftSkeuoTabButton
-          id="alerts"
-          label="Alerts"
-          isActive={currentTab === 'alerts'}
-          onPress={onAlertsPress}
-          showBadge={true}
-          renderIcon={renderAlertsIcon}
-        />
-
-        <SoftSkeuoTabButton
-          id="profile"
-          label="Profile"
-          isActive={currentTab === 'profile'}
-          onPress={onProfilePress}
-          renderIcon={renderProfileIcon}
-        />
       </View>
-    </View>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
+  ambientBlurShelf: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 9998,
+    overflow: 'hidden',
+  },
   floatingWrapper: {
     position: 'absolute',
     bottom: Platform.OS === 'ios' ? 24 : 16,

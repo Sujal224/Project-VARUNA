@@ -163,6 +163,7 @@ interface LoginScreenProps {
   onNavigateSignUp?: () => void;
   onForgotPassword?: () => void;
   onGoBack?: () => void;
+  goBackLabel?: string;
 }
 
 // ─── LOGIN SCREEN COMPONENT ──────────────────────────────────────────────────
@@ -172,6 +173,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   onNavigateSignUp,
   onForgotPassword,
   onGoBack,
+  goBackLabel = 'Back',
 }) => {
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
@@ -246,24 +248,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   showCaustics={false}
                 />
                 <ChevronLeft size={15} color="#1D64F2" strokeWidth={2.4} style={styles.returnButtonIcon} />
-                <Text style={styles.returnButtonText}>Back to App</Text>
+                <Text style={styles.returnButtonText}>{goBackLabel}</Text>
               </TouchableOpacity>
-            ) : (
-              <View style={styles.taglineBadge}>
-                <View style={styles.taglineTextCol}>
-                  <Text style={styles.taglineWord}>SAFER SEAS</Text>
-                  <Text style={styles.taglineWord}>BRIGHTER</Text>
-                  <Text style={styles.taglineWord}>TOMORROWS</Text>
-                </View>
-                <View style={styles.taglineTrailLine} />
-              </View>
-            )}
+            ) : null}
           </View>
 
           {/* Hero Welcome Typography (Matching "Good Morning, Captain." style) */}
           <View style={styles.heroSection}>
             <Text style={styles.heroTitle}>
-              Welcome Back,{'\n'}
+              Ready to Explore,{'\n'}
               <Text style={styles.heroTitleAccent}>Captain.</Text>
             </Text>
             <Text style={styles.heroSubtitle}>
