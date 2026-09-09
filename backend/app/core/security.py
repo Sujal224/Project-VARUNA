@@ -41,7 +41,7 @@ def verify_firebase_token(token: str) -> AuthenticatedIdentity:
         raise InvalidTokenError("Token must be a non-empty string.")
 
     try:
-        decoded_token: Dict[str, Any] = auth.verify_id_token(token)
+        decoded_token: Dict[str, Any] = auth.verify_id_token(token, clock_skew_seconds=10)
         uid = decoded_token.get("uid")
         if not uid:
             raise InvalidTokenError("Token payload does not contain a valid UID.")
