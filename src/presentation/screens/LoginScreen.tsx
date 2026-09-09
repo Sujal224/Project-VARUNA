@@ -26,7 +26,6 @@ import Svg, {
 import * as Haptics from '../../utils/haptics';
 import { VarunaWordmark } from '../components/brand/VarunaWordmark';
 import { DaylightGlassSurface } from '../components/common/DaylightGlassSurface';
-import { LivingOceanWaves } from '../components/common/LivingOceanWaves';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -202,27 +201,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   return (
     <View style={styles.root}>
-      {/* 1. Atmospheric Nautical Daylight Ocean Gradient */}
-      <LinearGradient
-        colors={['#EBF5FE', '#D5ECFE', '#BCE0FD', '#78BEF8', '#3896EE', '#1C6CD9']}
-        locations={[0, 0.22, 0.45, 0.72, 0.88, 1]}
-        style={StyleSheet.absoluteFill}
-      />
-
-      {/* 2. Top-Right Celestial Sun Beacon with Downward Radiant Flare */}
-      <View style={[styles.beaconContainer, { top: insets.top + 30 }]}>
-        <SunBeaconAura />
-      </View>
-
-      {/* 3. Soaring Seagulls Silhouette in Sky */}
-      <View style={[styles.seagullsContainer, { top: insets.top + 95 }]}>
-        <SoaringSeagulls />
-      </View>
-
-      {/* 4. Living Ocean Waves (Smooth 60fps Native Undulation) */}
-      <LivingOceanWaves width={SCREEN_WIDTH} />
-
-      {/* 5. Scrollable Screen Content with Safe Area Padding */}
+      {/* Scrollable Screen Content with Safe Area Padding */}
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboardAvoid}
@@ -479,7 +458,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#EBF5FE',
+    backgroundColor: 'transparent',
     position: 'relative',
     ...(Platform.OS === 'web' ? ({ minHeight: '100vh', overflow: 'hidden' } as any) : {}),
   },

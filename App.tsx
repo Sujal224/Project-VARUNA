@@ -106,6 +106,9 @@ export default function App() {
         backgroundColor="transparent"
       />
 
+      {/* Persistent Daylight Marine Atmospheric Background across all views (waves only animate on login screen) */}
+      <AtmosphericBackground mode="daylight" animatedWaves={!isAuthenticated} />
+
       {!isAuthenticated ? (
         authScreen === 'signup' ? (
           <SignUpScreen
@@ -123,9 +126,6 @@ export default function App() {
         )
       ) : (
         <>
-          {/* Persistent Atmospheric Background */}
-          <AtmosphericBackground mode="daylight" />
-
           {/* Persistent Tab Panes — screens stay mounted, hidden via display: 'none' */}
           <View style={styles.screenWrapper}>
             <ScreenErrorBoundary fallbackTitle="VARUNA Interface Shield Active">

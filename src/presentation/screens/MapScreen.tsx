@@ -140,7 +140,7 @@ export const MapScreen: React.FC<MapScreenProps> = React.memo(({ onNavigateTab }
 
       {/* 2. Top Header Bar (Solid daylight sky canopy - non-transparent with map) */}
       <LinearGradient
-        colors={['#EDF6FD', '#E6F2FC', '#DDEEFA']}
+        colors={['#EBF5FE', '#D5ECFE', 'rgba(188, 224, 253, 0.96)']}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
         style={[styles.topHeaderBar, { paddingTop: topPadding }]}

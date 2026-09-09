@@ -10,6 +10,7 @@ import Svg, {
 interface LivingOceanWavesProps {
   width?: number;
   height?: number;
+  animated?: boolean;
 }
 
 const { width: DEFAULT_SCREEN_WIDTH } = Dimensions.get('window');
@@ -23,10 +24,12 @@ const { width: DEFAULT_SCREEN_WIDTH } = Dimensions.get('window');
  * - Zero JS thread CPU overhead (never stutters during keyboard entry or navigation)
  * - Dual-layer harmonic wave interference (Primary Ocean Swell + Counter Harmonic Tide)
  * - Translucent marine daylight gradients with luminous crest reflection line
+ * - Can be paused/static via animated={false} for zero-overhead calm display
  */
 export const LivingOceanWaves: React.FC<LivingOceanWavesProps> = ({
   width = DEFAULT_SCREEN_WIDTH,
   height = 125,
+  animated = true,
 }) => {
   // Wave canvas is 1.6x width to allow seamless horizontal undulation without edge clipping
   const extendedWidth = width * 1.6;
@@ -40,6 +43,13 @@ export const LivingOceanWaves: React.FC<LivingOceanWavesProps> = ({
   const verticalSwell = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    if (!animated) {
+      wave1Anim.setValue(0.5);
+      wave2Anim.setValue(0.5);
+      verticalSwell.setValue(0);
+      return;
+    }
+
     // 1. Primary Swell Motion (Gentle 7-second oceanic tide cycle)
     const primaryCycle = Animated.loop(
       Animated.sequence([
@@ -103,7 +113,7 @@ export const LivingOceanWaves: React.FC<LivingOceanWavesProps> = ({
       secondaryCycle.stop();
       swellCycle.stop();
     };
-  }, [wave1Anim, wave2Anim, verticalSwell]);
+  }, [animated, wave1Anim, wave2Anim, verticalSwell]);
 
   // Interpolations: Native GPU thread translation
   const wave1TranslateX = wave1Anim.interpolate({

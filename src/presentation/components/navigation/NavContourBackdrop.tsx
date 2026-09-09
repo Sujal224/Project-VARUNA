@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, {
   Defs,
@@ -15,14 +14,23 @@ interface NavContourBackdropProps {
   mode?: 'daylight' | 'dark';
 }
 
+/**
+ * Premium Opaque Floating Capsule Navigation Backdrop
+ * 
+ * Features:
+ * - 100% Opaque porcelain white foundation: zero transparency or see-through bleed
+ * - Apple-grade floating capsule elevation with soft ambient depth shadow
+ * - Specular top rim light & luminous under-orb socket recess
+ * - Lightweight: zero blur overhead, pure GPU gradient & vector rendering
+ */
 export const NavContourBackdrop: React.FC<NavContourBackdropProps> = React.memo(({
   width,
   height,
   mode = 'daylight',
 }) => {
-  const borderRadius = height / 2; // 33
+  const borderRadius = height / 2; // 34
   const cx = width / 2;
-  const cy = height / 2; // 33
+  const cy = height / 2; // 34
 
   const isDaylight = mode === 'daylight';
 
@@ -34,36 +42,41 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = React.memo(
           width,
           height,
           borderRadius,
-          borderColor: isDaylight ? 'rgba(255, 255, 255, 0.90)' : 'rgba(255, 255, 255, 0.09)',
-          borderTopColor: isDaylight ? '#ffffff' : 'rgba(255, 255, 255, 0.22)',
+          backgroundColor: isDaylight ? '#FFFFFF' : '#081426',
+          borderColor: isDaylight ? 'rgba(215, 230, 245, 0.95)' : 'rgba(255, 255, 255, 0.12)',
+          borderTopColor: isDaylight ? '#FFFFFF' : 'rgba(255, 255, 255, 0.28)',
           shadowColor: isDaylight ? '#0E2442' : '#000000',
-          shadowOpacity: isDaylight ? 0.08 : 0.45,
-          shadowRadius: isDaylight ? 16 : 18,
-          elevation: isDaylight ? 4 : 12,
+          shadowOpacity: isDaylight ? 0.14 : 0.45,
+          shadowRadius: isDaylight ? 18 : 18,
+          elevation: isDaylight ? 8 : 12,
         },
       ]}
       pointerEvents="none"
     >
-      {/* 1. Frosted Liquid Glass Blur Base */}
-      <BlurView
-        intensity={Platform.OS === 'ios' ? 70 : 40}
-        tint={isDaylight ? 'light' : 'dark'}
-        style={[StyleSheet.absoluteFill, { borderRadius }]}
+      {/* 1. Solid Foundation Layer (100% Opaque Base) */}
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            borderRadius,
+            backgroundColor: isDaylight ? '#FFFFFF' : '#081426',
+          },
+        ]}
       />
 
-      {/* 2. Glass Fill Layer */}
+      {/* 2. Opaque Premium Capsule Gradient (Zero Transparency) */}
       <LinearGradient
         colors={
           isDaylight
             ? [
-                'rgba(255, 255, 255, 0.88)',
-                'rgba(242, 248, 255, 0.80)',
-                'rgba(224, 240, 254, 0.84)',
+                '#FFFFFF',
+                '#F8FBFE',
+                '#F0F6FD',
               ]
             : [
-                'rgba(10, 26, 52, 0.88)',
-                'rgba(5, 14, 30, 0.92)',
-                'rgba(2, 6, 16, 0.96)',
+                '#0E2442',
+                '#0A1A32',
+                '#061022',
               ]
         }
         start={{ x: 0, y: 0 }}
@@ -76,9 +89,9 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = React.memo(
         colors={
           isDaylight
             ? [
-                'rgba(255, 255, 255, 0.95)',
-                'rgba(255, 255, 255, 0.45)',
-                'transparent',
+                '#FFFFFF',
+                'rgba(255, 255, 255, 0.65)',
+                'rgba(255, 255, 255, 0)',
               ]
             : [
                 'rgba(56, 189, 248, 0.18)',
@@ -129,14 +142,14 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = React.memo(
             cx={cx}
             cy={cy}
             r={25}
-            fill={isDaylight ? 'rgba(235, 245, 255, 0.65)' : 'rgba(1, 4, 12, 0.75)'}
+            fill={isDaylight ? '#EBF5FE' : 'rgba(1, 4, 12, 0.75)'}
           />
           <Circle
             cx={cx}
             cy={cy}
             r={25}
             fill="none"
-            stroke={isDaylight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(0, 229, 255, 0.28)'}
+            stroke={isDaylight ? 'rgba(215, 230, 245, 0.95)' : 'rgba(0, 229, 255, 0.28)'}
             strokeWidth={1}
           />
         </Svg>
@@ -148,7 +161,7 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = React.memo(
           isDaylight
             ? [
                 'rgba(255, 255, 255, 0)',
-                'rgba(255, 255, 255, 0.95)',
+                '#FFFFFF',
                 'rgba(255, 255, 255, 0)',
               ]
             : [
@@ -170,15 +183,15 @@ export const NavContourBackdrop: React.FC<NavContourBackdropProps> = React.memo(
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFill,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.09)',
-    borderTopColor: 'rgba(255, 255, 255, 0.22)',
+    borderWidth: 1.2,
     overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.45,
+    shadowOffset: { width: 0, height: 6 },
     shadowRadius: 18,
-    elevation: 12,
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 8px 30px rgba(14, 36, 66, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04)',
+        } as any)
+      : {}),
   },
   topRazorRim: {
     position: 'absolute',
