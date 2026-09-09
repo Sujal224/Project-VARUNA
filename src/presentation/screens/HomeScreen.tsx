@@ -43,6 +43,8 @@ import {
   Activity,
   Clock,
   CloudUpload,
+  Globe,
+  Database,
   X,
   Check,
   Sparkles,
@@ -369,6 +371,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
   const [locationModalVisible, setLocationModalVisible] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const [activeUploadedDataset, setActiveUploadedDataset] = useState<string | null>(null);
+  const [researchDataMode, setResearchDataMode] = useState<'regional' | 'offline'>('regional');
 
   // Live telemetry fallbacks matching master daylight design reference
   const currentTemp = telemetry.weather?.current?.temperature_c != null
@@ -463,8 +466,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
               </View>
             ) : selectedMissionTask === 'Research' ? (
               <View style={styles.conditionStatusBadge}>
-                <View style={styles.conditionCyanDot} />
-                <Text style={styles.conditionStatusText}>Multi-Spectral Active</Text>
+                <View style={researchDataMode === 'offline' ? styles.conditionGreenDot : styles.conditionCyanDot} />
+                <Text style={styles.conditionStatusText}>
+                  {researchDataMode === 'offline' ? 'Offline Cache Active' : 'Multi-Spectral Active'}
+                </Text>
               </View>
             ) : (
               <View style={styles.conditionStatusBadge}>
@@ -636,10 +641,69 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
         ) : selectedMissionTask === 'Research' ? (
           /* ─── RESEARCH TASK WIDGET (STANDARD & EXPANDED) ─── */
           <>
+            {/* Top Data Source Selector: Regional vs Offline Data */}
+            <View style={styles.researchDataModeContainer}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setResearchDataMode('regional');
+                }}
+                style={[
+                  styles.researchDataModeTab,
+                  researchDataMode === 'regional' && styles.researchDataModeTabActive,
+                ]}
+              >
+                <Globe
+                  size={12.5}
+                  color={researchDataMode === 'regional' ? '#0066FF' : '#64748B'}
+                  strokeWidth={researchDataMode === 'regional' ? 2.3 : 1.9}
+                />
+                <Text
+                  style={[
+                    styles.researchDataModeText,
+                    researchDataMode === 'regional' && styles.researchDataModeTextActive,
+                  ]}
+                >
+                  Regional Data
+                </Text>
+                {researchDataMode === 'regional' && <View style={styles.researchDataModeActiveDot} />}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setResearchDataMode('offline');
+                }}
+                style={[
+                  styles.researchDataModeTab,
+                  researchDataMode === 'offline' && styles.researchDataModeTabActive,
+                ]}
+              >
+                <Database
+                  size={12.5}
+                  color={researchDataMode === 'offline' ? '#0066FF' : '#64748B'}
+                  strokeWidth={researchDataMode === 'offline' ? 2.3 : 1.9}
+                />
+                <Text
+                  style={[
+                    styles.researchDataModeText,
+                    researchDataMode === 'offline' && styles.researchDataModeTextActive,
+                  ]}
+                >
+                  Offline Data
+                </Text>
+                {researchDataMode === 'offline' && <View style={styles.researchDataModeOfflineDot} />}
+              </TouchableOpacity>
+            </View>
+
             <View style={styles.researchBanner}>
               <View style={styles.researchBannerLeft}>
                 <View style={styles.researchTagRow}>
-                  <Text style={styles.researchTag}>BIOMASS CONVERGENCE INDEX</Text>
+                  <Text style={styles.researchTag}>
+                    {researchDataMode === 'offline' ? 'OFFLINE IN-SITU SURVEY CACHE' : 'BIOMASS CONVERGENCE INDEX'}
+                  </Text>
                   {activeUploadedDataset && (
                     <View style={styles.researchActiveSyncPill}>
                       <View style={styles.researchSyncDot} />
@@ -648,17 +712,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   )}
                 </View>
                 <View style={styles.researchValueRow}>
-                  <Text style={styles.researchMainValue}>2.42</Text>
+                  <Text style={styles.researchMainValue}>
+                    {researchDataMode === 'offline' ? '2.38' : '2.42'}
+                  </Text>
                   <Text style={styles.researchMainUnit}>mg/m³</Text>
-                  <View style={styles.researchDeltaPill}>
-                    <Text style={styles.researchDeltaText}>↑ 0.32 bloom</Text>
+                  <View style={[styles.researchDeltaPill, researchDataMode === 'offline' && styles.researchDeltaPillOffline]}>
+                    <Text style={[styles.researchDeltaText, researchDataMode === 'offline' && styles.researchDeltaTextOffline]}>
+                      {researchDataMode === 'offline' ? '● Synced 14m ago' : '↑ 0.32 bloom'}
+                    </Text>
                   </View>
                 </View>
-                <Text style={styles.researchSubtitle}>High optical density • Thermal front upwelling</Text>
+                <Text style={styles.researchSubtitle}>
+                  {researchDataMode === 'offline'
+                    ? (activeUploadedDataset ? `Local survey cache • ${activeUploadedDataset}` : 'Local survey cache • Station 12 CTD Cast')
+                    : 'High optical density • Thermal front upwelling'}
+                </Text>
               </View>
-              <View style={styles.satelliteBadge}>
-                <Activity size={13} color="#0284C7" strokeWidth={2.4} />
-                <Text style={styles.satelliteBadgeText}>INCOIS</Text>
+              <View style={[styles.satelliteBadge, researchDataMode === 'offline' && styles.satelliteBadgeOffline]}>
+                <Activity size={13} color={researchDataMode === 'offline' ? '#059669' : '#0284C7'} strokeWidth={2.4} />
+                <Text style={[styles.satelliteBadgeText, researchDataMode === 'offline' && styles.satelliteBadgeTextOffline]}>
+                  {researchDataMode === 'offline' ? 'LOCAL' : 'INCOIS'}
+                </Text>
               </View>
             </View>
 
@@ -668,15 +742,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   <Droplets size={12} color="#0066FF" strokeWidth={2} />
                   <Text style={styles.researchMetricLabel}>Salinity</Text>
                 </View>
-                <Text style={styles.researchMetricValue}>34.8 <Text style={styles.researchMetricUnit}>PSU</Text></Text>
-                <Text style={styles.researchMetricHint}>Baseline Oceanic</Text>
+                <Text style={styles.researchMetricValue}>
+                  {researchDataMode === 'offline' ? '34.9' : '34.8'} <Text style={styles.researchMetricUnit}>PSU</Text>
+                </Text>
+                <Text style={styles.researchMetricHint}>
+                  {researchDataMode === 'offline' ? 'Local Sensor Log' : 'Baseline Oceanic'}
+                </Text>
               </View>
               <View style={styles.researchMetricCard}>
                 <View style={styles.researchMetricHeader}>
                   <Activity size={12} color="#059669" strokeWidth={2} />
                   <Text style={styles.researchMetricLabel}>Ocean pH</Text>
                 </View>
-                <Text style={styles.researchMetricValue}>8.14 <Text style={styles.researchMetricUnit}>pH</Text></Text>
+                <Text style={styles.researchMetricValue}>
+                  {researchDataMode === 'offline' ? '8.12' : '8.14'} <Text style={styles.researchMetricUnit}>pH</Text>
+                </Text>
                 <Text style={styles.researchMetricHint}>Alkaline Buffer</Text>
               </View>
               <View style={styles.researchMetricCard}>
@@ -684,7 +764,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   <Waves size={12} color="#0284C7" strokeWidth={2} />
                   <Text style={styles.researchMetricLabel}>Dissolved O₂</Text>
                 </View>
-                <Text style={styles.researchMetricValue}>6.4 <Text style={styles.researchMetricUnit}>mg/L</Text></Text>
+                <Text style={styles.researchMetricValue}>
+                  {researchDataMode === 'offline' ? '6.5' : '6.4'} <Text style={styles.researchMetricUnit}>mg/L</Text>
+                </Text>
                 <Text style={styles.researchMetricHint}>Normal Saturation</Text>
               </View>
               <View style={styles.researchMetricCard}>
@@ -692,7 +774,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   <Thermometer size={12} color="#EA580C" strokeWidth={2} />
                   <Text style={styles.researchMetricLabel}>SST Gradient</Text>
                 </View>
-                <Text style={styles.researchMetricValue}>28.4 <Text style={styles.researchMetricUnit}>°C</Text></Text>
+                <Text style={styles.researchMetricValue}>
+                  {researchDataMode === 'offline' ? '28.3' : '28.4'} <Text style={styles.researchMetricUnit}>°C</Text>
+                </Text>
                 <Text style={styles.researchMetricHint}>Δ +0.3° Front</Text>
               </View>
               <View style={styles.researchMetricCard}>
@@ -700,7 +784,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   <Eye size={12} color="#7C3AED" strokeWidth={2} />
                   <Text style={styles.researchMetricLabel}>Turbidity</Text>
                 </View>
-                <Text style={styles.researchMetricValue}>18.5 <Text style={styles.researchMetricUnit}>m</Text></Text>
+                <Text style={styles.researchMetricValue}>
+                  {researchDataMode === 'offline' ? '19.1' : '18.5'} <Text style={styles.researchMetricUnit}>m</Text>
+                </Text>
                 <Text style={styles.researchMetricHint}>Secchi Depth</Text>
               </View>
               <View style={styles.researchMetricCard}>
@@ -708,7 +794,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   <Gauge size={12} color="#2563EB" strokeWidth={2} />
                   <Text style={styles.researchMetricLabel}>Thermocline</Text>
                 </View>
-                <Text style={styles.researchMetricValue}>48 <Text style={styles.researchMetricUnit}>m</Text></Text>
+                <Text style={styles.researchMetricValue}>
+                  {researchDataMode === 'offline' ? '46' : '48'} <Text style={styles.researchMetricUnit}>m</Text>
+                </Text>
                 <Text style={styles.researchMetricHint}>Gradient Onset</Text>
               </View>
             </View>
@@ -733,28 +821,29 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                     <CloudUpload size={17} color="#0066FF" strokeWidth={2.3} />
                   </View>
                   <View style={styles.researchUploadTextCol}>
-                    <View style={styles.researchUploadTitleRow}>
-                      <Text style={styles.researchUploadTitle}>
-                        {activeUploadedDataset ? 'In-Situ Dataset Synced' : 'Upload Marine Data'}
-                      </Text>
+                    <Text numberOfLines={1} style={styles.researchUploadTitle}>
+                      {activeUploadedDataset ? 'In-Situ Dataset Synced' : 'Upload Marine Data'}
+                    </Text>
+                    <View style={styles.researchUploadSubRow}>
                       <View style={[styles.researchFormatsPill, activeUploadedDataset ? styles.researchFormatsPillSynced : null]}>
                         <Text style={[styles.researchFormatsText, activeUploadedDataset ? styles.researchFormatsTextSynced : null]}>
                           {activeUploadedDataset ? 'CALIBRATED' : 'CTD • NetCDF • CSV'}
                         </Text>
                       </View>
+                      <Text numberOfLines={1} style={styles.researchUploadSubText}>
+                        {activeUploadedDataset ? activeUploadedDataset : 'Sensor casts & glider logs'}
+                      </Text>
                     </View>
-                    <Text numberOfLines={1} style={styles.researchUploadSub}>
-                      {activeUploadedDataset
-                        ? `Active: ${activeUploadedDataset}`
-                        : 'Ingest CTD profiles, glider tracks or NetCDF grids'}
-                    </Text>
                   </View>
                 </View>
-                <View style={styles.researchUploadButtonPill}>
-                  <Text style={styles.researchUploadButtonText}>
+                <View style={[styles.researchUploadButtonPill, activeUploadedDataset ? styles.researchUploadButtonPillSynced : null]}>
+                  {activeUploadedDataset && (
+                    <Check size={11} color="#059669" strokeWidth={2.8} />
+                  )}
+                  <Text style={[styles.researchUploadButtonText, activeUploadedDataset ? styles.researchUploadButtonTextSynced : null]}>
                     {activeUploadedDataset ? 'Manage' : 'Upload'}
                   </Text>
-                  <ChevronRight size={12} color="#0066FF" strokeWidth={2.4} />
+                  <ChevronRight size={12} color={activeUploadedDataset ? '#059669' : '#0066FF'} strokeWidth={2.4} />
                 </View>
               </LinearGradient>
             </TouchableOpacity>
@@ -783,7 +872,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
               activeOpacity={0.82}
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                onNavigateTab('discovery');
+                if (onAskAi) {
+                  onAskAi(
+                    activeUploadedDataset
+                      ? `Analyse active in-situ dataset (${activeUploadedDataset}) against current oceanographic biomass, salinity and thermal telemetry.`
+                      : 'Analyse current oceanographic research telemetry, biomass convergence index and environmental parameters.'
+                  );
+                } else {
+                  onNavigateTab('discovery');
+                }
               }}
               style={styles.detailedForecastButton}
             >
@@ -794,8 +891,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                 style={styles.detailedForecastGradient}
               >
                 <View style={styles.detailedForecastLeft}>
-                  <Microscope size={14} color="#0066FF" strokeWidth={2.4} />
-                  <Text style={styles.detailedForecastText}>Open Marine Analytics & Data Discovery</Text>
+                  <Sparkles size={14} color="#0066FF" strokeWidth={2.4} />
+                  <Text style={styles.detailedForecastText}>Tell agents to analyse the data</Text>
                 </View>
                 <ChevronRight size={14} color="#0066FF" strokeWidth={2.4} />
               </LinearGradient>
@@ -2149,6 +2246,70 @@ const styles = StyleSheet.create({
   },
 
   /* Research Analytics Styles */
+  researchDataModeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(235, 243, 255, 0.75)',
+    borderRadius: 12,
+    padding: 3,
+    marginBottom: 10,
+    borderWidth: 0.8,
+    borderColor: 'rgba(200, 222, 250, 0.65)',
+    zIndex: 2,
+  },
+  researchDataModeTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+    gap: 5,
+    borderRadius: 9,
+  },
+  researchDataModeTabActive: {
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#0066FF',
+    shadowOffset: { width: 0, height: 1.5 },
+    shadowOpacity: 0.10,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  researchDataModeText: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 11.5,
+    color: '#64748B',
+  },
+  researchDataModeTextActive: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#0066FF',
+  },
+  researchDataModeActiveDot: {
+    width: 4.5,
+    height: 4.5,
+    borderRadius: 2.5,
+    backgroundColor: '#0066FF',
+    marginLeft: 2,
+  },
+  researchDataModeOfflineDot: {
+    width: 4.5,
+    height: 4.5,
+    borderRadius: 2.5,
+    backgroundColor: '#059669',
+    marginLeft: 2,
+  },
+  researchDeltaPillOffline: {
+    backgroundColor: 'rgba(5, 150, 105, 0.10)',
+  },
+  researchDeltaTextOffline: {
+    color: '#059669',
+  },
+  satelliteBadgeOffline: {
+    backgroundColor: 'rgba(5, 150, 105, 0.08)',
+    borderColor: 'rgba(5, 150, 105, 0.20)',
+  },
+  satelliteBadgeTextOffline: {
+    color: '#059669',
+  },
   researchBanner: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -2317,7 +2478,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     flex: 1,
-    marginRight: 8,
+    marginRight: 10,
   },
   researchUploadIconDisc: {
     width: 34,
@@ -2331,22 +2492,24 @@ const styles = StyleSheet.create({
   },
   researchUploadTextCol: {
     flex: 1,
+    justifyContent: 'center',
   },
-  researchUploadTitleRow: {
+  researchUploadTitle: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12.5,
+    color: '#0E1E38',
+    marginBottom: 3,
+  },
+  researchUploadSubRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  researchUploadTitle: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 12,
-    color: '#0E1E38',
-  },
   researchFormatsPill: {
     backgroundColor: 'rgba(0, 102, 255, 0.08)',
-    borderRadius: 6,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
+    borderRadius: 5,
+    paddingHorizontal: 5.5,
+    paddingVertical: 1.5,
   },
   researchFormatsPillSynced: {
     backgroundColor: 'rgba(5, 150, 105, 0.12)',
@@ -2360,27 +2523,35 @@ const styles = StyleSheet.create({
   researchFormatsTextSynced: {
     color: '#059669',
   },
-  researchUploadSub: {
+  researchUploadSubText: {
+    flex: 1,
     fontFamily: 'Inter_400Regular',
     fontSize: 10,
     color: '#55708E',
-    marginTop: 1,
   },
   researchUploadButtonPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.90)',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderRadius: 12,
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderWidth: 0.8,
     borderColor: 'rgba(0, 102, 255, 0.20)',
+    flexShrink: 0,
+  },
+  researchUploadButtonPillSynced: {
+    backgroundColor: 'rgba(5, 150, 105, 0.08)',
+    borderColor: 'rgba(5, 150, 105, 0.25)',
   },
   researchUploadButtonText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 11,
     color: '#0066FF',
+  },
+  researchUploadButtonTextSynced: {
+    color: '#059669',
   },
   cardBodyRow: {
     flexDirection: 'row',
