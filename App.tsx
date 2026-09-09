@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, StyleSheet, ActivityIndicator, Platform, StatusBar as RNStatusBar, InteractionManager } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, Platform, StatusBar as RNStatusBar } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
@@ -22,7 +22,17 @@ import { VarunaAiScreen } from './src/presentation/screens/VarunaAiScreen';
 import { AlertsScreen } from './src/presentation/screens/AlertsScreen';
 import { ProfileScreen } from './src/presentation/screens/ProfileScreen';
 import { DiscoveryScreen } from './src/presentation/screens/DiscoveryScreen';
+import { LoginScreen } from './src/presentation/screens/LoginScreen';
+import { SignUpScreen } from './src/presentation/screens/SignUpScreen';
 import { ScreenErrorBoundary } from './src/presentation/components/common/ScreenErrorBoundary';
+import { authService } from './src/data/firebase/authService';
+import { authRepository, UserSession } from './src/data/repositories/authRepository';
+
+// ---------------------------------------------------------------------------
+// Auth UI state
+// ---------------------------------------------------------------------------
+
+type AuthScreen = 'loading' | 'login' | 'signup' | 'app';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -38,6 +48,9 @@ export default function App() {
   const [timedOut, setTimedOut] = useState(Platform.OS === 'web');
   const [currentTab, setCurrentTab] = useState<TabType>('home');
 
+  // ── Auth gate state ──
+  const [authScreen, setAuthScreen] = useState<AuthScreen>('loading');
+
   // Lazy-mount registry: screens are mounted on first visit and persist forever
   const [mountedTabs, setMountedTabs] = useState<Record<TabType, boolean>>({
     home: true,
@@ -49,6 +62,51 @@ export default function App() {
   });
 
   const prevTabRef = useRef<TabType>('home');
+
+  // ── Android status bar ──
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      RNStatusBar.setTranslucent(true);
+      RNStatusBar.setBackgroundColor('transparent');
+    }
+  }, []);
+
+  // ── Font load fallback timeout ──
+  useEffect(() => {
+    const timer = setTimeout(() => setTimedOut(true), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // ── Firebase auth state listener ──
+  // Subscribes to onAuthStateChanged on mount.
+  // When Firebase emits a non-null user, restoreSession() orchestrates the
+  // token exchange and backend profile fetch via authRepository.
+  // Auth orchestration stays entirely within authRepository — App.tsx only
+  // updates UI state based on the resulting UserSession.
+  useEffect(() => {
+    const unsubscribe = authService.onAuthStateChanged(async (firebaseUser) => {
+      if (firebaseUser === null) {
+        // No Firebase session — show login
+        setAuthScreen('login');
+        return;
+      }
+
+      try {
+        const session = await authRepository.restoreSession(firebaseUser);
+        if (session.isAuthenticated) {
+          setAuthScreen('app');
+        } else {
+          setAuthScreen('login');
+        }
+      } catch {
+        // restoreSession failed (token expired, backend unreachable, etc.)
+        // Fall back to login — user will re-authenticate
+        setAuthScreen('login');
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   // ── Ref-stable tab switch handler ──
   const handleSelectTab = useCallback((tab: TabType) => {
@@ -66,23 +124,32 @@ export default function App() {
   }, [handleSelectTab]);
 
   // Memoized callback for HomeScreen's "Ask AI" action
-  const handleAskAi = useCallback((prompt?: string) => {
+  const handleAskAi = useCallback((_prompt?: string) => {
     handleSelectTab('ai');
   }, [handleSelectTab]);
 
-  useEffect(() => {
-    if (Platform.OS === 'android') {
-      RNStatusBar.setTranslucent(true);
-      RNStatusBar.setBackgroundColor('transparent');
-    }
+  // ── Auth callbacks (passed to screens) ──
+
+  const handleLoginSuccess = useCallback((_session: UserSession) => {
+    setAuthScreen('app');
   }, []);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setTimedOut(true), 600);
-    return () => clearTimeout(timer);
+  const handleSignUpSuccess = useCallback((_session: UserSession) => {
+    setAuthScreen('app');
   }, []);
 
-  if (!fontsLoaded && !fontError && !timedOut) {
+  const handleNavigateToSignUp = useCallback(() => {
+    setAuthScreen('signup');
+  }, []);
+
+  const handleNavigateToLogin = useCallback(() => {
+    setAuthScreen('login');
+  }, []);
+
+  // ── Loading gate (fonts + auth) ──
+  const fontsReady = fontsLoaded || !!fontError || timedOut;
+
+  if (!fontsReady || authScreen === 'loading') {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#2563EB" />
@@ -90,9 +157,32 @@ export default function App() {
     );
   }
 
-  // Currently all tabs use daylight mode — this is always true
-  const isDaylight = true;
+  // ── Auth screens ──
+  if (authScreen === 'login') {
+    return (
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        <LoginScreen
+          onLoginSuccess={handleLoginSuccess}
+          onNavigateToSignUp={handleNavigateToSignUp}
+        />
+      </SafeAreaProvider>
+    );
+  }
 
+  if (authScreen === 'signup') {
+    return (
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        <SignUpScreen
+          onSignUpSuccess={handleSignUpSuccess}
+          onNavigateToLogin={handleNavigateToLogin}
+        />
+      </SafeAreaProvider>
+    );
+  }
+
+  // ── Main app (authScreen === 'app') ──
   return (
     <SafeAreaProvider style={[styles.container, styles.containerDaylight]}>
       <StatusBar style="dark" />
@@ -171,7 +261,7 @@ export default function App() {
               ]}
               pointerEvents={currentTab === 'profile' ? 'auto' : 'none'}
             >
-              <ProfileScreen />
+              <ProfileScreen onLogout={handleNavigateToLogin} />
             </View>
           )}
 

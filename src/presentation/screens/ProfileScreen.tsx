@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Text,
@@ -31,6 +31,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from '../../utils/haptics';
 import { VarunaWordmark } from '../components/brand/VarunaWordmark';
+import { authRepository } from '../../data/repositories/authRepository';
 
 const SadFaceIcon: React.FC<{ size?: number; color?: string }> = ({
   size = 18,
@@ -83,8 +84,18 @@ const SettingsItem: React.FC<SettingsItemProps> = ({
   </View>
 );
 
-export const ProfileScreen: React.FC = React.memo(() => {
+export interface ProfileScreenProps {
+  onLogout?: () => void;
+}
+
+export const ProfileScreen: React.FC<ProfileScreenProps> = React.memo(({ onLogout }) => {
   const insets = useSafeAreaInsets();
+
+  const handleLogout = useCallback(async () => {
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await authRepository.signOut();
+    onLogout?.();
+  }, [onLogout]);
   const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? 24) : 0) + 6;
 
   // Storage meter circular progress metrics (radius = 27, circumference ≈ 169.6)
@@ -360,7 +371,7 @@ export const ProfileScreen: React.FC = React.memo(() => {
         <TouchableOpacity
           style={styles.logoutButton}
           activeOpacity={0.82}
-          onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
+          onPress={handleLogout}
         >
           <View style={styles.logoutLeftGroup}>
             <LogOut size={18} color="#EF4444" strokeWidth={2.2} />
