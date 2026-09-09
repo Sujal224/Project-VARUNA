@@ -11,7 +11,10 @@ import {
   Modal,
   LayoutAnimation,
   UIManager,
+  Image,
 } from 'react-native';
+
+const fishImage = require('../../../assets/yellowfin_tuna.jpg');
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -38,6 +41,8 @@ import {
   Droplets,
   Thermometer,
   Activity,
+  Clock,
+  CloudUpload,
   X,
   Check,
   Sparkles,
@@ -72,6 +77,7 @@ import {
 import { MarineAdvisoryCard } from '../components/home/MarineAdvisoryCard';
 import { TidalDynamicsCard } from '../components/home/TidalDynamicsCard';
 import { HoldableWidgetCard } from '../components/home/HoldableWidgetCard';
+import { MarineDataUploadModal } from '../components/home/MarineDataUploadModal';
 
 /**
  * Ultra-luxury procedural vector Sun & Cloud weather illustration
@@ -361,6 +367,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
 
   const telemetry = useLiveTelemetry();
   const [locationModalVisible, setLocationModalVisible] = useState(false);
+  const [uploadModalVisible, setUploadModalVisible] = useState(false);
+  const [activeUploadedDataset, setActiveUploadedDataset] = useState<string | null>(null);
 
   // Live telemetry fallbacks matching master daylight design reference
   const currentTemp = telemetry.weather?.current?.temperature_c != null
@@ -450,8 +458,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
           <View style={styles.cardHeaderRightCluster}>
             {selectedMissionTask === 'Fishing' ? (
               <View style={styles.conditionStatusBadge}>
-                <View style={styles.conditionGreenDot} />
-                <Text style={styles.conditionStatusText}>PFZ Active • 87%</Text>
+                <View style={styles.conditionBlueDot} />
+                <Text style={styles.conditionStatusText}>PFZ Active • 88%</Text>
               </View>
             ) : selectedMissionTask === 'Research' ? (
               <View style={styles.conditionStatusBadge}>
@@ -472,13 +480,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
           /* COMPACT TELEMETRY VIEW */
           <View style={styles.compactTelemetryBody}>
             {selectedMissionTask === 'Fishing' ? (
-              <View style={styles.compactTelemetryRow}>
-                <View style={styles.compactTelemetryMain}>
-                  <Fish size={15} color="#0066FF" strokeWidth={2.2} />
-                  <Text style={styles.compactTelemetryTitle}>Sector Alpha • 87% Catch</Text>
-                </View>
-                <View style={styles.compactPillsRow}>
-                  <Text style={styles.compactTelemetrySub}>64m Depth • 28.4°C SST</Text>
+              <View style={styles.compactFishingRow}>
+                <Image
+                  source={fishImage}
+                  style={styles.compactFishThumb}
+                  resizeMode="cover"
+                />
+                <View style={styles.compactFishTextCol}>
+                  <View style={styles.compactFishTitleRow}>
+                    <Text style={styles.compactFishTitle}>Yellowfin Tuna</Text>
+                    <View style={styles.compactProbPill}>
+                      <Text style={styles.compactProbText}>88% Chance</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.compactFishSub}>5:30–9:30 AM • 0.8m Calm • 25–45m Depth</Text>
                 </View>
               </View>
             ) : selectedMissionTask === 'Research' ? (
@@ -488,7 +503,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   <Text style={styles.compactTelemetryTitle}>Biomass 2.42 • Upwelling Front</Text>
                 </View>
                 <View style={styles.compactPillsRow}>
-                  <Text style={styles.compactTelemetrySub}>34.8 PSU • 8.14 pH</Text>
+                  <Text style={styles.compactTelemetrySub}>
+                    {activeUploadedDataset ? 'In-Situ Synced • 34.8 PSU' : '34.8 PSU • 8.14 pH'}
+                  </Text>
                 </View>
               </View>
             ) : (
@@ -511,107 +528,106 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
             )}
           </View>
         ) : selectedMissionTask === 'Fishing' ? (
-          /* ─── FISHING TASK WIDGET (STANDARD & EXPANDED) ─── */
+          /* ─── FISHERMAN-FIRST FISHING CARD (CLEAN, SIMPLE, PRACTICAL) ─── */
           <>
-            <View style={styles.fishingZoneBanner}>
-              <View style={styles.fishingZoneLeft}>
-                <View style={styles.fishingZoneTagRow}>
-                  <Text style={styles.fishingZoneTag}>HIGH ABUNDANCE PFZ</Text>
-                  <View style={styles.fishingLivePill}>
-                    <View style={styles.pulseDot} />
-                    <Text style={styles.fishingLiveText}>LIVE</Text>
+            {/* Hero Fish Image Card with Overlaid Species & Probability */}
+            <View style={styles.fisherHeroContainer}>
+              <Image
+                source={fishImage}
+                style={styles.fisherHeroImage}
+                resizeMode="cover"
+              />
+              <LinearGradient
+                colors={['rgba(10, 30, 60, 0.05)', 'rgba(10, 30, 60, 0.88)']}
+                style={styles.fisherHeroGradient}
+              >
+                {/* Top Floating Catch Probability Tag */}
+                <View style={styles.fisherTopBadgeRow}>
+                  <View style={styles.fisherProbPill}>
+                    <View style={styles.fisherProbDot} />
+                    <Text style={styles.fisherProbPillText}>88% Chance</Text>
+                  </View>
+                  <View style={styles.fisherZonePill}>
+                    <Text style={styles.fisherZonePillText}>Sector Alpha</Text>
                   </View>
                 </View>
-                <Text style={styles.fishingZoneTitle}>Sector Alpha — Swatch Deep</Text>
-                <Text style={styles.fishingCoordsText}>17°42'N, 83°38'E • 14.2 nm SE (Bearing 124°)</Text>
+
+                {/* Bottom Fish Species & Depth Details */}
+                <View style={styles.fisherHeroInfo}>
+                  <Text style={styles.fisherFishTitle}>Yellowfin Tuna</Text>
+                  <Text style={styles.fisherFishSubtitle}>
+                    Surmai / Kera • High Abundance School • 25–45 m Depth
+                  </Text>
+                </View>
+              </LinearGradient>
+            </View>
+
+            {/* Catch Conditions (4 Clean, Practical Tiles for Fishermen) */}
+            <View style={styles.fisherConditionsRow}>
+              <View style={styles.fisherConditionItem}>
+                <Text style={styles.fisherConditionLabel}>BEST TIME</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit={true} minimumFontScale={0.8} style={styles.fisherConditionVal}>
+                  5:30 – 9:30
+                </Text>
+                <Text numberOfLines={1} style={styles.fisherConditionSub}>Morning Peak</Text>
               </View>
-              <View style={styles.fishingProbBadge}>
-                <Text style={styles.fishingProbValue}>87%</Text>
-                <Text style={styles.fishingProbSub}>Catch Prob</Text>
+
+              <View style={styles.fisherConditionItem}>
+                <Text style={styles.fisherConditionLabel}>SEA SWELL</Text>
+                <Text numberOfLines={1} style={styles.fisherConditionVal}>0.8 m</Text>
+                <Text numberOfLines={1} style={styles.fisherConditionSub}>Calm & Safe</Text>
+              </View>
+
+              <View style={styles.fisherConditionItem}>
+                <Text style={styles.fisherConditionLabel}>WATER TEMP</Text>
+                <Text numberOfLines={1} style={styles.fisherConditionVal}>28.2°C</Text>
+                <Text numberOfLines={1} style={styles.fisherConditionSub}>Thermal Front</Text>
+              </View>
+
+              <View style={styles.fisherConditionItem}>
+                <Text style={styles.fisherConditionLabel}>BEST BAIT</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit={true} minimumFontScale={0.8} style={styles.fisherConditionVal}>
+                  Live Sardine
+                </Text>
+                <Text numberOfLines={1} style={styles.fisherConditionSub}>Surface Jig</Text>
               </View>
             </View>
 
-            <View style={styles.speciesContainer}>
-              <Text style={styles.speciesSectionTitle}>DETECTED SPECIES</Text>
-              <View style={styles.speciesRow}>
-                <View style={styles.speciesPill}>
-                  <Fish size={12} color="#0066FF" strokeWidth={2.2} />
-                  <Text style={styles.speciesName}>Yellowfin Tuna</Text>
-                  <View style={styles.speciesTag}><Text style={styles.speciesTagText}>Pelagic</Text></View>
-                </View>
-                <View style={styles.speciesPill}>
-                  <Fish size={12} color="#059669" strokeWidth={2.2} />
-                  <Text style={styles.speciesName}>Indian Mackerel</Text>
-                  <View style={[styles.speciesTag, { backgroundColor: 'rgba(5, 150, 105, 0.1)' }]}><Text style={[styles.speciesTagText, { color: '#059669' }]}>School</Text></View>
-                </View>
-                <View style={styles.speciesPill}>
-                  <Fish size={12} color="#7C3AED" strokeWidth={2.2} />
-                  <Text style={styles.speciesName}>Skipjack</Text>
-                  <View style={[styles.speciesTag, { backgroundColor: 'rgba(124, 58, 237, 0.1)' }]}><Text style={[styles.speciesTagText, { color: '#7C3AED' }]}>Front</Text></View>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.fishingMetricsGrid}>
-              <View style={styles.fishingMetricCard}>
-                <Text style={styles.fishingMetricLabel}>Depth</Text>
-                <Text style={styles.fishingMetricVal}>64 m</Text>
-                <Text style={styles.fishingMetricSub}>Thermocline</Text>
-              </View>
-              <View style={styles.fishingMetricCard}>
-                <Text style={styles.fishingMetricLabel}>Chlorophyll</Text>
-                <Text style={styles.fishingMetricVal}>2.4 <Text style={styles.fishingMetricUnit}>mg/m³</Text></Text>
-                <Text style={styles.fishingMetricSub}>Phytoplankton</Text>
-              </View>
-              <View style={styles.fishingMetricCard}>
-                <Text style={styles.fishingMetricLabel}>Sea Temp</Text>
-                <Text style={styles.fishingMetricVal}>28.4°C</Text>
-                <Text style={styles.fishingMetricSub}>Thermal Front</Text>
-              </View>
-              <View style={styles.fishingMetricCard}>
-                <Text style={styles.fishingMetricLabel}>Best Window</Text>
-                <Text style={styles.fishingMetricVal}>06:00-10:30</Text>
-                <Text style={styles.fishingMetricSub}>Prime Catch</Text>
-              </View>
-            </View>
-
+            {/* Deep View: Secondary Target Species & Notes */}
             {size === 'expanded' && (
-              <View style={styles.expandedTelemetryDrawer}>
-                <Text style={styles.expandedTelemetryTitle}>EXPANDED ENVIRONMENTAL TRENDS</Text>
-                <View style={styles.expandedTrendGrid}>
-                  <View style={styles.expandedTrendItem}>
-                    <Text style={styles.expandedTrendLabel}>Thermocline Gradient</Text>
-                    <Text style={styles.expandedTrendVal}>-1.8°C / 10m</Text>
+              <View style={styles.fisherExpandedCard}>
+                <Text style={styles.fisherExpandedTitle}>OTHER SPECIES IN THIS ZONE</Text>
+                <View style={styles.fisherSecondaryRow}>
+                  <View style={styles.fisherSecondaryItem}>
+                    <Text style={styles.fisherSecondaryName}>Indian Mackerel (Bangda)</Text>
+                    <Text style={styles.fisherSecondaryDepth}>15–30 m • 76% Catch Chance</Text>
                   </View>
-                  <View style={styles.expandedTrendItem}>
-                    <Text style={styles.expandedTrendLabel}>Optimal Drift Heading</Text>
-                    <Text style={styles.expandedTrendVal}>115° ESE</Text>
-                  </View>
-                  <View style={styles.expandedTrendItem}>
-                    <Text style={styles.expandedTrendLabel}>Bait School Density</Text>
-                    <Text style={styles.expandedTrendVal}>Very High (94%)</Text>
+                  <View style={styles.fisherSecondaryItem}>
+                    <Text style={styles.fisherSecondaryName}>Kingfish (Seer)</Text>
+                    <Text style={styles.fisherSecondaryDepth}>30–50 m • 64% Catch Chance</Text>
                   </View>
                 </View>
               </View>
             )}
 
+            {/* View on Map Button */}
             <TouchableOpacity
               activeOpacity={0.82}
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 onNavigateTab('map');
               }}
-              style={styles.detailedForecastButton}
+              style={styles.fisherMapButton}
             >
               <LinearGradient
                 colors={['rgba(255, 255, 255, 0.96)', 'rgba(224, 242, 254, 0.88)']}
                 start={{ x: 0.0, y: 0.0 }}
                 end={{ x: 1.0, y: 1.0 }}
-                style={styles.detailedForecastGradient}
+                style={styles.fisherMapGradient}
               >
-                <View style={styles.detailedForecastLeft}>
-                  <Fish size={14} color="#0066FF" strokeWidth={2.4} />
-                  <Text style={styles.detailedForecastText}>View Potential Fishing Zones on Map</Text>
+                <View style={styles.fisherMapLeft}>
+                  <Fish size={15} color="#0066FF" strokeWidth={2.4} />
+                  <Text style={styles.fisherMapText}>View Fishing Zone on Map</Text>
                 </View>
                 <ChevronRight size={14} color="#0066FF" strokeWidth={2.4} />
               </LinearGradient>
@@ -622,7 +638,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
           <>
             <View style={styles.researchBanner}>
               <View style={styles.researchBannerLeft}>
-                <Text style={styles.fishingZoneTag}>BIOMASS CONVERGENCE INDEX</Text>
+                <View style={styles.researchTagRow}>
+                  <Text style={styles.researchTag}>BIOMASS CONVERGENCE INDEX</Text>
+                  {activeUploadedDataset && (
+                    <View style={styles.researchActiveSyncPill}>
+                      <View style={styles.researchSyncDot} />
+                      <Text style={styles.researchActiveSyncText}>IN-SITU SYNCED</Text>
+                    </View>
+                  )}
+                </View>
                 <View style={styles.researchValueRow}>
                   <Text style={styles.researchMainValue}>2.42</Text>
                   <Text style={styles.researchMainUnit}>mg/m³</Text>
@@ -688,6 +712,52 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                 <Text style={styles.researchMetricHint}>Gradient Onset</Text>
               </View>
             </View>
+
+            {/* In-Situ Marine Data Ingest & Upload Action Card */}
+            <TouchableOpacity
+              activeOpacity={0.84}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setUploadModalVisible(true);
+              }}
+              style={styles.researchUploadCard}
+            >
+              <LinearGradient
+                colors={['rgba(240, 247, 255, 0.95)', 'rgba(255, 255, 255, 0.98)']}
+                start={{ x: 0.0, y: 0.0 }}
+                end={{ x: 1.0, y: 1.0 }}
+                style={styles.researchUploadGradient}
+              >
+                <View style={styles.researchUploadLeft}>
+                  <View style={styles.researchUploadIconDisc}>
+                    <CloudUpload size={17} color="#0066FF" strokeWidth={2.3} />
+                  </View>
+                  <View style={styles.researchUploadTextCol}>
+                    <View style={styles.researchUploadTitleRow}>
+                      <Text style={styles.researchUploadTitle}>
+                        {activeUploadedDataset ? 'In-Situ Dataset Synced' : 'Upload Marine Data'}
+                      </Text>
+                      <View style={[styles.researchFormatsPill, activeUploadedDataset ? styles.researchFormatsPillSynced : null]}>
+                        <Text style={[styles.researchFormatsText, activeUploadedDataset ? styles.researchFormatsTextSynced : null]}>
+                          {activeUploadedDataset ? 'CALIBRATED' : 'CTD • NetCDF • CSV'}
+                        </Text>
+                      </View>
+                    </View>
+                    <Text numberOfLines={1} style={styles.researchUploadSub}>
+                      {activeUploadedDataset
+                        ? `Active: ${activeUploadedDataset}`
+                        : 'Ingest CTD profiles, glider tracks or NetCDF grids'}
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.researchUploadButtonPill}>
+                  <Text style={styles.researchUploadButtonText}>
+                    {activeUploadedDataset ? 'Manage' : 'Upload'}
+                  </Text>
+                  <ChevronRight size={12} color="#0066FF" strokeWidth={2.4} />
+                </View>
+              </LinearGradient>
+            </TouchableOpacity>
 
             {size === 'expanded' && (
               <View style={styles.expandedTelemetryDrawer}>
@@ -1515,6 +1585,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
         showInlineControls={showInlineControls}
         onToggleInlineControls={() => setShowInlineControls((prev) => !prev)}
       />
+
+      {/* Marine Data Upload & Ingestion Modal */}
+      <MarineDataUploadModal
+        visible={uploadModalVisible}
+        onClose={() => setUploadModalVisible(false)}
+        onUploadSuccess={(datasetName) => {
+          setActiveUploadedDataset(datasetName);
+        }}
+      />
     </View>
   );
 });
@@ -1656,6 +1735,12 @@ const styles = StyleSheet.create({
     height: 6.5,
     borderRadius: 3.5,
     backgroundColor: '#10B981',
+  },
+  conditionBlueDot: {
+    width: 6.5,
+    height: 6.5,
+    borderRadius: 3.5,
+    backgroundColor: '#0066FF',
   },
   conditionCyanDot: {
     width: 6.5,
@@ -1813,170 +1898,254 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
 
-  /* Fishing Intelligence Styles */
-  fishingZoneBanner: {
+  /* Fisherman-First Fishing Card Styles */
+  compactFishingRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.55)',
-    borderRadius: 16,
-    padding: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.90)',
-    zIndex: 2,
-  },
-  fishingZoneLeft: {
+    gap: 12,
     flex: 1,
-    paddingRight: 8,
   },
-  fishingZoneTagRow: {
+  compactFishThumb: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#0E1E38',
+  },
+  compactFishTextCol: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  compactFishTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 2,
+    justifyContent: 'space-between',
   },
-  fishingZoneTag: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 9.5,
-    color: '#0066FF',
-    letterSpacing: 0.6,
+  compactFishTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 14,
+    color: '#0E1E38',
+    letterSpacing: -0.2,
   },
-  fishingLivePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    paddingHorizontal: 5,
+  compactProbPill: {
+    backgroundColor: 'rgba(0, 102, 255, 0.08)',
+    borderWidth: 0.8,
+    borderColor: 'rgba(0, 102, 255, 0.20)',
+    paddingHorizontal: 6,
     paddingVertical: 1.5,
     borderRadius: 5,
   },
-  pulseDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#10B981',
-  },
-  fishingLiveText: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 8.5,
-    color: '#059669',
-    letterSpacing: 0.5,
-  },
-  fishingZoneTitle: {
+  compactProbText: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 15,
-    color: '#0E1E38',
-    letterSpacing: -0.2,
-    marginTop: 1,
+    fontSize: 9.5,
+    color: '#0066FF',
   },
-  fishingCoordsText: {
-    fontFamily: 'Inter_400Regular',
+  compactFishSub: {
+    fontFamily: 'Inter_500Medium',
     fontSize: 11,
     color: '#55708E',
     marginTop: 2,
   },
-  fishingProbBadge: {
+
+  /* Standard & Deep View Fishing Card */
+  fisherHeroContainer: {
+    height: 146,
+    borderRadius: 16,
+    overflow: 'hidden',
+    marginBottom: 12,
+    position: 'relative',
+    backgroundColor: '#0E1E38',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.70)',
+    shadowColor: '#0E1E38',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.10,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  fisherHeroImage: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
+  },
+  fisherHeroGradient: {
+    flex: 1,
+    justifyContent: 'space-between',
+    padding: 12,
+  },
+  fisherTopBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  fisherProbPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4.5,
+    backgroundColor: '#0066FF',
+    paddingHorizontal: 7.5,
+    paddingVertical: 3,
+    borderRadius: 7,
+    borderWidth: 0.8,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
+    shadowColor: '#0066FF',
+    shadowOffset: { width: 0, height: 1.5 },
+    shadowOpacity: 0.22,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  fisherProbDot: {
+    width: 4.5,
+    height: 4.5,
+    borderRadius: 2.5,
+    backgroundColor: '#7DD3FC',
+  },
+  fisherProbPillText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 9.5,
+    color: '#FFFFFF',
+    letterSpacing: 0.2,
+  },
+  fisherZonePill: {
+    backgroundColor: 'rgba(10, 30, 60, 0.60)',
+    paddingHorizontal: 7.5,
+    paddingVertical: 3,
+    borderRadius: 7,
+    borderWidth: 0.8,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  fisherZonePillText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 9.5,
+    color: '#E0F2FE',
+  },
+  fisherHeroInfo: {
+    marginTop: 'auto',
+  },
+  fisherFishTitle: {
+    fontFamily: 'Inter_800ExtraBold',
+    fontSize: 20,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+    textShadowColor: 'rgba(0, 0, 0, 0.55)',
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 4,
+  },
+  fisherFishSubtitle: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 11.5,
+    color: '#E0F2FE',
+    marginTop: 2,
+    textShadowColor: 'rgba(0, 0, 0, 0.50)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  },
+  fisherConditionsRow: {
+    flexDirection: 'row',
+    gap: 6,
+    marginBottom: 12,
+  },
+  fisherConditionItem: {
+    flex: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.55)',
+    borderRadius: 12,
+    paddingVertical: 9,
+    paddingHorizontal: 4,
+    borderWidth: 0.8,
+    borderColor: 'rgba(255, 255, 255, 0.90)',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0, 102, 255, 0.08)',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 102, 255, 0.18)',
   },
-  fishingProbValue: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 18,
-    color: '#0066FF',
-    letterSpacing: -0.5,
-  },
-  fishingProbSub: {
+  fisherConditionLabel: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 8,
-    color: '#0066FF',
+    fontSize: 8.5,
+    color: '#64748B',
+    marginBottom: 3,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
-  speciesContainer: {
-    marginBottom: 12,
-    zIndex: 2,
+  fisherConditionVal: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 11.5,
+    color: '#0E1E38',
+    textAlign: 'center',
+    letterSpacing: -0.2,
   },
-  speciesSectionTitle: {
-    fontFamily: 'Inter_600SemiBold',
+  fisherConditionSub: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 9,
+    color: '#0066FF',
+    marginTop: 2,
+    textAlign: 'center',
+  },
+  fisherExpandedCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.50)',
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 0.8,
+    borderColor: 'rgba(255, 255, 255, 0.85)',
+    marginBottom: 12,
+  },
+  fisherExpandedTitle: {
+    fontFamily: 'Inter_700Bold',
     fontSize: 10,
     color: '#64748B',
     letterSpacing: 0.6,
-    marginBottom: 6,
+    marginBottom: 8,
   },
-  speciesRow: {
+  fisherSecondaryRow: {
     flexDirection: 'row',
-    gap: 6,
-    flexWrap: 'wrap',
+    gap: 8,
   },
-  speciesPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.70)',
-    borderRadius: 12,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderWidth: 1,
+  fisherSecondaryItem: {
+    flex: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    borderRadius: 10,
+    padding: 9,
+    borderWidth: 0.8,
     borderColor: 'rgba(255, 255, 255, 0.90)',
   },
-  speciesName: {
+  fisherSecondaryName: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 11.5,
     color: '#1A3350',
   },
-  speciesTag: {
-    backgroundColor: 'rgba(0, 102, 255, 0.08)',
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 4,
-  },
-  speciesTagText: {
+  fisherSecondaryDepth: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 9,
-    color: '#0066FF',
-  },
-  fishingMetricsGrid: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 14,
-    zIndex: 2,
-  },
-  fishingMetricCard: {
-    flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.50)',
-    borderRadius: 12,
-    padding: 8,
-    borderWidth: 0.8,
-    borderColor: 'rgba(255, 255, 255, 0.85)',
-  },
-  fishingMetricLabel: {
-    fontFamily: 'Inter_400Regular',
     fontSize: 10,
-    color: '#64748B',
-    marginBottom: 2,
-  },
-  fishingMetricVal: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 12.5,
-    color: '#0E1E38',
-  },
-  fishingMetricUnit: {
-    fontSize: 9.5,
-    fontFamily: 'Inter_400Regular',
-    color: '#64748B',
-  },
-  fishingMetricSub: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 9,
-    color: '#64748B',
+    color: '#0066FF',
     marginTop: 2,
+  },
+  fisherMapButton: {
+    borderRadius: 14,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.90)',
+    shadowColor: '#0066FF',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  fisherMapGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+  },
+  fisherMapLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  fisherMapText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+    color: '#0066FF',
   },
 
   /* Research Analytics Styles */
@@ -1994,6 +2163,38 @@ const styles = StyleSheet.create({
   },
   researchBannerLeft: {
     flex: 1,
+  },
+  researchTagRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  researchTag: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 9.5,
+    color: '#0066FF',
+    letterSpacing: 0.6,
+  },
+  researchActiveSyncPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(5, 150, 105, 0.12)',
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 8,
+  },
+  researchSyncDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: '#059669',
+  },
+  researchActiveSyncText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 8.5,
+    color: '#059669',
+    letterSpacing: 0.4,
   },
   researchValueRow: {
     flexDirection: 'row',
@@ -2088,6 +2289,98 @@ const styles = StyleSheet.create({
     fontSize: 8.5,
     color: '#64748B',
     marginTop: 1,
+  },
+
+  /* Research Marine Data Ingest & Upload Card */
+  researchUploadCard: {
+    borderRadius: 14,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.95)',
+    marginBottom: 12,
+    shadowColor: '#0066FF',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 2,
+    zIndex: 2,
+  },
+  researchUploadGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  researchUploadLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+    marginRight: 8,
+  },
+  researchUploadIconDisc: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(0, 102, 255, 0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 102, 255, 0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  researchUploadTextCol: {
+    flex: 1,
+  },
+  researchUploadTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  researchUploadTitle: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+    color: '#0E1E38',
+  },
+  researchFormatsPill: {
+    backgroundColor: 'rgba(0, 102, 255, 0.08)',
+    borderRadius: 6,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+  },
+  researchFormatsPillSynced: {
+    backgroundColor: 'rgba(5, 150, 105, 0.12)',
+  },
+  researchFormatsText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 8.5,
+    color: '#0066FF',
+    letterSpacing: 0.3,
+  },
+  researchFormatsTextSynced: {
+    color: '#059669',
+  },
+  researchUploadSub: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 10,
+    color: '#55708E',
+    marginTop: 1,
+  },
+  researchUploadButtonPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.90)',
+    borderRadius: 12,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderWidth: 0.8,
+    borderColor: 'rgba(0, 102, 255, 0.20)',
+  },
+  researchUploadButtonText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11,
+    color: '#0066FF',
   },
   cardBodyRow: {
     flexDirection: 'row',
