@@ -1,5 +1,5 @@
 """
-Marine Alerts API Endpoints
+Marine Alerts API Endpoints with Stateful Dismissals
 """
 
 from typing import List
@@ -12,8 +12,8 @@ router = APIRouter()
 
 @router.get("/active", response_model=List[MapAlertItem])
 async def get_active_alerts(
-    lat: float = Query(17.38, description="Latitude"),
-    lng: float = Query(83.25, description="Longitude"),
+    lat: float = Query(17.38, ge=-90, le=90, description="Latitude"),
+    lng: float = Query(83.25, ge=-180, le=180, description="Longitude"),
 ):
     return await alert_service.get_active_alerts(lat, lng)
 
@@ -29,4 +29,5 @@ async def get_alert_by_id(alert_id: str):
 
 @router.post("/{alert_id}/dismiss")
 def dismiss_alert(alert_id: str):
+    alert_service.dismiss_alert(alert_id)
     return {"success": True, "alert_id": alert_id}

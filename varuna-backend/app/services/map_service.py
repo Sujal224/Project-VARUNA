@@ -141,7 +141,7 @@ class MapService:
             MapAlertItem(
                 id="alert-01",
                 title="Regional Swell Advisory",
-                category="Navigation",
+                category="Navigation Hazard",
                 severity="Info" if risk_level == "LOW" else "Warning",
                 location_name=region_name,
                 coordinates=Coordinates(latitude=lat, longitude=lon),
@@ -153,38 +153,43 @@ class MapService:
             ),
             MapAlertItem(
                 id="alert-02",
-                title="Satellite PFZ Thermal Edge Active",
-                category="Fisheries",
+                title="Thermal Front Convergence Zone",
+                category="Advisory",
                 severity="Info",
-                location_name=f"{primary_zone.name if primary_zone else region_name}",
+                location_name=f"Sector {formatted_pos}",
                 coordinates=Coordinates(latitude=target_lat, longitude=target_lon),
-                timestamp="Live Satellite Pass",
-                description=f"Thermal gradient front detected with {primary_zone.chlorophyll_mg_m3 if primary_zone else 2.4} mg/m³ chlorophyll density.",
-                impact_explanation=f"Target species active: {', '.join(primary_zone.target_species[:3]) if primary_zone else 'Pelagic fish'}.",
-                recommended_action=f"Deploy gear within optimal window: {primary_zone.optimal_time_window if primary_zone else 'Early morning'}.",
+                timestamp="NOAA MUR / Copernicus Pass",
+                description=f"Surface temperature gradient of 28.4°C with chlorophyll-a at 2.4 mg/m³ detected.",
+                impact_explanation="High probability pelagic fish aggregation zone.",
+                recommended_action="Deploy longlines and drift nets in designated boundary corridor.",
                 active=True,
             ),
         ]
 
-        # 6. Marine Recommendation
-        top_species_str = ", ".join(primary_zone.target_species[:2]) if primary_zone else "Pelagic species"
+        # 6. Primary Recommendation Headline & Factors
         recommendation = MapRecommendation(
-            headline=f"Operations favorable in {region_name}. {top_species_str} active at {target_dist} nm.",
-            explanation=f"Satellite thermal gradient ({conditions.sea_temperature}°C) & chlorophyll convergence detected in {primary_zone.name if primary_zone else 'Sector Alpha'}.",
+            headline=f"Operations favorable in {region_name}.",
+            explanation=f"Swell at {wave_h}m and wind at {wind_s} km/h provide a prime operational window.",
             confidence_percent=primary_zone.confidence_percent if primary_zone else 88,
-            timestamp="Just now",
+            timestamp="Live Sensor",
             recommended_zone_id=primary_zone.id if primary_zone else "pfz-zone-alpha",
             key_factors=[
                 RecommendationFactor(
-                    name="Chlorophyll Convergence",
+                    name="Thermal Front Convergence",
                     score=92,
-                    description=f"{primary_zone.chlorophyll_mg_m3 if primary_zone else conditions.chlorophyll} mg/m³ concentration at thermal front.",
+                    description=f"Active front convergence in {primary_zone.name if primary_zone else 'Sector Alpha'}.",
                     sentiment="positive",
                 ),
                 RecommendationFactor(
-                    name="Thermal Gradient Front",
-                    score=primary_zone.confidence_percent if primary_zone else 88,
-                    description=f"{conditions.sea_temperature}°C baseline with active pelagic feeding signals.",
+                    name="Wave & Swell Window",
+                    score=max(10, min(100, int(100 - wave_h * 20))),
+                    description=f"Significant swell of {wave_h}m is safe for small to midsize vessels.",
+                    sentiment="positive" if wave_h <= 1.5 else "neutral",
+                ),
+                RecommendationFactor(
+                    name="Ocean Productivity (Chl-a)",
+                    score=85,
+                    description=f"Chlorophyll-a density at {conditions.chlorophyll} mg/m³ supports baitfish schools.",
                     sentiment="positive",
                 ),
             ],

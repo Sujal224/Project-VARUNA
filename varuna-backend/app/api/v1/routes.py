@@ -18,4 +18,9 @@ async def calculate_route(payload: RouteCalculationRequest = Body(...)):
 
 @router.get("/saved", response_model=List[SafeRoute])
 def get_saved_routes():
-    return []
+    return route_service.get_saved_routes()
+
+
+@router.post("/saved", response_model=SafeRoute)
+def save_route(payload: SafeRoute = Body(...)):
+    return route_service.save_route(payload)

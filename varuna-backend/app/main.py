@@ -1,13 +1,28 @@
 """
 VARUNA — Backend Main Application Entrypoint
-FastAPI + Firebase + Firestore + GCP Marine Intelligence Architecture
+FastAPI + Asynchronous Ocean Physics + Firebase + Gemini Marine Intelligence
 """
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.firebase import initialize_firebase
 from app.api.router import api_router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Modern FastAPI Lifespan Context Manager.
+    Handles startup resource initialization and clean shutdown.
+    """
+    # 1. Startup: Initialize Firebase
+    initialize_firebase()
+    yield
+    # 2. Shutdown: Clean up background resources if needed
+    pass
+
 
 # Initialize FastAPI App
 app = FastAPI(
@@ -16,22 +31,17 @@ app = FastAPI(
     openapi_url=f"{settings.API_V1_PREFIX}/openapi.json",
     docs_url=f"{settings.API_V1_PREFIX}/docs",
     redoc_url=f"{settings.API_V1_PREFIX}/redoc",
+    lifespan=lifespan,
 )
 
 # Configure CORS Middleware for universal mobile & web access
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_origin_regex=r".*",
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.on_event("startup")
-async def startup_event():
-    initialize_firebase()
 
 
 @app.get("/")
@@ -49,6 +59,7 @@ def health_check():
     return {
         "status": "healthy",
         "service": "VARUNA API",
+        "version": settings.VERSION,
     }
 
 

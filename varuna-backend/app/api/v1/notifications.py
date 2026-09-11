@@ -17,9 +17,11 @@ def get_notifications():
 
 @router.post("/register-device")
 def register_device(payload: RegisterDeviceRequest = Body(...)):
+    notification_service.register_device(payload)
     return {"success": True, "token": payload.push_token}
 
 
 @router.post("/{notification_id}/read")
 def mark_read(notification_id: str):
+    notification_service.mark_read(notification_id)
     return {"success": True, "id": notification_id}

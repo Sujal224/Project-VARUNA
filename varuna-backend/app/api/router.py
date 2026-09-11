@@ -3,7 +3,20 @@ VARUNA API Router Aggregator (v1)
 """
 
 from fastapi import APIRouter
-from app.api.v1 import health, auth, map, weather, pfz, alerts, routes, notifications, ai, vessels
+from app.api.v1 import (
+    health,
+    auth,
+    map,
+    weather,
+    pfz,
+    alerts,
+    routes,
+    notifications,
+    ai,
+    vessels,
+    discovery,
+    data_upload,
+)
 
 api_router = APIRouter()
 
@@ -17,3 +30,5 @@ api_router.include_router(alerts.router, prefix="/alerts", tags=["Alerts"])
 api_router.include_router(routes.router, prefix="/routes", tags=["Safe Routes"])
 api_router.include_router(notifications.router, prefix="/notifications", tags=["Notifications"])
 api_router.include_router(ai.router, prefix="/ai", tags=["AI Assistant"])
+api_router.include_router(discovery.router, prefix="/discovery", tags=["Discovery Feed"])
+api_router.include_router(data_upload.router, prefix="/data", tags=["In-situ Survey Data"])
