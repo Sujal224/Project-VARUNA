@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,7 +23,9 @@ import {
   ArrowRight,
   Check,
   ChevronLeft,
+  AlertCircle,
 } from 'lucide-react-native';
+import { useAuth } from '../context/AuthContext';
 import Svg, {
   Path,
   Circle,
@@ -149,25 +152,90 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
   onGoBack,
 }) => {
   const insets = useSafeAreaInsets();
+  const { signUp, loginWithSocial, isLoading, authError, clearError } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [vesselName, setVesselName] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(true);
+  const [localError, setLocalError] = useState<string | null>(null);
   const [focusedInput, setFocusedInput] = useState<'name' | 'email' | 'vessel' | 'password' | null>(null);
 
-  const handleCreateAccount = () => {
+  const activeErrorMessage = localError || authError;
+
+  const handleCreateAccount = async () => {
+    if (!fullName.trim()) {
+      setLocalError('Please enter your full name or title.');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      return;
+    }
+    if (!email.trim()) {
+      setLocalError('Please enter a valid email address.');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      return;
+    }
+    if (password.length < 6) {
+      setLocalError('Password must be at least 6 characters long.');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      return;
+    }
+    if (!agreeTerms) {
+      setLocalError('You must agree to the Maritime Terms & Privacy.');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      return;
+    }
+
+    setLocalError(null);
+    clearError();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (onSignUpSuccess) {
-      onSignUpSuccess();
+
+    // Vessel name / Home port are optional
+    const rawVesselPort = vesselName.trim();
+    let parsedVessel: string | undefined = undefined;
+    let parsedPort: string | undefined = undefined;
+    if (rawVesselPort) {
+      if (rawVesselPort.includes('/')) {
+        const [v, p] = rawVesselPort.split('/');
+        parsedVessel = v?.trim() || undefined;
+        parsedPort = p?.trim() || undefined;
+      } else if (rawVesselPort.includes(',')) {
+        const [v, p] = rawVesselPort.split(',');
+        parsedVessel = v?.trim() || undefined;
+        parsedPort = p?.trim() || undefined;
+      } else {
+        parsedVessel = rawVesselPort;
+      }
+    }
+
+    try {
+      await signUp({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+        vesselName: parsedVessel,
+        harborHomePort: parsedPort,
+      });
+      if (onSignUpSuccess) {
+        onSignUpSuccess();
+      }
+    } catch {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
   };
 
-  const handleSocialSignUp = (provider: string) => {
+  const handleSocialSignUp = async (provider: 'google' | 'apple' | 'microsoft') => {
+    setLocalError(null);
+    clearError();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (onSignUpSuccess) {
-      onSignUpSuccess();
+    try {
+      await loginWithSocial(provider);
+      if (onSignUpSuccess) {
+        onSignUpSuccess();
+      }
+    } catch (err: any) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setLocalError(err?.message || `Social sign-up with ${provider} failed.`);
     }
   };
 
@@ -236,6 +304,14 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               <Text style={styles.cardTitle}>Create Account</Text>
               <Text style={styles.cardSubtitle}>Join the VARUNA Maritime Network</Text>
 
+              {/* Dynamic Error Notification Banner */}
+              {activeErrorMessage && (
+                <View style={styles.errorBannerContainer}>
+                  <AlertCircle size={17} color="#DC2626" strokeWidth={2.2} />
+                  <Text style={styles.errorBannerText}>{activeErrorMessage}</Text>
+                </View>
+              )}
+
               {/* Input Field: Full Name */}
               <View
                 style={[
@@ -254,6 +330,8 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                   onBlur={() => setFocusedInput(null)}
                   autoCapitalize="words"
                   autoCorrect={false}
+                  textContentType="name"
+                  autoComplete="name"
                 />
               </View>
 
@@ -277,6 +355,8 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
+                  textContentType="emailAddress"
+                  autoComplete="email"
                 />
               </View>
 
@@ -291,7 +371,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                 <Compass size={18} color="#45688B" strokeWidth={1.8} style={styles.inputLeftIcon} />
                 <TextInput
                   style={styles.textInputField}
-                  placeholder="Vessel name / Home port"
+                  placeholder="Vessel name / Home port (optional)"
                   placeholderTextColor="#7C9DBF"
                   value={vesselName}
                   onChangeText={setVesselName}
@@ -322,6 +402,8 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  textContentType="newPassword"
+                  autoComplete="password-new"
                 />
                 <TouchableOpacity
                   style={styles.eyeIconButton}
@@ -358,9 +440,10 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
 
               {/* Primary "Create Account" Button */}
               <TouchableOpacity
-                style={styles.signInButtonTouchable}
+                style={[styles.signInButtonTouchable, isLoading && { opacity: 0.75 }]}
                 activeOpacity={0.86}
                 onPress={handleCreateAccount}
+                disabled={isLoading}
               >
                 <LinearGradient
                   colors={['#3B82F6', '#1D64F2']}
@@ -368,9 +451,15 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                   end={{ x: 1, y: 0 }}
                   style={styles.signInGradient}
                 >
-                  <Text style={styles.signInButtonLabel}>Create Account</Text>
+                  <Text style={styles.signInButtonLabel}>
+                    {isLoading ? 'Creating Voyage Account...' : 'Create Account'}
+                  </Text>
                   <View style={styles.arrowIconDisc}>
-                    <ArrowRight size={17} color="#FFFFFF" strokeWidth={2.4} />
+                    {isLoading ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <ArrowRight size={17} color="#FFFFFF" strokeWidth={2.4} />
+                    )}
                   </View>
                 </LinearGradient>
               </TouchableOpacity>
@@ -388,7 +477,8 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                 <TouchableOpacity
                   style={styles.socialCard}
                   activeOpacity={0.78}
-                  onPress={() => handleSocialSignUp('Google')}
+                  onPress={() => handleSocialSignUp('google')}
+                  disabled={isLoading}
                 >
                   <GoogleIcon size={21} />
                   <Text style={styles.socialCardLabel}>Google</Text>
@@ -398,7 +488,8 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                 <TouchableOpacity
                   style={styles.socialCard}
                   activeOpacity={0.78}
-                  onPress={() => handleSocialSignUp('Apple')}
+                  onPress={() => handleSocialSignUp('apple')}
+                  disabled={isLoading}
                 >
                   <AppleIcon size={21} />
                   <Text style={styles.socialCardLabel}>Apple</Text>
@@ -408,7 +499,8 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                 <TouchableOpacity
                   style={styles.socialCard}
                   activeOpacity={0.78}
-                  onPress={() => handleSocialSignUp('Microsoft')}
+                  onPress={() => handleSocialSignUp('microsoft')}
+                  disabled={isLoading}
                 >
                   <MicrosoftIcon size={19} />
                   <Text style={styles.socialCardLabel}>Microsoft</Text>
@@ -785,5 +877,26 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     fontSize: 13,
     color: '#1D64F2',
+  },
+
+  /* Error Notification Banner */
+  errorBannerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(254, 242, 242, 0.95)',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 16,
+    gap: 8,
+  },
+  errorBannerText: {
+    flex: 1,
+    fontFamily: 'Inter_500Medium',
+    fontSize: 12.5,
+    color: '#B91C1C',
+    lineHeight: 17,
   },
 });

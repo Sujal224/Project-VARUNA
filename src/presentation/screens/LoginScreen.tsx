@@ -9,10 +9,12 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Check, ChevronLeft } from 'lucide-react-native';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Check, ChevronLeft, AlertCircle } from 'lucide-react-native';
+import { useAuth } from '../context/AuthContext';
 import Svg, {
   Path,
   Circle,
@@ -176,23 +178,48 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   goBackLabel = 'Back',
 }) => {
   const insets = useSafeAreaInsets();
+  const { login, loginWithSocial, isLoading, authError, clearError } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
+  const [localError, setLocalError] = useState<string | null>(null);
   const [focusedInput, setFocusedInput] = useState<'email' | 'password' | null>(null);
 
-  const handleSignIn = () => {
+  const activeErrorMessage = localError || authError;
+
+  const handleSignIn = async () => {
+    if (!email.trim() || !password) {
+      setLocalError('Please enter both your email address and password.');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      return;
+    }
+    setLocalError(null);
+    clearError();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (onLoginSuccess) {
-      onLoginSuccess();
+
+    try {
+      await login({ email: email.trim(), password });
+      if (onLoginSuccess) {
+        onLoginSuccess();
+      }
+    } catch {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
   };
 
-  const handleSocialLogin = (provider: string) => {
+  const handleSocialLogin = async (provider: 'google' | 'apple' | 'microsoft') => {
+    setLocalError(null);
+    clearError();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (onLoginSuccess) {
-      onLoginSuccess();
+    try {
+      await loginWithSocial(provider);
+      if (onLoginSuccess) {
+        onLoginSuccess();
+      }
+    } catch (err: any) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setLocalError(err?.message || `Social sign-in with ${provider} failed.`);
     }
   };
 
@@ -280,6 +307,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <Text style={styles.cardTitle}>Sign In</Text>
               <Text style={styles.cardSubtitle}>Continue to VARUNA</Text>
 
+              {/* Dynamic Error Notification Banner */}
+              {activeErrorMessage && (
+                <View style={styles.errorBannerContainer}>
+                  <AlertCircle size={17} color="#DC2626" strokeWidth={2.2} />
+                  <Text style={styles.errorBannerText}>{activeErrorMessage}</Text>
+                </View>
+              )}
+
+
               {/* Input Field: Email */}
               <View
                 style={[
@@ -293,12 +329,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   placeholder="Email address"
                   placeholderTextColor="#8CA8C4"
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={(val) => {
+                    setEmail(val);
+                    if (activeErrorMessage) {
+                      setLocalError(null);
+                      clearError();
+                    }
+                  }}
                   onFocus={() => setFocusedInput('email')}
                   onBlur={() => setFocusedInput(null)}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
+                  textContentType="emailAddress"
+                  autoComplete="email"
+                  editable={!isLoading}
                 />
               </View>
 
@@ -316,12 +361,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   placeholder="Password"
                   placeholderTextColor="#8CA8C4"
                   value={password}
-                  onChangeText={setPassword}
+                  onChangeText={(val) => {
+                    setPassword(val);
+                    if (activeErrorMessage) {
+                      setLocalError(null);
+                      clearError();
+                    }
+                  }}
                   onFocus={() => setFocusedInput('password')}
                   onBlur={() => setFocusedInput(null)}
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  textContentType="password"
+                  autoComplete="password"
+                  editable={!isLoading}
                 />
                 <TouchableOpacity
                   style={styles.eyeIconButton}
@@ -366,9 +420,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               {/* Primary "Sign In" Button with Embedded Arrow Disc */}
               <TouchableOpacity
-                style={styles.signInButtonTouchable}
+                style={[styles.signInButtonTouchable, isLoading && { opacity: 0.75 }]}
                 activeOpacity={0.86}
                 onPress={handleSignIn}
+                disabled={isLoading}
               >
                 <LinearGradient
                   colors={['#3B82F6', '#1D64F2']}
@@ -376,11 +431,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   end={{ x: 1, y: 0 }}
                   style={styles.signInGradient}
                 >
-                  <Text style={styles.signInButtonLabel}>Sign In</Text>
+                  <Text style={styles.signInButtonLabel}>
+                    {isLoading ? 'Authenticating...' : 'Sign In'}
+                  </Text>
 
-                  {/* Circular Translucent Forward Arrow Icon Badge */}
+                  {/* Circular Translucent Forward Arrow Icon Badge or Spinner */}
                   <View style={styles.arrowIconDisc}>
-                    <ArrowRight size={17} color="#FFFFFF" strokeWidth={2.4} />
+                    {isLoading ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <ArrowRight size={17} color="#FFFFFF" strokeWidth={2.4} />
+                    )}
                   </View>
                 </LinearGradient>
               </TouchableOpacity>
@@ -398,7 +459,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <TouchableOpacity
                   style={styles.socialCard}
                   activeOpacity={0.78}
-                  onPress={() => handleSocialLogin('Google')}
+                  onPress={() => handleSocialLogin('google')}
+                  disabled={isLoading}
                 >
                   <GoogleIcon size={21} />
                   <Text style={styles.socialCardLabel}>Google</Text>
@@ -408,7 +470,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <TouchableOpacity
                   style={styles.socialCard}
                   activeOpacity={0.78}
-                  onPress={() => handleSocialLogin('Apple')}
+                  onPress={() => handleSocialLogin('apple')}
+                  disabled={isLoading}
                 >
                   <AppleIcon size={21} />
                   <Text style={styles.socialCardLabel}>Apple</Text>
@@ -418,7 +481,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <TouchableOpacity
                   style={styles.socialCard}
                   activeOpacity={0.78}
-                  onPress={() => handleSocialLogin('Microsoft')}
+                  onPress={() => handleSocialLogin('microsoft')}
+                  disabled={isLoading}
                 >
                   <MicrosoftIcon size={19} />
                   <Text style={styles.socialCardLabel}>Microsoft</Text>
@@ -807,4 +871,26 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#1D64F2',
   },
+
+  /* Error & Dev Notification Banners */
+  errorBannerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(254, 242, 242, 0.95)',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 16,
+    gap: 8,
+  },
+  errorBannerText: {
+    flex: 1,
+    fontFamily: 'Inter_500Medium',
+    fontSize: 12.5,
+    color: '#B91C1C',
+    lineHeight: 17,
+  },
 });
+

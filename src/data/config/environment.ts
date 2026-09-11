@@ -16,6 +16,9 @@ export interface EnvironmentConfig {
   FIREBASE_AUTH_DOMAIN: string;
   FIREBASE_PROJECT_ID: string;
   FIREBASE_STORAGE_BUCKET: string;
+  FIREBASE_MESSAGING_SENDER_ID: string;
+  FIREBASE_APP_ID: string;
+  GOOGLE_WEB_CLIENT_ID: string;
   MAPTILER_API_KEY: string;
   MAP_TILE_SERVER_URL: string;
   OPEN_SEA_MAP_URL: string;
@@ -76,25 +79,27 @@ const resolveBackendBaseUrl = (): string => {
   }
 
   // 5. Default physical LAN IP of the host development machine
-  // Fallback to active Wi-Fi subnet IP 10.19.192.22
-  return 'http://10.19.192.22:8000';
+  return 'http://localhost:8000';
 };
 
 const getEnvVar = (key: string, defaultValue: string): string => {
   return process.env[key] || defaultValue;
 };
 
-const MAPTILER_KEY = getEnvVar('EXPO_PUBLIC_MAPTILER_KEY', 'QNyvsXNdaNX1BMZUMwQB');
+const MAPTILER_KEY = getEnvVar('EXPO_PUBLIC_MAPTILER_KEY', '');
 
 export const ENV: EnvironmentConfig = {
   API_BASE_URL: resolveBackendBaseUrl(),
   API_V1_PREFIX: '/api/v1',
   API_TIMEOUT_MS: 10000,
   USE_MOCK_DATA_FALLBACK: getEnvVar('EXPO_PUBLIC_USE_MOCK_FALLBACK', 'true') === 'true',
-  FIREBASE_API_KEY: getEnvVar('EXPO_PUBLIC_FIREBASE_API_KEY', 'AIzaSyMockKeyForDevOnly_Varuna'),
+  FIREBASE_API_KEY: getEnvVar('EXPO_PUBLIC_FIREBASE_API_KEY', 'YOUR_FIREBASE_API_KEY'),
   FIREBASE_AUTH_DOMAIN: getEnvVar('EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN', 'project-varuna.firebaseapp.com'),
   FIREBASE_PROJECT_ID: getEnvVar('EXPO_PUBLIC_FIREBASE_PROJECT_ID', 'project-varuna'),
   FIREBASE_STORAGE_BUCKET: getEnvVar('EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET', 'project-varuna.appspot.com'),
+  FIREBASE_MESSAGING_SENDER_ID: getEnvVar('EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID', ''),
+  FIREBASE_APP_ID: getEnvVar('EXPO_PUBLIC_FIREBASE_APP_ID', ''),
+  GOOGLE_WEB_CLIENT_ID: getEnvVar('EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID', ''),
   MAPTILER_API_KEY: MAPTILER_KEY,
   MAP_TILE_SERVER_URL: `https://api.maptiler.com/maps/ocean/256/{z}/{x}/{y}.png?key=${MAPTILER_KEY}`,
   OPEN_SEA_MAP_URL: getEnvVar('EXPO_PUBLIC_OPENSEAMAP_URL', 'https://tiles.openseamap.org/seamap/{z}/{x}/{y}.png'),
@@ -104,7 +109,17 @@ export const ENV: EnvironmentConfig = {
   IS_PRODUCTION: process.env.NODE_ENV === 'production',
 };
 
+export const isFirebaseConfigured = (): boolean => {
+  const key = ENV.FIREBASE_API_KEY;
+  if (!key) return false;
+  if (key === 'YOUR_FIREBASE_API_KEY') return false;
+  if (key === 'AIzaSyYourFirebaseClientKey') return false;
+  if (key.includes('MockKeyForDevOnly')) return false;
+  return key.trim().length > 15;
+};
+
 export const getApiUrl = (endpoint: string): string => {
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   return `${ENV.API_BASE_URL}${ENV.API_V1_PREFIX}${cleanEndpoint}`;
 };
+

@@ -17,6 +17,7 @@ export interface UserProfile {
   phoneNumber: string | null;
   photoURL: string | null;
   role: 'captain' | 'crew' | 'fleet_manager' | 'researcher';
+  vesselName?: string;
   harborHomePort?: string;
   licenseNumber?: string;
   createdAt?: string;

@@ -80,6 +80,7 @@ import { MarineAdvisoryCard } from '../components/home/MarineAdvisoryCard';
 import { TidalDynamicsCard } from '../components/home/TidalDynamicsCard';
 import { HoldableWidgetCard } from '../components/home/HoldableWidgetCard';
 import { MarineDataUploadModal } from '../components/home/MarineDataUploadModal';
+import { useAuth } from '../context/AuthContext';
 
 /**
  * Ultra-luxury procedural vector Sun & Cloud weather illustration
@@ -167,6 +168,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
   onChangeTask,
 }) => {
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const { height } = useWindowDimensions();
 
   const isCompact = height < 740;
@@ -466,9 +468,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
               </View>
             ) : selectedMissionTask === 'Research' ? (
               <View style={styles.conditionStatusBadge}>
-                <View style={researchDataMode === 'offline' ? styles.conditionGreenDot : styles.conditionCyanDot} />
+                <Waves size={10} color={researchDataMode === 'offline' ? '#059669' : '#0066FF'} strokeWidth={2.2} />
                 <Text style={styles.conditionStatusText}>
-                  {researchDataMode === 'offline' ? 'Offline Cache Active' : 'Multi-Spectral Active'}
+                  {researchDataMode === 'offline' ? 'Bay of Bengal • Offline' : 'Bay of Bengal • Auto'}
                 </Text>
               </View>
             ) : (
@@ -505,11 +507,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
               <View style={styles.compactTelemetryRow}>
                 <View style={styles.compactTelemetryMain}>
                   <Microscope size={15} color="#0284C7" strokeWidth={2.2} />
-                  <Text style={styles.compactTelemetryTitle}>Biomass 2.42 • Upwelling Front</Text>
+                  <Text style={styles.compactTelemetryTitle}>Bay of Bengal • 2.42 mg/m³</Text>
                 </View>
                 <View style={styles.compactPillsRow}>
                   <Text style={styles.compactTelemetrySub}>
-                    {activeUploadedDataset ? 'In-Situ Synced • 34.8 PSU' : '34.8 PSU • 8.14 pH'}
+                    {activeUploadedDataset ? 'In-Situ Synced • 32.4 PSU' : 'Auto-Analysing • 32.4 PSU'}
                   </Text>
                 </View>
               </View>
@@ -667,7 +669,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                 >
                   Regional Data
                 </Text>
-                {researchDataMode === 'regional' && <View style={styles.researchDataModeActiveDot} />}
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -694,15 +695,49 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                 >
                   Offline Data
                 </Text>
-                {researchDataMode === 'offline' && <View style={styles.researchDataModeOfflineDot} />}
               </TouchableOpacity>
+            </View>
+
+            {/* Auto-analysing Nearest Ocean Capsule: Bay of Bengal */}
+            <View style={styles.nearestOceanBanner}>
+              <DaylightGlassSurface
+                borderRadius={16}
+                intensity={Platform.OS === 'ios' ? 70 : 50}
+                tone="translucent-glass"
+                showSpecular={true}
+                showCaustics={true}
+              />
+              <LinearGradient
+                colors={['rgba(255, 255, 255, 0.94)', 'rgba(238, 246, 255, 0.78)']}
+                start={{ x: 0.0, y: 0.0 }}
+                end={{ x: 1.0, y: 1.0 }}
+                style={styles.nearestOceanGradient}
+              >
+                <View style={styles.nearestOceanLeft}>
+                  <View style={styles.nearestOceanIconDisc}>
+                    <Waves size={14} color="#0066FF" strokeWidth={2.2} />
+                  </View>
+                  <View style={styles.nearestOceanTextCol}>
+                    <View style={styles.nearestOceanHeaderRow}>
+                      <Text style={styles.nearestOceanTag}>AUTO-ANALYSING NEAREST OCEAN</Text>
+                    </View>
+                    <Text style={styles.nearestOceanTitle}>
+                      Bay of Bengal <Text style={styles.nearestOceanShelf}>• Northern Shelf & Delta Plume</Text>
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.nearestOceanDistancePill}>
+                  <Compass size={11} color="#0066FF" strokeWidth={2.2} />
+                  <Text style={styles.nearestOceanDistanceText}>~185 km SE</Text>
+                </View>
+              </LinearGradient>
             </View>
 
             <View style={styles.researchBanner}>
               <View style={styles.researchBannerLeft}>
                 <View style={styles.researchTagRow}>
                   <Text style={styles.researchTag}>
-                    {researchDataMode === 'offline' ? 'OFFLINE IN-SITU SURVEY CACHE' : 'BIOMASS CONVERGENCE INDEX'}
+                    {researchDataMode === 'offline' ? 'OFFLINE IN-SITU SURVEY CACHE' : 'BAY OF BENGAL BIOMASS CONVERGENCE'}
                   </Text>
                   {activeUploadedDataset && (
                     <View style={styles.researchActiveSyncPill}>
@@ -725,7 +760,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                 <Text style={styles.researchSubtitle}>
                   {researchDataMode === 'offline'
                     ? (activeUploadedDataset ? `Local survey cache • ${activeUploadedDataset}` : 'Local survey cache • Station 12 CTD Cast')
-                    : 'High optical density • Thermal front upwelling'}
+                    : 'Gangetic delta plume • Upwelling thermal front • High optical density'}
                 </Text>
               </View>
               <View style={[styles.satelliteBadge, researchDataMode === 'offline' && styles.satelliteBadgeOffline]}>
@@ -743,10 +778,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   <Text style={styles.researchMetricLabel}>Salinity</Text>
                 </View>
                 <Text style={styles.researchMetricValue}>
-                  {researchDataMode === 'offline' ? '34.9' : '34.8'} <Text style={styles.researchMetricUnit}>PSU</Text>
+                  {researchDataMode === 'offline' ? '32.6' : '32.4'} <Text style={styles.researchMetricUnit}>PSU</Text>
                 </Text>
                 <Text style={styles.researchMetricHint}>
-                  {researchDataMode === 'offline' ? 'Local Sensor Log' : 'Baseline Oceanic'}
+                  {researchDataMode === 'offline' ? 'Local Sensor Log' : 'Bengal Marine Front'}
                 </Text>
               </View>
               <View style={styles.researchMetricCard}>
@@ -775,9 +810,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   <Text style={styles.researchMetricLabel}>SST Gradient</Text>
                 </View>
                 <Text style={styles.researchMetricValue}>
-                  {researchDataMode === 'offline' ? '28.3' : '28.4'} <Text style={styles.researchMetricUnit}>°C</Text>
+                  {researchDataMode === 'offline' ? '28.6' : '28.8'} <Text style={styles.researchMetricUnit}>°C</Text>
                 </Text>
-                <Text style={styles.researchMetricHint}>Δ +0.3° Front</Text>
+                <Text style={styles.researchMetricHint}>Tropical Warm Pool</Text>
               </View>
               <View style={styles.researchMetricCard}>
                 <View style={styles.researchMetricHeader}>
@@ -785,7 +820,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   <Text style={styles.researchMetricLabel}>Turbidity</Text>
                 </View>
                 <Text style={styles.researchMetricValue}>
-                  {researchDataMode === 'offline' ? '19.1' : '18.5'} <Text style={styles.researchMetricUnit}>m</Text>
+                  {researchDataMode === 'offline' ? '14.8' : '14.2'} <Text style={styles.researchMetricUnit}>m</Text>
                 </Text>
                 <Text style={styles.researchMetricHint}>Secchi Depth</Text>
               </View>
@@ -795,9 +830,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                   <Text style={styles.researchMetricLabel}>Thermocline</Text>
                 </View>
                 <Text style={styles.researchMetricValue}>
-                  {researchDataMode === 'offline' ? '46' : '48'} <Text style={styles.researchMetricUnit}>m</Text>
+                  {researchDataMode === 'offline' ? '36' : '38'} <Text style={styles.researchMetricUnit}>m</Text>
                 </Text>
-                <Text style={styles.researchMetricHint}>Gradient Onset</Text>
+                <Text style={styles.researchMetricHint}>Barrier Layer Onset</Text>
               </View>
             </View>
 
@@ -875,8 +910,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                 if (onAskAi) {
                   onAskAi(
                     activeUploadedDataset
-                      ? `Analyse active in-situ dataset (${activeUploadedDataset}) against current oceanographic biomass, salinity and thermal telemetry.`
-                      : 'Analyse current oceanographic research telemetry, biomass convergence index and environmental parameters.'
+                      ? `Auto-analysing nearest ocean (Bay of Bengal - Northern Shelf): Correlate active in-situ dataset (${activeUploadedDataset}) with regional satellite chlorophyll-a plume, 32.4 PSU riverine salinity lens, and SST warm pool gradients.`
+                      : 'Auto-analysing nearest ocean data (Bay of Bengal - Northern Shelf): Synthesize live biomass convergence index (2.42 mg/m³), Gangetic plume fronts, SST thermal gradients, and coastal safety parameters.'
                   );
                 } else {
                   onNavigateTab('discovery');
@@ -1535,7 +1570,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                 showSpecular={true}
                 showCaustics={false}
               />
-              <User size={18} color="#0E1E38" strokeWidth={1.9} />
+              {user?.photoURL ? (
+                <Image
+                  source={{ uri: user.photoURL }}
+                  style={styles.headerAvatarImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <User size={18} color="#0E1E38" strokeWidth={1.9} />
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -1544,7 +1587,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
         <View style={[styles.greetingSection, isCompact && { marginTop: 14, marginBottom: 10 }]}>
               <Text style={styles.greetingTitle}>
             Good Morning,{'\n'}
-            <Text style={styles.greetingTitleAccent}>Captain.</Text>
+            <Text style={styles.greetingTitleAccent}>
+              {user?.displayName ? `${user.displayName.split(' ')[0]}.` : 'Captain.'}
+            </Text>
           </Text>
           <Text style={styles.greetingSubtitle}>
             Calmer decisions for{'\n'}a safer tomorrow.
@@ -1742,6 +1787,11 @@ const styles = StyleSheet.create({
     elevation: 2,
     position: 'relative',
     overflow: 'hidden',
+  },
+  headerAvatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 21,
   },
 
   /* 2. Morning Greeting Section */
@@ -2246,6 +2296,89 @@ const styles = StyleSheet.create({
   },
 
   /* Research Analytics Styles */
+  nearestOceanBanner: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    marginBottom: 12,
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.95)',
+    borderTopColor: '#FFFFFF',
+    shadowColor: '#0066FF',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.07,
+    shadowRadius: 10,
+    elevation: 2,
+    position: 'relative',
+    zIndex: 2,
+  },
+  nearestOceanGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 13,
+  },
+  nearestOceanLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+    marginRight: 8,
+  },
+  nearestOceanIconDisc: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(0, 102, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 102, 255, 0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nearestOceanTextCol: {
+    flex: 1,
+  },
+  nearestOceanHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  nearestOceanTag: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 8.5,
+    color: '#0066FF',
+    letterSpacing: 0.6,
+  },
+  nearestOceanTitle: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12.5,
+    color: '#0E1E38',
+    marginTop: 1.5,
+  },
+  nearestOceanShelf: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 10.5,
+    color: '#55708E',
+  },
+  nearestOceanDistancePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderWidth: 0.8,
+    borderColor: 'rgba(0, 102, 255, 0.18)',
+    shadowColor: '#0066FF',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+  },
+  nearestOceanDistanceText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 10,
+    color: '#0066FF',
+  },
   researchDataModeContainer: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Animated,
   Easing,
+  Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -45,6 +46,7 @@ import { VarunaWordmark } from '../components/brand/VarunaWordmark';
 import { VarunaOrb } from '../components/brand/VarunaOrb';
 import { aiService } from '../../data/ai/aiService';
 import { ChatMessage } from '../../domain/models/types';
+import { useAuth } from '../context/AuthContext';
 
 interface RecentChat {
   id: string;
@@ -176,6 +178,7 @@ interface VarunaAiScreenProps {
 
 export const VarunaAiScreen: React.FC<VarunaAiScreenProps> = React.memo(({ onNavigateTab }) => {
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? 24) : 0) + 6;
 
   // Active state
@@ -419,9 +422,20 @@ export const VarunaAiScreen: React.FC<VarunaAiScreenProps> = React.memo(({ onNav
             <TouchableOpacity
               style={styles.headerIconButton}
               activeOpacity={0.75}
-              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                onNavigateTab?.('profile');
+              }}
             >
-              <User size={19} color="#0E1E38" strokeWidth={1.9} />
+              {user?.photoURL ? (
+                <Image
+                  source={{ uri: user.photoURL }}
+                  style={styles.headerAvatarImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <User size={19} color="#0E1E38" strokeWidth={1.9} />
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -430,7 +444,9 @@ export const VarunaAiScreen: React.FC<VarunaAiScreenProps> = React.memo(({ onNav
         <View style={styles.heroTitleBlock}>
           <Text style={styles.heroTitleDark}>
             Ready when you're,{'\n'}
-            <Text style={styles.heroTitleBlue}>Captain.</Text>
+            <Text style={styles.heroTitleBlue}>
+              {user?.displayName ? `${user.displayName.split(' ')[0]}.` : 'Captain.'}
+            </Text>
           </Text>
           <AnimatedAppleSubtitle onSelectPrompt={(prompt) => handlePromptPress(prompt)} />
         </View>
@@ -737,11 +753,17 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 6,
     elevation: 2,
+    overflow: 'hidden',
     ...(Platform.OS === 'web'
       ? ({
           boxShadow: '0 2px 8px rgba(26, 64, 112, 0.06), 0 1px 2px rgba(255, 255, 255, 0.9)',
         } as any)
       : {}),
+  },
+  headerAvatarImage: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
   },
 
   /* 2. Hero Headline (Matching Front Page "Good Morning, Captain." Typography) */

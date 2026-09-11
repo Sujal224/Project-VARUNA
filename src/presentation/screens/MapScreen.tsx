@@ -35,6 +35,7 @@ import {
   Globe,
   Bell,
   RefreshCw,
+  User,
 } from 'lucide-react-native';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -51,6 +52,7 @@ import { TabType } from '../components/navigation/BottomNavBar';
 import { useLiveTelemetry } from '../../data/hooks/useLiveTelemetry';
 import { LocationSearchModal } from '../components/common/LocationSearchModal';
 import { mapRepository } from '../../data/repositories/mapRepository';
+import { useAuth } from '../context/AuthContext';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -60,6 +62,7 @@ interface MapScreenProps {
 
 export const MapScreen: React.FC<MapScreenProps> = React.memo(({ onNavigateTab }) => {
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0) + 4;
 
   const telemetry = useLiveTelemetry();
@@ -284,12 +287,26 @@ export const MapScreen: React.FC<MapScreenProps> = React.memo(({ onNavigateTab }
               onPress={() => onNavigateTab?.('profile')}
               style={styles.avatarButton}
             >
-              <Image
-                source={{
-                  uri: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=120&auto=format&fit=crop&q=80',
-                }}
-                style={styles.avatarImage}
-              />
+              {user?.photoURL ? (
+                <Image
+                  source={{ uri: user.photoURL }}
+                  style={styles.avatarImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View
+                  style={[
+                    styles.avatarImage,
+                    {
+                      backgroundColor: '#EBF5FE',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    },
+                  ]}
+                >
+                  <User size={18} color="#0066FF" strokeWidth={2.0} />
+                </View>
+              )}
             </TouchableOpacity>
           </View>
         </View>

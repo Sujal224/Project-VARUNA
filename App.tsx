@@ -26,8 +26,9 @@ import { WelcomeScreen } from './src/presentation/screens/WelcomeScreen';
 import { LoginScreen } from './src/presentation/screens/LoginScreen';
 import { SignUpScreen } from './src/presentation/screens/SignUpScreen';
 import { ScreenErrorBoundary } from './src/presentation/components/common/ScreenErrorBoundary';
+import { AuthProvider, useAuth } from './src/presentation/context/AuthContext';
 
-export default function App() {
+function VarunaMainApp() {
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -38,8 +39,8 @@ export default function App() {
     PlayfairDisplay_700Bold,
   });
 
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const [timedOut, setTimedOut] = useState(Platform.OS === 'web');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authScreen, setAuthScreen] = useState<'welcome' | 'login' | 'signup'>('welcome');
   const [userMissionTask, setUserMissionTask] = useState<string>('Fishing');
   const [currentTab, setCurrentTab] = useState<TabType>('home');
@@ -88,16 +89,13 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
-  if (!fontsLoaded && !fontError && !timedOut) {
+  if ((!fontsLoaded && !fontError && !timedOut) || isAuthLoading) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#2563EB" />
       </View>
     );
   }
-
-  // Currently all tabs use daylight mode — this is always true
-  const isDaylight = true;
 
   return (
     <SafeAreaProvider style={[styles.container, styles.containerDaylight]}>
@@ -122,12 +120,12 @@ export default function App() {
           />
         ) : authScreen === 'signup' ? (
           <SignUpScreen
-            onSignUpSuccess={() => setIsAuthenticated(true)}
+            onSignUpSuccess={() => setAuthScreen('login')}
             onNavigateLogin={() => setAuthScreen('login')}
           />
         ) : (
           <LoginScreen
-            onLoginSuccess={() => setIsAuthenticated(true)}
+            onLoginSuccess={() => setAuthScreen('welcome')}
             onNavigateSignUp={() => setAuthScreen('signup')}
             onForgotPassword={() => {}}
             onGoBack={() => setAuthScreen('welcome')}
@@ -153,7 +151,6 @@ export default function App() {
                   onAskAi={handleAskAi}
                   onOpenLogin={() => {
                     setAuthScreen('login');
-                    setIsAuthenticated(false);
                   }}
                   activeTask={userMissionTask as any}
                   onChangeTask={(task) => setUserMissionTask(task)}
@@ -211,7 +208,6 @@ export default function App() {
                   <ProfileScreen
                     onLogout={() => {
                       setAuthScreen('login');
-                      setIsAuthenticated(false);
                     }}
                   />
                 </View>
@@ -246,6 +242,14 @@ export default function App() {
         </>
       )}
     </SafeAreaProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <VarunaMainApp />
+    </AuthProvider>
   );
 }
 

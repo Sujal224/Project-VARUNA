@@ -266,6 +266,8 @@ export const VarunaMapLibreEngine: React.FC<VarunaMapLibreEngineProps> = ({
       {Platform.OS === 'web' ? (
         <iframe
           srcDoc={leafletHtml}
+          title="VARUNA Marine Navigation Map"
+          sandbox="allow-scripts allow-same-origin"
           style={{
             width: '100%',
             height: '100%',
@@ -276,12 +278,14 @@ export const VarunaMapLibreEngine: React.FC<VarunaMapLibreEngineProps> = ({
       ) : (
         <WebView
           ref={webViewRef}
-          originWhitelist={['*']}
+          originWhitelist={['about:blank', 'https://*']}
           source={{ html: leafletHtml }}
           style={styles.webView}
           javaScriptEnabled={true}
           domStorageEnabled={true}
-          allowFileAccess={true}
+          allowFileAccess={false}
+          allowFileAccessFromFileURLs={false}
+          allowUniversalAccessFromFileURLs={false}
           scalesPageToFit={false}
           scrollEnabled={false}
           bounces={false}

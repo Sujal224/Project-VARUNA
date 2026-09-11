@@ -31,6 +31,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from '../../utils/haptics';
 import { VarunaWordmark } from '../components/brand/VarunaWordmark';
+import { useAuth } from '../context/AuthContext';
 
 const SadFaceIcon: React.FC<{ size?: number; color?: string }> = ({
   size = 18,
@@ -89,6 +90,7 @@ interface ProfileScreenProps {
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = React.memo(({ onLogout }) => {
   const insets = useSafeAreaInsets();
+  const { user, logout } = useAuth();
   const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? 24) : 0) + 6;
 
   // Storage meter circular progress metrics (radius = 27, circumference ≈ 169.6)
@@ -135,14 +137,24 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = React.memo(({ onLogou
               activeOpacity={0.75}
               onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
             >
-              <User size={19} color="#0E1E38" strokeWidth={1.9} />
+              {user?.photoURL ? (
+                <Image
+                  source={{ uri: user.photoURL }}
+                  style={styles.headerAvatarImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <User size={19} color="#0E1E38" strokeWidth={1.9} />
+              )}
             </TouchableOpacity>
           </View>
         </View>
 
         {/* 2. Hero Headline Title & Subtitle */}
         <View style={styles.heroTitleBlock}>
-          <Text style={styles.heroTitle}>Captain.</Text>
+          <Text style={styles.heroTitle}>
+            {user?.displayName ? `${user.displayName.split(' ')[0]}.` : 'Captain.'}
+          </Text>
           <Text style={styles.heroSubtitle}>
             Manage your profile, systems and preferences.
           </Text>
@@ -152,11 +164,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = React.memo(({ onLogou
         <View style={styles.profileCard}>
           {/* Top Row: Avatar + Name/Role + Edit Profile Button */}
           <View style={styles.profileTopRow}>
-            {/* Default Avatar with Camera Badge */}
+            {/* User Avatar with Camera Badge */}
             <View style={styles.avatarWrapper}>
-              <View style={styles.defaultAvatarCircle}>
-                <User size={28} color="#2563EB" strokeWidth={1.9} />
-              </View>
+              {user?.photoURL ? (
+                <Image
+                  source={{ uri: user.photoURL }}
+                  style={styles.avatarImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={styles.defaultAvatarCircle}>
+                  <User size={28} color="#2563EB" strokeWidth={1.9} />
+                </View>
+              )}
               <TouchableOpacity
                 style={styles.cameraBadge}
                 activeOpacity={0.8}
@@ -168,8 +188,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = React.memo(({ onLogou
 
             {/* User Info Column */}
             <View style={styles.profileDetailsCol}>
-              <Text style={styles.profileName}>Sujal Chandra</Text>
-              <Text style={styles.profileRole}>Student • Marine Enthusiast</Text>
+              <Text style={styles.profileName} numberOfLines={1}>
+                {user?.displayName || 'Captain Ramesh V.'}
+              </Text>
+              <Text style={styles.profileRole} numberOfLines={1}>
+                {(() => {
+                  const roleStr = user?.role ? user.role.toUpperCase() : 'CAPTAIN';
+                  const details: string[] = [roleStr];
+                  if (user?.vesselName) details.push(user.vesselName);
+                  if (user?.harborHomePort) details.push(user.harborHomePort);
+                  if (details.length > 1) return details.join(' • ');
+                  return `${roleStr} • Marine Navigator`;
+                })()}
+              </Text>
             </View>
 
             {/* Edit Profile Link */}
@@ -364,9 +395,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = React.memo(({ onLogou
         <TouchableOpacity
           style={styles.logoutButton}
           activeOpacity={0.82}
-          onPress={() => {
+          onPress={async () => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            if (onLogout) onLogout();
+            try {
+              await logout();
+            } finally {
+              if (onLogout) onLogout();
+            }
           }}
         >
           <View style={styles.logoutLeftGroup}>
@@ -478,6 +513,19 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     position: 'relative',
+  },
+  avatarImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: '#EBF5FE',
+    borderWidth: 1.5,
+    borderColor: 'rgba(215, 230, 245, 0.95)',
+  },
+  headerAvatarImage: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
   },
   defaultAvatarCircle: {
     width: 60,

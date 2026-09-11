@@ -66,7 +66,12 @@ class ApiClient {
       ...((customHeaders as Record<string, string>) || {}),
     };
 
-    if (requiresAuth && this.idToken) {
+    // Security check: Only attach sensitive Authorization Bearer token to internal backend requests
+    const isInternalApi =
+      (!endpoint.startsWith('http://') && !endpoint.startsWith('https://')) ||
+      url.startsWith(ENV.API_BASE_URL);
+
+    if (requiresAuth && this.idToken && isInternalApi) {
       headers['Authorization'] = `Bearer ${this.idToken}`;
     }
 
