@@ -12,6 +12,11 @@ __pycache__/
 .coverage
 htmlcov/
 
+# Environment / Runtime secrets — NEVER commit
+.env
+.env.local
+.env.*.local
+
 # Service Account / Firebase Credentials (Defense-in-depth)
 *service-account*.json
 *firebase*.json
